@@ -1606,4 +1606,41 @@ function chooseType(cu){if(document.getElementById("hsType"))return;var o=docume
 setTimeout(autoEnter,0);try{lockCheck()}catch(e){}
 })();
 
-</script></body></html>
+</script><script>/* My data export: zip with full JSON + one CSV per table. Read-only, never changes stored data. */
+(function(){
+function A(a,e){try{return window.HSL?HSL(a,e):a}catch(x){return a}}
+var T=null;function crcT(){if(T)return T;T=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}return T}
+function crc(b){var t=crcT(),c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function u16(n){return[n&255,(n>>>8)&255]}function u32(n){return[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]}
+function zip(files){var enc=new TextEncoder(),parts=[],cd=[],off=0,d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1)),dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate());
+ files.forEach(function(f){var nm=enc.encode(f.name),data=enc.encode(f.text),c=crc(data);
+  var h=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(dt),u16(dd),u32(c),u32(data.length),u32(data.length),u16(nm.length),u16(0));
+  parts.push(new Uint8Array(h),nm,data);
+  cd.push(new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(dt),u16(dd),u32(c),u32(data.length),u32(data.length),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),nm);
+  off+=h.length+nm.length+data.length});
+ var cs=0;cd.forEach(function(p){cs+=p.length});
+ var end=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cs),u32(off),u16(0)));
+ return new Blob(parts.concat(cd,[end]),{type:"application/zip"})}
+function cell(v){if(v==null)return"";if(typeof v=="object")v=JSON.stringify(v);v=String(v);return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function csv(rows){var keys=[];rows.forEach(function(r){if(r&&typeof r=="object"&&!Array.isArray(r))Object.keys(r).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k)})});
+ if(!keys.length)return"\uFEFF"+rows.map(cell).join("\r\n");
+ return"\uFEFF"+[keys.map(cell).join(",")].concat(rows.map(function(r){return keys.map(function(k){return cell(r[k])}).join(",")})).join("\r\n")}
+function build(){var o=JSON.parse(JSON.stringify(db)),files=[],names=[],day=new Date().toISOString().slice(0,10);
+ files.push({name:"data-full.json",text:JSON.stringify(o)});
+ Object.keys(o).forEach(function(k){var v=o[k];if(Array.isArray(v)&&v.length&&/^[A-Za-z0-9_]+$/.test(k)){files.push({name:k+".csv",text:csv(v)});names.push(k+".csv ("+v.length+")")}});
+ if(o.settings&&typeof o.settings=="object"){var st=Object.keys(o.settings).filter(function(k){return k!="logo"}).map(function(k){return{setting:k,value:o.settings[k]}});files.push({name:"settings.csv",text:csv(st)})}
+ if(Array.isArray(o.sales)){var li=[];o.sales.forEach(function(s){(s.lines||[]).forEach(function(l){var r={invoice_no:s.no,date:s.date,customer:s.cust};Object.keys(l).forEach(function(k){r[k]=l[k]});li.push(r)})});if(li.length)files.push({name:"sales_lines.csv",text:csv(li)})}
+ files.push({name:"README.txt",text:"HesabOne data export - "+day+"\r\nبيانات حساب وان - "+day+"\r\n\r\ndata-full.json : "+"full copy of everything (can be restored from Settings) / نسخة كاملة من كل البيانات\r\n*.csv : one sheet per table, open with Excel or Google Sheets / جدول لكل قسم يفتح في إكسل\r\n\r\nTables: "+names.join(", ")+"\r\n"});
+ return{blob:zip(files),name:"HesabOne-my-data-"+day+".zip"}}
+function dl(){var b=build(),a=document.createElement("a");a.href=URL.createObjectURL(b.blob);a.download=b.name;a.style.display="none";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);return b}
+function card(){var c=document.createElement("div");c.className="card";c.id="hsExportCard";c.setAttribute("translate","no");
+ c.innerHTML='<h3 style="margin:0 0 6px">📥 '+A("حمّل بياناتك","Download your data")+'</h3><p style="margin:0 0 8px;opacity:.85">'+A("ملف واحد فيه كل بيانات محلك (أصناف، مبيعات، مشتريات، عملاء، موردين، دفعات...) بصيغة Excel وملف نسخة كاملة. احفظه عندك براحتك.","One file with all your shop data (products, sales, purchases, customers, suppliers, payments...) as Excel-ready sheets plus a full copy. Keep it wherever you like.")+'</p><div class="row"><button class="btn" id="hsExBtn">'+A("تحميل بياناتي","Download my data")+'</button>'+(navigator.canShare&&window.File?'<button class="btn g" id="hsExShare">'+A("مشاركة / حفظ في الملفات","Share / save to Files")+'</button>':'')+'</div><p id="hsExMsg" class="low" style="margin:6px 0 0"></p>';
+ var m=function(t){c.querySelector("#hsExMsg").textContent=t};
+ c.querySelector("#hsExBtn").onclick=function(){try{var b=dl();m(A("تم التحميل ✅ ","Downloaded ✅ ")+b.name)}catch(e){m(A("تعذر التحميل","Could not download")+": "+e.message)}};
+ var sh=c.querySelector("#hsExShare");if(sh)sh.onclick=function(){try{var b=build(),f=new File([b.blob],b.name,{type:"application/zip"});if(navigator.canShare({files:[f]}))navigator.share({files:[f],title:"HesabOne"}).then(function(){m("✅")}).catch(function(){});else{dl();m(A("تم التحميل ✅","Downloaded ✅"))}}catch(e){m(e.message)}};
+ return c}
+var r0=R.set;R.set=function(){r0();try{var m=document.getElementById("main");if(!m||document.getElementById("hsExportCard"))return;var c=card(),cl=document.getElementById("hsCloudCard");if(cl&&cl.parentNode===m)m.insertBefore(c,cl.nextSibling);else m.insertBefore(c,m.firstChild)}catch(e){}};
+window.hsExportData=build;
+})();
+</script>
+</body></html>
