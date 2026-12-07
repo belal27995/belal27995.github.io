@@ -1383,6 +1383,7 @@ function nowE(){var n=Date.now(),h=+gh("hs_hw")||0;if(n>h)LS.setItem("hs_hw",Str
 function wallAt(){return +gh("hs_wall")||0}
 function wallOn(){var w=wallAt();return w>0&&nowE()>=w}
 function waLink(){var a=document.querySelector('#land a[href*="wa.me"],#land a[href*="whatsapp"]');return a?a.href:""}
+function hasData(){try{if(localStorage.getItem("bas_auth"))return true;var d=JSON.parse(localStorage.getItem("shopdb")||"null");if(!d)return false;return ["products","sales","purchases","customers","suppliers","payments","returns","eq"].some(function(k){return d[k]&&d[k].length})}catch(e){return true}}
 function hasAuth(){try{return !!localStorage.getItem("bas_auth")}catch(e){return true}}
 function lockReason(){if(demo())return "";if(!connected())return (wallOn()||!hasAuth())?"wall":"";
  if(gh("hs_cloud_relogin")=="1")return "relogin";if(!licChecked)return "";
@@ -1462,7 +1463,7 @@ function useServer(after){call("/api/data").then(function(s){if(!s.ok||!s.data){
 function afterAuth(j,phone){if(!j.ok)return Promise.resolve(j);LS.setItem(K.tok,j.token);LS.setItem(K.ph,phone||"");LS.removeItem("hs_cloud_relogin");window.__hsCust=j.customer;
  try{LS.setItem("hs_cloud_cust",JSON.stringify({shop:j.customer.shop_name||"",user:j.customer.username||j.customer.phone||"",type:j.customer.business_type||"",business_type:j.customer.business_type||""}))}catch(e){}
  return fetchLic().then(function(ok){if(!ok){LS.removeItem(K.tok);return {ok:false,message:A("تعذر التحقق من الترخيص، حاول تاني","Could not verify the licence, try again")}}
-  if(j.customer&&j.customer.plan=="demo"&&j.customer.state=="active"){LS.setItem(K.on,"1");LS.setItem("hs_cloud_demo","1");setTimeout(function(){window.startDemo()},60);return {ok:true,demo:true}}
+  if(j.customer&&j.customer.plan=="demo"&&hasData()){LS.removeItem(K.tok);LS.removeItem(K.on);return {ok:false,message:A("الحساب ده تجريبي، وعلى الجهاز ده بيانات محل تانية. افتحه من متصفح أو جهاز تاني (أو نافذة خفية) علشان بياناتك ما تتلخبطش.","This is the demo account and this device already holds another shop's data. Open it in another browser, device or a private window so your data is not mixed up.")}}
   return afterAuth2(j)})}
 function afterAuth2(j){var local=gh("shopdb");if(local)LS.setItem(K.bak,local);
  if(j.customer.state!="active"){LS.setItem(K.on,"1");banner(j.customer);ui();return {ok:true,locked:true}}
@@ -1479,7 +1480,7 @@ function push(){if(!connected()||busy||gated)return Promise.resolve();var txt=gh
   else if(p.error=="suspended"||p.error=="expired"){status()}
   else if(p.http==401){LS.setItem("hs_cloud_relogin","1");lockCheck()}
   return p})}
-function queue(){if(!connected())return;clearTimeout(timer);timer=setTimeout(push,15000)}
+function queue(){if(!connected())return;clearTimeout(timer);timer=setTimeout(push,5000)}
 function status(){return call("/api/status").then(function(j){if(j.ok){lastSt=Date.now();window.__hsCust=j.customer;return fetchLic().then(function(){banner(j.customer);ui();syncStaff();return j})}else if(j.http==401||j.error=="device_unknown"){LS.setItem("hs_cloud_relogin","1");lockCheck()}return j})}
 function boot(){if(!connected())return;status().then(function(j){if(!j.ok)return;var v=+gh(K.ver)||0,sv=j.customer.data_version||0,txt=gh("shopdb")||"";
  if(sv>v){if(hh(txt)==gh(K.hash)){call("/api/data").then(function(s){if(s.ok&&s.data&&s.data!=txt){LS.setItem("shopdb_bak_before_cloud",txt);LS.setItem("shopdb",s.data);setSync(s.version,s.data);location.reload()}})}
@@ -1573,7 +1574,6 @@ window.hsCloud={push:push,status:status,connected:connected};
 if(!demo()){devId();verifyLic().then(function(){lockCheck();boot();syncStaff()});lockCheck();setInterval(function(){if(!connected())return;lockCheck();if(document.visibilityState=="visible"&&Date.now()-lastSt>(lockOn?60000:300000))status()},30000);
  document.addEventListener("visibilitychange",function(){if(document.visibilityState=="visible"&&connected()){lockCheck();if(Date.now()-lastSt>60000)status()}});
  mo=new MutationObserver(function(){if(lockOn&&!document.getElementById("hsLock")){var b=gh(LK);lockOn=false;lockCheck()}});mo.observe(document.documentElement,{childList:true,subtree:true})}
-})();
 
 ;(function(){try{if(typeof fetch!="function"||location.protocol!="https:")return;fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(function(r){var e=r.headers.get("etag")||r.headers.get("last-modified")||"";if(!e)return;var k="hs_page_etag",o=localStorage.getItem(k);if(o===e)return;localStorage.setItem(k,e);if(o&&!/[?&]hsv=/.test(location.search))location.replace(location.pathname+"?hsv="+encodeURIComponent(e.replace(/[^A-Za-z0-9]/g,"")))}).catch(function(){})}catch(e){}})();
 
@@ -1604,5 +1604,6 @@ function chooseType(cu){if(document.getElementById("hsType"))return;var o=docume
  o.innerHTML=h+'</div><p id="hsTypeE" style="color:#c0392b;font-size:13px;min-height:18px;margin:10px 0 0"></p></div></div>';document.body.appendChild(o);
  o.querySelectorAll("button[data-k]").forEach(function(b){b.onclick=function(){var k=b.getAttribute("data-k"),e=document.getElementById("hsTypeE");e.textContent=A("جاري الحفظ...","Saving...");call("/api/profile",{method:"POST",body:{business_type:k}}).then(function(r){if(r&&r.ok&&r.customer){var t=r.customer.business_type||k;try{var c2=JSON.parse(gh("hs_cloud_cust")||"{}");c2.type=t;c2.business_type=t;LS.setItem("hs_cloud_cust",JSON.stringify(c2))}catch(x){}o.remove();autoEnter()}else e.textContent=(r&&r.message)||A("تعذر الحفظ، جرّب تاني","Could not save, try again")})}})}
 setTimeout(autoEnter,0);try{lockCheck()}catch(e){}
+})();
 
 </script></body></html>
