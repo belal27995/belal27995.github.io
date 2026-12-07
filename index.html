@@ -516,8 +516,7 @@ const AK="bas_auth";
 async function hs(p,salt){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=5381;for(const c of salt+p)h=((h<<5)+h+c.charCodeAt(0))|0;return "f"+h}}
 function theme(t){const a=ACT[t]||ACT.other;document.documentElement.style.setProperty("--ac",a.c);$("#hic").textContent=a.i}
 function showLogin(){const A=JSON.parse(localStorage.getItem(AK)||"null"),L=$("#login");L.className="";
-if(!A){L.innerHTML=`<div class="lg"><div class="ic" id="sic">${ACT[selT].i}</div><h2>HesabOne</h2><small>إنشاء حساب المحل (مرة واحدة)</small><p style="text-align:right;margin:10px 0 0">نشاط المحل</p><div class="act">${Object.entries(ACT).map(([k,a])=>`<button class="${k==selT?"on":""}" onclick="selT='${k}';theme('${k}');showLogin()"><span>${a.i}</span>${a.n}</button>`).join("")}</div>
-<input id="ls_n" placeholder="اسم المحل"><input id="ls_u" placeholder="اسم المستخدم"><input id="ls_p" type="password" placeholder="كلمة المرور (٤ أحرف على الأقل)"><button class="btn" onclick="doSetup()">إنشاء وبدء</button><div style="text-align:center;color:#8a97a8;font-size:12px;margin:12px 0 8px">${HSL("أو","or")}</div><button class="btn" style="background:#fff!important;color:#022047!important;border:2px solid #01ace9!important;box-shadow:none!important" onclick="startDemo()">🎯 ${HSL("جرّب الديمو","Try the demo")}</button><p style="text-align:center;margin:6px 0 0"><small>${HSL("اختار نشاطك فوق وجرّب بيانات تجريبية له، منفصلة عن بياناتك","Pick your business type above to try sample data for it, separate from your data")}</small></p><a href="https://wa.me/201501050106?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20HesabOne%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:10px auto 2px;color:#128c4a;font-weight:700;font-size:13.5px;text-decoration:none">${HSL("💬 تواصل معنا على واتساب","💬 Contact us on WhatsApp")}</a><p><small>البيانات محفوظة على هذا الجهاز فقط</small></p></div>`;theme(selT)}
+if(!A){L.innerHTML=`<div class="lg"><h2>HesabOne</h2></div>`;theme(selT)}
 else{theme(A.type);L.innerHTML=`<div class="lg"><div class="ic">${ACT[A.type].i}</div><h2>${esc(A.shop)}</h2><small>${ACT[A.type].t}</small><br><br><input id="li_u" placeholder="اسم المستخدم" value="${esc(A.user)}"><input id="li_p" type="password" placeholder="كلمة المرور" onkeydown="if(event.key=='Enter')doLogin()"><button class="btn" onclick="doLogin()">دخول</button><div style="text-align:center;color:#8a97a8;font-size:12px;margin:12px 0 8px">${HSL("أو","or")}</div><button class="btn" style="background:#fff!important;color:#022047!important;border:2px solid #01ace9!important;box-shadow:none!important" onclick="startDemo()">🎯 ${HSL("جرّب الديمو","Try the demo")}</button><p style="text-align:center;margin:6px 0 0"><small>${HSL("اختار نشاطك فوق وجرّب بيانات تجريبية له، منفصلة عن بياناتك","Pick your business type above to try sample data for it, separate from your data")}</small></p><a href="https://wa.me/201501050106?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20HesabOne%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:10px auto 2px;color:#128c4a;font-weight:700;font-size:13.5px;text-decoration:none">${HSL("💬 تواصل معنا على واتساب","💬 Contact us on WhatsApp")}</a><p id="lerr" class="low"></p></div>`}}
 async function doSetup(){const n=$("#ls_n").value.trim(),u=$("#ls_u").value.trim(),p=$("#ls_p").value;if(!n||!u||p.length<4)return alert("أكمل البيانات (كلمة المرور ٤ أحرف على الأقل)");
 const salt=String(Math.random()).slice(2);localStorage.setItem(AK,JSON.stringify({type:selT,shop:n,user:u,salt,hash:await hs(p,salt)}));db.settings.name=n;db.settings.type=selT;save();sessionStorage.setItem("bas_in","1");enter()}
@@ -1384,7 +1383,8 @@ function nowE(){var n=Date.now(),h=+gh("hs_hw")||0;if(n>h)LS.setItem("hs_hw",Str
 function wallAt(){return +gh("hs_wall")||0}
 function wallOn(){var w=wallAt();return w>0&&nowE()>=w}
 function waLink(){var a=document.querySelector('#land a[href*="wa.me"],#land a[href*="whatsapp"]');return a?a.href:""}
-function lockReason(){if(demo())return "";if(!connected())return wallOn()?"wall":"";
+function hasAuth(){try{return !!localStorage.getItem("bas_auth")}catch(e){return true}}
+function lockReason(){if(demo())return "";if(!connected())return (wallOn()||!hasAuth())?"wall":"";
  if(gh("hs_cloud_relogin")=="1")return "relogin";if(!licChecked)return "";
  if(LIC===false)return "offline";if(LIC===null)return wallOn()?"offline":"";
  var n=nowE();if(LIC.state!="active")return LIC.state;if(LIC.exp&&n>LIC.exp)return "expired";if(n>LIC.vu||LIC.iat>n+300000||Date.now()<(+gh("hs_hw")||0)-300000)return "offline";return ""}
@@ -1460,7 +1460,7 @@ function useLocal(after){var local=gh("shopdb")||"{}";
 function useServer(after){call("/api/data").then(function(s){if(!s.ok||!s.data){alert(s.message||"error");return}
  var cur=gh("shopdb");if(cur)LS.setItem("shopdb_bak_before_cloud",cur);LS.setItem("shopdb",s.data);LS.setItem(K.on,"1");setSync(s.version,s.data);location.reload()})}
 function afterAuth(j,phone){if(!j.ok)return Promise.resolve(j);LS.setItem(K.tok,j.token);LS.setItem(K.ph,phone||"");LS.removeItem("hs_cloud_relogin");window.__hsCust=j.customer;
- try{LS.setItem("hs_cloud_cust",JSON.stringify({shop:j.customer.shop_name||"",user:j.customer.username||j.customer.phone||"",type:j.customer.business_type||""}))}catch(e){}
+ try{LS.setItem("hs_cloud_cust",JSON.stringify({shop:j.customer.shop_name||"",user:j.customer.username||j.customer.phone||"",type:j.customer.business_type||"",business_type:j.customer.business_type||""}))}catch(e){}
  return fetchLic().then(function(ok){if(!ok){LS.removeItem(K.tok);return {ok:false,message:A("تعذر التحقق من الترخيص، حاول تاني","Could not verify the licence, try again")}}
   if(j.customer&&j.customer.plan=="demo"&&j.customer.state=="active"){LS.setItem(K.on,"1");LS.setItem("hs_cloud_demo","1");setTimeout(function(){window.startDemo()},60);return {ok:true,demo:true}}
   return afterAuth2(j)})}
@@ -1588,11 +1588,19 @@ function autoEnter(){try{
  if(typeof enter!="function"||typeof db!="object"||typeof save!="function")return;
  var A=null;try{A=JSON.parse(localStorage.getItem("bas_auth"))}catch(e){}
  if(!A){var cu={};try{cu=JSON.parse(gh("hs_cloud_cust")||"{}")}catch(e){}
-  var t=(typeof ACT=="object"&&ACT[cu.business_type||cu.type])?(cu.business_type||cu.type):((db.settings&&ACT[db.settings.type])?db.settings.type:"other");
+  var t0=cu.business_type||cu.type;
+  if(!(typeof ACT=="object"&&ACT[t0])){chooseType(cu);return}
+  var t=t0;
   var nm=(db.settings&&db.settings.name)||cu.shop||"HesabOne";
   localStorage.setItem("bas_auth",JSON.stringify({type:t,shop:nm,user:cu.user||"owner",salt:"cloud",hash:"cloud-"+Math.random().toString(36).slice(2)}));
   if(!db.settings.name||db.settings.name!=nm){db.settings.name=nm}db.settings.type=db.settings.type&&ACT[db.settings.type]&&db.settings.type!="other"?db.settings.type:t;save()}
+ else{var cu2={};try{cu2=JSON.parse(gh("hs_cloud_cust")||"{}")}catch(e){}if(!cu2.type&&A.type&&ACT[A.type]&&!window.__hsPf){window.__hsPf=1;call("/api/profile",{method:"POST",body:{business_type:A.type}}).then(function(r){if(r&&r.ok){cu2.type=A.type;LS.setItem("hs_cloud_cust",JSON.stringify(cu2))}})}}
  sessionStorage.setItem("bas_in","1");enter()}catch(e){}}
-setTimeout(autoEnter,0);
+function chooseType(cu){if(document.getElementById("hsType"))return;var o=document.createElement("div");o.id="hsType";o.style.cssText="position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483100;background:linear-gradient(160deg,#021a3d,#05396f);overflow:auto;padding:20px;font-family:Cairo,Tahoma,Arial,sans-serif;direction:rtl";
+ var h='<div style="max-width:440px;margin:auto;text-align:center"><div style="background:#fff;border-radius:22px;padding:22px 18px;box-shadow:0 24px 70px rgba(0,10,40,.45)"><h2 style="margin:0 0 6px;font-size:20px;color:#0e1b33">'+A("اختار نشاط محلك","Choose your business type")+'</h2><p style="margin:0 0 14px;color:#51607a;font-size:14px">'+A("مرة واحدة بس، علشان نظبط البرنامج على نشاطك.","One time only, so we can tailor the app to your business.")+'</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
+ Object.keys(ACT).forEach(function(k){h+='<button data-k="'+k+'" style="border:1.5px solid #d3dcea;background:#f6f9fd;border-radius:14px;padding:14px 6px;font:inherit;font-weight:700;color:#0e1b33;cursor:pointer"><div style="font-size:26px">'+ACT[k].i+'</div>'+ACT[k].n+'</button>'});
+ o.innerHTML=h+'</div><p id="hsTypeE" style="color:#c0392b;font-size:13px;min-height:18px;margin:10px 0 0"></p></div></div>';document.body.appendChild(o);
+ o.querySelectorAll("button[data-k]").forEach(function(b){b.onclick=function(){var k=b.getAttribute("data-k"),e=document.getElementById("hsTypeE");e.textContent=A("جاري الحفظ...","Saving...");call("/api/profile",{method:"POST",body:{business_type:k}}).then(function(r){if(r&&r.ok&&r.customer){var t=r.customer.business_type||k;try{var c2=JSON.parse(gh("hs_cloud_cust")||"{}");c2.type=t;c2.business_type=t;LS.setItem("hs_cloud_cust",JSON.stringify(c2))}catch(x){}o.remove();autoEnter()}else e.textContent=(r&&r.message)||A("تعذر الحفظ، جرّب تاني","Could not save, try again")})}})}
+setTimeout(autoEnter,0);try{lockCheck()}catch(e){}
 
 </script></body></html>
