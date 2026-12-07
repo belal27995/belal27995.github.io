@@ -1460,7 +1460,10 @@ function useLocal(after){var local=gh("shopdb")||"{}";
 function useServer(after){call("/api/data").then(function(s){if(!s.ok||!s.data){alert(s.message||"error");return}
  var cur=gh("shopdb");if(cur)LS.setItem("shopdb_bak_before_cloud",cur);LS.setItem("shopdb",s.data);LS.setItem(K.on,"1");setSync(s.version,s.data);location.reload()})}
 function afterAuth(j,phone){if(!j.ok)return Promise.resolve(j);LS.setItem(K.tok,j.token);LS.setItem(K.ph,phone||"");LS.removeItem("hs_cloud_relogin");window.__hsCust=j.customer;
- return fetchLic().then(function(ok){if(!ok){LS.removeItem(K.tok);return {ok:false,message:A("تعذر التحقق من الترخيص، حاول تاني","Could not verify the licence, try again")}}return afterAuth2(j)})}
+ try{LS.setItem("hs_cloud_cust",JSON.stringify({shop:j.customer.shop_name||"",user:j.customer.username||j.customer.phone||"",type:j.customer.business_type||""}))}catch(e){}
+ return fetchLic().then(function(ok){if(!ok){LS.removeItem(K.tok);return {ok:false,message:A("تعذر التحقق من الترخيص، حاول تاني","Could not verify the licence, try again")}}
+  if(j.customer&&j.customer.plan=="demo"&&j.customer.state=="active"){LS.setItem(K.on,"1");LS.setItem("hs_cloud_demo","1");setTimeout(function(){window.startDemo()},60);return {ok:true,demo:true}}
+  return afterAuth2(j)})}
 function afterAuth2(j){var local=gh("shopdb");if(local)LS.setItem(K.bak,local);
  if(j.customer.state!="active"){LS.setItem(K.on,"1");banner(j.customer);ui();return {ok:true,locked:true}}
  banner(j.customer);
@@ -1534,7 +1537,7 @@ if(typeof dl0=="function")window.doLogin=doLogin=async function(){if(!sec())retu
   sessionStorage.setItem("bas_in","1");sessionStorage.setItem("bas_user",p.id);enter();return}}
  document.getElementById("lerr").textContent="بيانات الدخول غير صحيحة"};
 /* settings card */
-function ui(){try{lockCheck()}catch(e){}var c=document.getElementById("hsCloudCard");if(c&&c.parentNode)fill(c);pill()}
+function ui(){try{lockCheck()}catch(e){}try{autoEnter()}catch(e){}var c=document.getElementById("hsCloudCard");if(c&&c.parentNode)fill(c);pill()}
 function fill(c){var on=connected(),cu=window.__hsCust,h="";
  h='<h3 style="margin:0 0 6px">☁️ '+A("الحساب السحابي والنسخ الاحتياطي","Cloud account and backup")+'</h3>';
  if(!on){h+='<p style="margin:0 0 8px;opacity:.85">'+A("اربط بياناتك بحساب على السيرفر: نسخة احتياطية تلقائية، وتفتح من أي جهاز. بياناتك الحالية على الجهاز ما بتتمسحش.","Link your data to a server account: automatic backup, open it on any device. Your current data on this device is never erased.")+'</p>'+
@@ -1573,5 +1576,23 @@ if(!demo()){devId();verifyLic().then(function(){lockCheck();boot();syncStaff()})
 })();
 
 ;(function(){try{if(typeof fetch!="function"||location.protocol!="https:")return;fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(function(r){var e=r.headers.get("etag")||r.headers.get("last-modified")||"";if(!e)return;var k="hs_page_etag",o=localStorage.getItem(k);if(o===e)return;localStorage.setItem(k,e);if(o&&!/[?&]hsv=/.test(location.search))location.replace(location.pathname+"?hsv="+encodeURIComponent(e.replace(/[^A-Za-z0-9]/g,"")))}).catch(function(){})}catch(e){}})();
+
+/* demo account: open straight into the sample-data demo shop (separate from real data); exit = log out */
+;(function(){try{
+ if(gh("hs_cloud_demo")=="1"&&gh(K.tok)&&!demo()&&sessionStorage.getItem("hs_demo")!="1"&&typeof fetch=="function"){sessionStorage.setItem("hs_demo","1");location.reload();return}
+ var oe=window.exitDemo;if(gh("hs_cloud_demo")=="1"&&typeof oe=="function"){window.exitDemo=function(){["hs_cloud_demo",K.tok,K.on].forEach(function(k){try{LS.removeItem(k)}catch(e){}});oe()}}
+}catch(e){}})();
+/* real accounts: after a cloud login never show the local first-run or local login screen */
+function autoEnter(){try{
+ if(demo()||!connected()||gated)return;var L=document.getElementById("login");if(!L||L.className=="hide")return;
+ if(typeof enter!="function"||typeof db!="object"||typeof save!="function")return;
+ var A=null;try{A=JSON.parse(localStorage.getItem("bas_auth"))}catch(e){}
+ if(!A){var cu={};try{cu=JSON.parse(gh("hs_cloud_cust")||"{}")}catch(e){}
+  var t=(typeof ACT=="object"&&ACT[cu.business_type||cu.type])?(cu.business_type||cu.type):((db.settings&&ACT[db.settings.type])?db.settings.type:"other");
+  var nm=(db.settings&&db.settings.name)||cu.shop||"HesabOne";
+  localStorage.setItem("bas_auth",JSON.stringify({type:t,shop:nm,user:cu.user||"owner",salt:"cloud",hash:"cloud-"+Math.random().toString(36).slice(2)}));
+  if(!db.settings.name||db.settings.name!=nm){db.settings.name=nm}db.settings.type=db.settings.type&&ACT[db.settings.type]&&db.settings.type!="other"?db.settings.type:t;save()}
+ sessionStorage.setItem("bas_in","1");enter()}catch(e){}}
+setTimeout(autoEnter,0);
 
 </script></body></html>
