@@ -1374,6 +1374,23 @@ window.logout=function(){var once=false,fin=function(){["tok","on","ver","hash",
  var tm=setTimeout(chk,6000),go=function(){clearTimeout(tm);setTimeout(chk,300)};try{push().then(go,go)}catch(e){go()}};
 /* local login screen is removed: any old call falls back to a clean cloud logout (landing page) */
 window.showLogin=function(){try{window.logout()}catch(e){location.replace(location.pathname)}};
+/* who did it: "المستخدم" column on invoices + activity log screen (names are stamped by the server) */
+var RN={owner:"المالك",accountant:"محاسب",cashier:"كاشير",sales:"مبيعات",custom:"مخصص",staff:"موظف"};
+function roleName(r){return RN[r]||r||""}
+var GR=(0,eval)("R");var ri1=GR.inv;GR.inv=function(){ri1();var t=document.querySelector("#main .card > table");if(!t)return;var L=A("المستخدم","User");
+ t.querySelectorAll("tr").forEach(function(r,i){if(i==0){var th=document.createElement("th");th.textContent=L;r.insertBefore(th,r.children[3]);return}
+  if(r.classList.contains("invd")){var c0=r.children[0];if(c0&&c0.colSpan)c0.colSpan=c0.colSpan+1;return}
+  var no=parseInt((r.children[0].textContent||"").replace(/[^0-9]/g,""),10),s=db.sales.find(function(x){return x.no==no}),td=document.createElement("td");td.setAttribute("data-l",L);
+  td.textContent=s&&s.by?s.by+(s.by_role&&s.by_role!="owner"?" ("+roleName(s.by_role)+")":""):(s&&s.date>"2026-12-08T13:00:00"?"…":A("قبل التسجيل","Before tracking"));r.insertBefore(td,r.children[3])})};
+var ACTN={sale_create:["فاتورة بيع","Sale"],sale_cancel:["إلغاء فاتورة","Invoice cancelled"],return_create:["مرتجع","Return"]};
+tabs.act=A("سجل النشاط","Activity log");
+GR.act=function(){var M=document.getElementById("main");M.innerHTML='<div class="card"><h3>'+A("سجل النشاط","Activity log")+'</h3><p id="actS" style="color:#6b7a90">'+A("جاري التحميل...","Loading...")+'</p><div id="actT"></div></div>';
+ call("/api/activity?limit=200").then(function(j){var s=document.getElementById("actS"),T=document.getElementById("actT");if(!s)return;
+  if(!j||!j.ok){s.textContent=A("تعذر تحميل السجل","Could not load the log");return}
+  if(!j.items.length){s.textContent=A("مفيش نشاط مسجّل لسه","No activity recorded yet");return}
+  s.textContent="";var h="<table><tr><th>"+A("الوقت","Time")+"</th><th>"+A("المستخدم","User")+"</th><th>"+A("العملية","Action")+"</th><th>"+A("التفاصيل","Details")+"</th></tr>";
+  j.items.forEach(function(x){var a=ACTN[x.action];h+="<tr><td>"+esc(new Date(x.ts).toLocaleString("ar-EG"))+"</td><td>"+esc(x.actor||"")+" <small style=\"color:#6b7a90\">("+esc(roleName(x.role))+")</small></td><td>"+esc(a?A(a[0],a[1]):x.action)+"</td><td>"+esc(x.detail||"")+"</td></tr>"});
+  T.innerHTML=h+"</table>"})};
 function setSync(v,txt){LS.setItem(K.ver,String(v));LS.setItem(K.hash,hh(txt));LS.setItem(K.last,String(Date.now()))}
 function stateText(c){if(!c)return"";if(c.state=="active")return A("✅ مفعّل","✅ Active")+(c.days_left!=null?" ("+A("باقي ","")+c.days_left+A(" يوم"," days left")+")":"");if(c.state=="suspended")return A("⛔ موقوف","⛔ Suspended");return A("⌛ منتهي","⌛ Expired")}
 var LK="hs_lic",lastSt=0,lockOn=false,mo=null,LIC=null,licChecked=false,BS="display:block;width:100%;margin:8px 0 0;padding:11px;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;";
