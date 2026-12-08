@@ -98,6 +98,7 @@ input:focus,select:focus{outline:none;border-color:var(--ac,#12355b);box-shadow:
 #land .p{background:linear-gradient(135deg,#01ace9,#0a7fd0);color:#fff;box-shadow:0 10px 28px rgba(1,172,233,.38)}
 #land .o{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55)}
 #land .g{background:#fff;color:#022047;border:2px solid #d4ddec}
+#login{display:none!important}
 #land .tn{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #e3e9f4}
 #land .tn .w{display:flex;align-items:center;justify-content:space-between;height:64px}
 #land .tn img{height:36px;width:auto}
@@ -223,7 +224,7 @@ window.addEventListener("hashchange",function(){if(location.hash=="#home"){L.sty
 var P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,LS=window.localStorage;
 window.HS_DEMO=false;try{sessionStorage.removeItem("hs_demo")}catch(e){}
 /* cloud-only: a device that is not cloud-connected holds no local shop; clear leftover local-mode data before the app reads it (approved by the owner). Cloud and demo data are never touched. */
-try{if(!window.HS_DEMO&&!g.call(LS,"hs_cloud_tok")){["shopdb","bas_auth","bas_users","shopdb_bak_before_cloud","hs_premigrate_backup"].forEach(function(x){r.call(LS,x)})}}catch(e){}
+try{if(!window.HS_DEMO&&!g.call(LS,"hs_cloud_tok")){var ks=[];for(var i=0;i<LS.length;i++){var x=LS.key(i);if(x&&(x.indexOf("shopdb")==0||x=="bas_auth"||x=="bas_users"||x=="hs_premigrate_backup"))ks.push(x)}ks.forEach(function(x){r.call(LS,x)})}}catch(e){}
 function k(o,x){return(o===LS&&window.HS_DEMO)?"demo:"+x:x}
 P.getItem=function(x){return g.call(this,k(this,x))};
 P.setItem=function(x,v){return s.call(this,k(this,x),v)};
@@ -1366,6 +1367,13 @@ function hh(s){s=s||"";var x=5381;for(var i=0;i<s.length;i++)x=((x<<5)+x+s.charC
 function call(path,opt){opt=opt||{};var h={"content-type":"application/json","x-device":devId()};var t=opt.tok||gh(K.tok);if(t&&!opt.anon)h.authorization="Bearer "+t;
  return fetch(API+path,{method:opt.method||"GET",headers:h,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){return r.json().then(function(j){j.http=r.status;return j})}).catch(function(){return {ok:false,error:"net",message:A("مفيش اتصال بالإنترنت أو السيرفر مش بيرد","No internet connection or the server is not responding")}})}
 function connected(){return !demo()&&!!gh(K.tok)&&gh(K.on)=="1"}
+/* cloud-only logout: save pending changes, drop the cloud session and return to the landing page. No local login screen. */
+window.logout=function(){var once=false,fin=function(){["tok","on","ver","hash","last"].forEach(function(n){LS.removeItem(K[n])});LS.removeItem("hs_cloud_relogin");LS.removeItem("hs_idle");try{sessionStorage.clear()}catch(e){}location.replace(location.pathname)};
+ if(!connected()){fin();return}
+ var chk=function(){if(once)return;once=true;var tx=gh("shopdb");if(tx&&hh(tx)!=gh(K.hash)){if(!confirm(A("في تعديلات لسه ما اتحفظتش على السحابة (ممكن مفيش نت). لو خرجت دلوقتي هتضيع. تخرج برضه؟","Some changes are not saved to the cloud yet. If you log out now they will be lost. Log out anyway?"))){once=false;return}}fin()};
+ var tm=setTimeout(chk,6000),go=function(){clearTimeout(tm);setTimeout(chk,300)};try{push().then(go,go)}catch(e){go()}};
+/* local login screen is removed: any old call falls back to a clean cloud logout (landing page) */
+window.showLogin=function(){try{window.logout()}catch(e){location.replace(location.pathname)}};
 function setSync(v,txt){LS.setItem(K.ver,String(v));LS.setItem(K.hash,hh(txt));LS.setItem(K.last,String(Date.now()))}
 function stateText(c){if(!c)return"";if(c.state=="active")return A("✅ مفعّل","✅ Active")+(c.days_left!=null?" ("+A("باقي ","")+c.days_left+A(" يوم"," days left")+")":"");if(c.state=="suspended")return A("⛔ موقوف","⛔ Suspended");return A("⌛ منتهي","⌛ Expired")}
 var LK="hs_lic",lastSt=0,lockOn=false,mo=null,LIC=null,licChecked=false,BS="display:block;width:100%;margin:8px 0 0;padding:11px;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;";
