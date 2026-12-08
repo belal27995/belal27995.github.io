@@ -1381,7 +1381,7 @@ var GR=(0,eval)("R");var ri1=GR.inv;GR.inv=function(){ri1();var t=document.query
  t.querySelectorAll("tr").forEach(function(r,i){if(i==0){var th=document.createElement("th");th.textContent=L;r.insertBefore(th,r.children[3]);return}
   if(r.classList.contains("invd")){var c0=r.children[0];if(c0&&c0.colSpan)c0.colSpan=c0.colSpan+1;return}
   var no=parseInt((r.children[0].textContent||"").replace(/[^0-9]/g,""),10),s=db.sales.find(function(x){return x.no==no}),td=document.createElement("td");td.setAttribute("data-l",L);
-  td.textContent=s&&s.by?s.by+(s.by_role&&s.by_role!="owner"?" ("+roleName(s.by_role)+")":""):(s&&s.date>"2026-12-08T13:00:00"?"…":A("قبل التسجيل","Before tracking"));r.insertBefore(td,r.children[3])})};
+  td.textContent=s&&s.by?s.by+(s.by_role&&s.by_role!="owner"?" ("+roleName(s.by_role)+")":""):(s&&s.date>"2026-12-08T11:58:00"?"…":A("قبل التسجيل","Before tracking"));r.insertBefore(td,r.children[3])})};
 var ACTN={sale_create:["فاتورة بيع","Sale"],sale_cancel:["إلغاء فاتورة","Invoice cancelled"],return_create:["مرتجع","Return"],purchase_create:["شراء","Purchase"],product_add:["إضافة صنف","Product added"],product_edit:["تعديل صنف","Product edited"],product_delete:["حذف صنف","Product deleted"],price_edit:["تعديل سعر بيع","Price edited"],cost_edit:["تعديل سعر الشراء","Cost edited"],stock_edit:["تعديل رصيد مخزون","Stock edited"],customer_add:["إضافة عميل","Customer added"],customer_delete:["حذف عميل","Customer deleted"],supplier_add:["إضافة مورد","Supplier added"],supplier_delete:["حذف مورد","Supplier deleted"],settings_edit:["تعديل الإعدادات","Settings edited"],user_add:["إضافة مستخدم","User added"],user_edit:["تعديل مستخدم","User edited"],user_delete:["حذف مستخدم","User deleted"]};
 tabs.act=A("سجل النشاط","Activity log");
 GR.act=function(){var M=document.getElementById("main");M.innerHTML='<div class="card"><h3>'+A("سجل النشاط","Activity log")+'</h3><p id="actS" style="color:#6b7a90">'+A("جاري التحميل...","Loading...")+'</p><div id="actT"></div></div>';
@@ -1517,11 +1517,11 @@ function afterAuth2(j){var local=gh("shopdb");if(local)LS.setItem(K.bak,local);
   if(!s.data){if(!local){LS.setItem(K.on,"1");ui();return {ok:true}}
    return call("/api/data",{method:"PUT",body:{data:local,base_version:0}}).then(function(p){if(p.ok){LS.setItem(K.on,"1");setSync(p.version,local);ui()}return p})}
   if(!local||local==s.data){if(local!=s.data)LS.setItem("shopdb",s.data);LS.setItem(K.on,"1");setSync(s.version,s.data);if(!local)location.reload();else ui();return {ok:true}}
-  conflictUI({updated_at:s.updated_at,version:s.version},{done:function(){}});return {ok:true,conflict:true}})}
+  useServer({});return {ok:true,conflict:true}})}
 function push(){if(!connected()||busy||gated)return Promise.resolve();var txt=gh("shopdb");if(!txt)return Promise.resolve();if(hh(txt)==gh(K.hash))return Promise.resolve();busy=true;
  return call("/api/data",{method:"PUT",body:{data:txt,base_version:+gh(K.ver)||0}}).then(function(p){busy=false;
-  if(p.ok){setSync(p.version,txt);ui()}
-  else if(p.error=="conflict")conflictUI({updated_at:p.updated_at,version:p.version},{});
+  if(p.ok){var t2=txt;if(p.stamps&&p.stamps.length){try{p.stamps.forEach(function(z){var a=db[z[0]];if(!a)return;for(var i=0;i<a.length;i++){var q=a[i];if(String(q.no!==undefined?q.no:q.id)==z[1]&&q.by===undefined){q.by=z[2];q.by_role=z[3];q.by_at=z[4]}}});var o=JSON.parse(txt);p.stamps.forEach(function(z){var a=o[z[0]];if(!a)return;for(var i=0;i<a.length;i++){var q=a[i];if(String(q.no!==undefined?q.no:q.id)==z[1]&&q.by===undefined){q.by=z[2];q.by_role=z[3];q.by_at=z[4]}}});var tn=JSON.stringify(o);if(gh("shopdb")==txt){LS.setItem("shopdb",tn);t2=tn}}catch(e){}}setSync(p.version,t2);ui()}
+  else if(p.error=="conflict")useServer({});
   else if(p.error=="suspended"||p.error=="expired"){status()}
   else if(p.http==401){LS.setItem("hs_cloud_relogin","1");lockCheck()}
   return p})}
@@ -1529,7 +1529,7 @@ function queue(){if(!connected())return;clearTimeout(timer);timer=setTimeout(pus
 function status(){return call("/api/status").then(function(j){if(j.ok){lastSt=Date.now();window.__hsCust=j.customer;return fetchLic().then(function(){banner(j.customer);ui();syncStaff();return j})}else if(j.http==401||j.error=="device_unknown"){LS.setItem("hs_cloud_relogin","1");lockCheck()}return j})}
 function boot(){if(!connected())return;status().then(function(j){if(!j.ok)return;var v=+gh(K.ver)||0,sv=j.customer.data_version||0,txt=gh("shopdb")||"";
  if(sv>v){if(hh(txt)==gh(K.hash)){call("/api/data").then(function(s){if(s.ok&&s.data&&s.data!=txt){LS.setItem("shopdb_bak_before_cloud",txt);LS.setItem("shopdb",s.data);setSync(s.version,s.data);location.reload()}})}
-  else conflictUI({updated_at:j.customer.data_updated_at,version:sv},{})}
+  else useServer({})}
  else if(hh(txt)!=gh(K.hash))queue()})}
 /* save hook: every write of the shop data queues a cloud save (never in demo) */
 var P=Storage.prototype,s0=P.setItem;P.setItem=function(k,v){var r=s0.apply(this,arguments);if(this===LS&&k=="shopdb"&&!demo())queue();return r};
