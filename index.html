@@ -1577,7 +1577,7 @@ function staffSignIn(shop,user,pw,migrate){
     var c=j.customer||{};LS.setItem("hs_cloud_cust",JSON.stringify({shop:c.shop_name||"",user:c.username||"",type:c.business_type||"",business_type:c.business_type||""}));
     LS.setItem("shopdb",txt);setSync(d.version||0,txt);LS.setItem(K.on,"1");
     return verifyLic().then(function(){return verRec(j.staff)}).then(function(p){
-     if(!p||p.user!=user||!p.active){LS.removeItem(K.tok);LS.removeItem(K.on);throw new Error(bad)}
+     if(!p||String(p.user).toLowerCase()!=String(user).toLowerCase()||!p.active){LS.removeItem(K.tok);LS.removeItem(K.on);throw new Error(bad)}
      LS.setItem("bas_users",JSON.stringify([{id:p.id,name:p.name,user:p.user,salt:p.salt,hash:p.hash,role:p.role,perms:p.perms||[],active:true,sp:p.sp,sig:p.sig}]));
      sessionStorage.setItem("bas_in","1");sessionStorage.setItem("bas_user",p.id);
      location.reload();return {ok:true}})})})
