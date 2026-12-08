@@ -1386,7 +1386,7 @@ function waLink(){var a=document.querySelector('#land a[href*="wa.me"],#land a[h
 function hasData(){try{if(localStorage.getItem("bas_auth"))return true;var d=JSON.parse(localStorage.getItem("shopdb")||"null");if(!d)return false;return ["products","sales","purchases","customers","suppliers","payments","returns","eq"].some(function(k){return d[k]&&d[k].length})}catch(e){return true}}
 function hasAuth(){try{return !!localStorage.getItem("bas_auth")}catch(e){return true}}
 function lockReason(){if(demo())return "";if(!connected())return (wallOn()||!hasAuth())?"wall":"";
- if(gh("hs_cloud_relogin")=="1")return "relogin";if(!licChecked)return "";
+ if(gh("hs_cloud_relogin")=="1")return "relogin";if(gh("hs_idle")=="1")return "idle";if(!licChecked)return "";
  if(LIC===false)return "offline";if(LIC===null)return wallOn()?"offline":"";
  var n=nowE();if(LIC.state!="active")return LIC.state;if(LIC.exp&&n>LIC.exp)return "expired";if(n>LIC.vu||LIC.iat>n+300000||Date.now()<(+gh("hs_hw")||0)-300000)return "offline";return ""}
 var IS="display:block;width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #cfd8e3;background:#f1f4f8;margin:6px 0;font-size:16px;color:#111;text-align:start;";
@@ -1414,10 +1414,11 @@ function lockCheck(){var r=lockReason();gated=!!r;var o=document.getElementById(
   suspended:["ban","الاشتراك موقوف","Subscription suspended","تواصل معنا لتفعيله. بياناتك محفوظة ومش هتتمسح.","Contact us to reactivate. Your data is safe and will not be deleted."],
   expired:["clock","التجربة أو الاشتراك انتهى","Trial or subscription ended","جدّد اشتراكك علشان البرنامج يرجع يشتغل. بياناتك محفوظة ومش هتتمسح.","Renew to unlock the app. Your data is safe and will not be deleted."],
   offline:["wifi","محتاجين نتحقق من اشتراكك","We need to verify your subscription","اتصل بالإنترنت وهيتفتح البرنامج تلقائياً.","Connect to the internet and the app will unlock automatically."],
+  idle:["lock","اتقفل بسبب عدم الاستخدام","Locked after inactivity","عدّى ٣٠ دقيقة من غير استخدام فقفلنا البرنامج لحمايتك. اكتب كلمة المرور علشان تكمّل. بياناتك محفوظة ومتسجلة.","The app locked after 30 minutes of inactivity to protect your data. Enter your password to continue. Your data is saved."],
   relogin:["key","سجّل دخول تاني","Please log in again","انتهت جلسة الحساب. اكتب الموبايل وكلمة المرور علشان تكمّل. بياناتك محفوظة.","Your session ended. Enter your mobile and password to continue. Your data is safe."]}[r]||["lock","","","",""];
  o=document.createElement("div");o.id="hsLock";o.setAttribute("data-r",key);o.setAttribute("translate","no");o.setAttribute("dir",en?"ltr":"rtl");
  o.style.cssText="position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:radial-gradient(1000px 500px at 85% -10%,#0a6fb8 0,transparent 60%),linear-gradient(160deg,#022047,#06356f);display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 24px;overflow:auto;-webkit-overflow-scrolling:touch";
- var wa=waLink(),lg=(r=="relogin"||r=="wall"),logo=hasLogo(),wall=(r=="wall");
+ var wa=waLink(),lg=(r=="relogin"||r=="wall"||r=="idle"),logo=hasLogo(),wall=(r=="wall");
  o.innerHTML='<button class="xlt" id="hlLang">'+(en?"عربي":"English")+'</button><div style="width:100%;max-width:440px;margin:auto;text-align:center"><div class="xlg">'+(lg?'<a href="#home" id="hlHome" aria-label="HesabOne" style="display:block;text-decoration:none;cursor:pointer">':'')+(logo?'<img src="'+logo+'" alt="HesabOne">':'<b style="font-size:22px;color:#06295c">HesabOne</b>')+(lg?'</a>':'')+'</div><div class="xhc">'+
   (wall?'<div class="xbd">'+svg("gift",16)+A("تجربة مجانية ١٤ يوم لأي حساب جديد","14-day free trial for every new account")+'</div>':'<div class="xic">'+svg(T[0],34)+'</div>')+
   '<h2>'+A(T[1],T[2])+'</h2><p class="xsb">'+A(T[3],T[4])+'</p>'+
@@ -1443,6 +1444,17 @@ function warn(){var o=document.getElementById("hsWarn"),w=wallAt(),n=nowE();var 
  o.querySelector("#hsWarnB").onclick=function(){var m=modal('<h3 style="margin:0 0 8px">'+A("إنشاء حساب (تجربة مجانية ١٤ يوم)","Create account (free 14-day trial)")+'</h3><div style="color:#111">'+regFields("hw")+'</div><button id="hwGo" style="'+BS+'background:#1a8a4a;color:#fff">'+A("إنشاء الحساب","Create account")+'</button><button id="hwX" style="'+BS+'background:#eee;color:#333">'+A("إلغاء","Cancel")+'</button><p id="hwE" style="color:#c0392b;font-size:14px"></p>');
   m.querySelector("#hwX").onclick=closeM;m.querySelector("#hwGo").onclick=function(){doReg(m,"hw",function(t){m.querySelector("#hwE").textContent=t||""},function(){closeM();ui();lockCheck()})}}}
 setInterval(function(){if(!demo())warn()},60000);
+/* قفل تلقائي بعد ٣٠ دقيقة بدون استخدام (قفل بس، مفيش مسح بيانات؛ الدخول تاني بكلمة المرور) */
+var IDLE_MS=30*60*1000,actT=0;
+function actMark(){var n=Date.now();if(n-actT<5000)return;actT=n;try{LS.setItem("hs_act",String(n))}catch(e){}}
+function idleCheck(){if(demo()||!connected()||gated||lockOn)return;var l=+gh("hs_act")||0,n=Date.now();if(!l){actMark();return}
+ if(n<l)return;if(n-l<IDLE_MS)return;
+ var fin=function(){LS.setItem("hs_idle","1");try{closeM()}catch(e){}lockCheck()};
+ try{var pr=push();if(pr&&pr.then)pr.then(fin,fin);else fin()}catch(e){fin()}}
+["pointerdown","keydown","touchstart","wheel","scroll","mousemove"].forEach(function(e){window.addEventListener(e,actMark,{passive:true,capture:true})});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)idleCheck()});
+setInterval(idleCheck,15000);setTimeout(idleCheck,1500);
+
 function modal(html){var m=document.getElementById("hsCM");if(m)m.remove();m=document.createElement("div");m.id="hsCM";m.setAttribute("translate","no");
  m.style.cssText="position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483600;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px";
  m.innerHTML='<div style="background:#fff;color:#111;max-width:440px;width:100%;border-radius:14px;padding:18px;line-height:1.7;font-size:15px;max-height:90vh;overflow:auto">'+html+'</div>';document.body.appendChild(m);return m}
@@ -1460,7 +1472,7 @@ function useLocal(after){var local=gh("shopdb")||"{}";
   if(p.ok){LS.setItem(K.on,"1");setSync(p.version,local);closeM();if(after&&after.done)after.done();ui();lockCheck()}else alert(p.message||"error")})}
 function useServer(after){call("/api/data").then(function(s){if(!s.ok||!s.data){alert(s.message||"error");return}
  var cur=gh("shopdb");if(cur)LS.setItem("shopdb_bak_before_cloud",cur);LS.setItem("shopdb",s.data);LS.setItem(K.on,"1");setSync(s.version,s.data);location.reload()})}
-function afterAuth(j,phone){if(!j.ok)return Promise.resolve(j);LS.setItem(K.tok,j.token);LS.setItem(K.ph,phone||"");LS.removeItem("hs_cloud_relogin");window.__hsCust=j.customer;
+function afterAuth(j,phone){if(!j.ok)return Promise.resolve(j);LS.setItem(K.tok,j.token);LS.setItem(K.ph,phone||"");LS.removeItem("hs_cloud_relogin");LS.removeItem("hs_idle");LS.setItem("hs_act",String(Date.now()));window.__hsCust=j.customer;
  try{LS.setItem("hs_cloud_cust",JSON.stringify({shop:j.customer.shop_name||"",user:j.customer.username||j.customer.phone||"",type:j.customer.business_type||"",business_type:j.customer.business_type||""}))}catch(e){}
  return fetchLic().then(function(ok){if(!ok){LS.removeItem(K.tok);return {ok:false,message:A("تعذر التحقق من الترخيص، حاول تاني","Could not verify the licence, try again")}}
   if(j.customer&&j.customer.plan=="demo"&&hasData()){LS.removeItem(K.tok);LS.removeItem(K.on);return {ok:false,message:A("الحساب ده تجريبي، وعلى الجهاز ده بيانات محل تانية. افتحه من متصفح أو جهاز تاني (أو نافذة خفية) علشان بياناتك ما تتلخبطش.","This is the demo account and this device already holds another shop's data. Open it in another browser, device or a private window so your data is not mixed up.")}}
