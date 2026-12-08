@@ -512,7 +512,7 @@ $("#rbox").innerHTML=`<p>فاتورة ${s.no} - ${new Date(s.date).toLocaleDateS
 function doRet(n){const s=db.sales.find(x=>x.no==n);const lines=[];let sub=0;
 for(const e of document.querySelectorAll(".rq")){const q=+e.value||0;if(!q)continue;const l=s.lines[+e.dataset.i];if(q>l.qty-retL(n,l))return alert("كمية المرتجع أكبر من المتاح لـ "+l.name);lines.push({code:l.code,name:l.name,qty:q,price:l.price,cost:l.cost,ser:l.ser,imei:l.imei});sub+=q*l.price}
 if(!lines.length)return alert("حدد كمية المرتجع");
-const f=s.sub?(s.sub-s.disc)/s.sub:1;const net2=sub*f,vat=net2*vr();
+const f=s.sub?(s.sub-s.disc)/s.sub:1;const net2=sub*f,vat=s.sub?(+s.vat||0)*sub/s.sub:0;
 const r={no:db.rseq++,date:new Date().toISOString(),sale:n,cid:s.cid||null,lines,sub:net2,vat,total:net2+vat,mode:$("#rm").value};
 for(const l of lines){const p=db.products.find(x=>x.code==l.code);if(p)backStock(p,l.qty,l.cost)}for(const l of lines)if(l.ser){const u=SU().find(z=>z.s==l.ser&&z.p==l.code);if(u){u.st=0;delete u.sn;delete u.sd;const p=db.products.find(x=>x.code==l.code);if(p)uSync(p)}}db.returns.push(r);save();
 const st=db.settings;$("#print").innerHTML=`<div class="inv ${st.paper}"><div style="text-align:center"><h2>${esc(st.name)}</h2><h3>إشعار مرتجع رقم ${r.no}</h3></div>على فاتورة رقم ${n}<br>التاريخ: ${new Date(r.date).toLocaleString("ar-EG")}<table style="width:100%"><tr><th>الصنف</th><th>كمية</th><th>سعر</th></tr>${lines.map(l=>`<tr><td>${esc(l.name)}</td><td>${l.qty}</td><td>${m(l.price)}</td></tr>`).join("")}</table><hr>${TX()?`قبل الضريبة: ${m(r.sub)}<br>الضريبة: ${m(r.vat)}<br>`:""}<b>قيمة المرتجع: ${m(r.total)} ${st.cur}</b></div>`;
