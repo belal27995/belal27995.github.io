@@ -1600,7 +1600,9 @@ function useServer(after){call("/api/data").then(function(s){if(!s.ok||!s.data){
 function afterAuth(j,phone){if(!j.ok)return Promise.resolve(j);LS.setItem(K.tok,j.token);LS.setItem(K.ph,phone||"");LS.removeItem("hs_cloud_relogin");LS.removeItem("hs_idle");LS.setItem("hs_act",String(Date.now()));window.__hsCust=j.customer;
  try{LS.setItem("hs_cloud_cust",JSON.stringify({shop:j.customer.shop_name||"",user:j.customer.username||j.customer.phone||"",type:j.customer.business_type||"",business_type:j.customer.business_type||""}))}catch(e){}
  return fetchLic().then(function(ok){if(!ok){LS.removeItem(K.tok);return {ok:false,message:A("تعذر التحقق من الترخيص، حاول تاني","Could not verify the licence, try again")}}
-  if(j.customer&&j.customer.plan=="demo"&&hasData()){LS.removeItem(K.tok);LS.removeItem(K.on);return {ok:false,message:A("الحساب ده تجريبي، وعلى الجهاز ده بيانات محل تانية. افتحه من متصفح أو جهاز تاني (أو نافذة خفية) علشان بياناتك ما تتلخبطش.","This is the demo account and this device already holds another shop's data. Open it in another browser, device or a private window so your data is not mixed up.")}}
+  if(j.customer&&j.customer.plan=="demo"&&hasData()){var cur0=gh("shopdb"),bk=false;try{LS.setItem("shopdb_bak_before_demo_"+Date.now(),cur0||"{}");bk=true}catch(e){}
+   if(!bk){LS.removeItem(K.tok);LS.removeItem(K.on);return {ok:false,message:A("الحساب ده تجريبي، وعلى الجهاز ده بيانات محل تانية. افتحه من متصفح أو جهاز تاني (أو نافذة خفية) علشان بياناتك ما تتلخبطش.","This is the demo account and this device already holds another shop's data. Open it in another browser, device or a private window so your data is not mixed up.")}}
+   LS.removeItem("shopdb");LS.removeItem("bas_auth");return afterAuth2(j).then(function(r){if(r&&r.ok&&!r.locked)setTimeout(function(){location.reload()},60);return r})}
   return afterAuth2(j)})}
 function afterAuth2(j){var local=gh("shopdb");if(local)LS.setItem(K.bak,local);
  if(j.customer.state!="active"){LS.setItem(K.on,"1");banner(j.customer);ui();return {ok:true,locked:true}}
