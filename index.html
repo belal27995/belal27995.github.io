@@ -859,7 +859,7 @@ const aut=()=>{try{return JSON.parse(localStorage.getItem(AK)||"{}")}catch(e){re
 const H=document.querySelector("header");
 H.innerHTML=`<div id="hbar"><div class="l"><button id="burger" onclick="document.body.classList.toggle('mo')">${svg("menu")}</button><div class="dt"><span id="hdate"></span></div></div><div class="r"><button class="bell" onclick="go('dash')" title="التنبيهات">${svg("bell")}<i id="hbell" style="display:none"></i></button><div class="usr"><div class="av" id="hav"></div><div><small>أهلاً بك</small><b id="hname"></b></div></div><button class="out" onclick="logout()">خروج</button></div></div>`;
 const sc=document.createElement("div");sc.id="scrim";sc.onclick=()=>document.body.classList.remove("mo");document.body.appendChild(sc);
-function alerts(){const A=[],low=db.products.filter(p=>p.stock<=p.min);
+function alerts(){window.__hsAlerts=alerts;const A=[],low=db.products.filter(p=>p.stock<=p.min);try{const sx=window.__hsSub&&window.__hsSub();if(sx)A.push(sx)}catch(e){}
 if(low.length)A.push({c:"#e53935",t:`${low.length} صنف وصل للحد الأدنى أو نفد`,go:"prod"});
 const ov=db.customers.filter(c=>+c.limit>0&&bal(c.id)>+c.limit);if(ov.length)A.push({c:"#fb8c00",t:`${ov.length} عميل تجاوز حد الائتمان`,go:"cust"});
 const dbt=db.customers.filter(c=>bal(c.id)>0.004).length;if(dbt)A.push({c:"#1e88e5",t:`${dbt} عميل عليه رصيد آجل مستحق`,go:"cust"});
@@ -1722,6 +1722,45 @@ function card(){var c=document.createElement("div");c.className="card";c.id="hsE
  return c}
 var r0=R.set;R.set=function(){r0();try{var m=document.getElementById("main");if(!m||document.getElementById("hsExportCard"))return;var c=card(),cl=document.getElementById("hsCloudCard");if(cl&&cl.parentNode===m)m.insertBefore(c,cl.nextSibling);else m.insertBefore(c,m.firstChild)}catch(e){}};
 window.hsExportData=build;
+})();
+</script>
+<script>
+(function(){
+var EN=function(){return document.documentElement.lang=="en"};
+function info(){var c=window.__hsCust;if(!c||!c.expires_at||c.plan=="demo")return null;var e=Date.parse(c.expires_at);if(isNaN(e))return null;var ms=e-Date.now(),d=Math.ceil(ms/864e5);return {d:d,ms:ms,trial:c.plan=="trial",date:new Date(e)}}
+function dtxt(i){try{return i.date.toLocaleDateString(EN()?"en-GB":"ar-EG",{day:"numeric",month:"long",year:"numeric"})}catch(e){return ""}}
+function subAlert(){var i=info();if(!i||i.d>7)return null;var en=EN(),w=i.trial?(en?"Your free trial":"الفترة التجريبية"):(en?"Your subscription":"اشتراكك"),c,t;
+ if(i.ms<=0){c="#e53935";t=en?w+" has ended. Renew to keep using HesabOne.":(i.trial?"الفترة التجريبية انتهت":"اشتراكك انتهى")+". جدّد علشان تكمل استخدام حساب وان."}
+ else{var n=i.d;c=n<=1?"#e53935":n<=3?"#fb8c00":"#f9a825";t=en?w+" ends in "+n+(n==1?" day":" days")+" ("+dtxt(i)+"). Renew to avoid interruption.":(i.trial?"الفترة التجريبية بتنتهي":"اشتراكك بينتهي")+" بعد "+ard(n)+" ("+dtxt(i)+"). جدّد علشان الخدمة ما تقفش."}
+ return {c:c,t:t,go:"set"}}
+window.__hsSub=subAlert;function AL(){return window.__hsAlerts?window.__hsAlerts():(function(){var s=subAlert();return s?[s]:[]})()}
+function ard(n){return n==1?"يوم واحد":n==2?"يومين":n<=10?n+" أيام":n+" يوم"}
+function pill(){var r=document.querySelector("#hbar .r");if(!r)return;var p=document.getElementById("hsDays"),i=info();
+ if(!i){if(p)p.style.display="none";return}
+ if(!p){p=document.createElement("span");p.id="hsDays";p.style.cssText="font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:20px;white-space:nowrap;margin-inline-end:4px;cursor:pointer";p.onclick=function(){try{go("set")}catch(e){}};r.insertBefore(p,r.querySelector(".bell"))}
+ var en=EN(),n=Math.max(i.d,0),bg,fg;
+ if(i.ms<=0){bg="#fdecea";fg="#b71c1c";p.textContent=en?"Expired":"منتهي"}
+ else{bg=n<=1?"#fdecea":n<=3?"#fff0e0":n<=7?"#fff8e1":"#e8f5e9";fg=n<=1?"#b71c1c":n<=3?"#b85c00":n<=7?"#8a6d00":"#1b6e3a";
+  p.textContent=en?(i.trial?"Trial: ":"")+n+(n==1?" day left":" days left"):(i.trial?"تجريبي: ":"")+"متبقي "+(n==1?"يوم":ard(n))}
+ p.style.background=bg;p.style.color=fg;p.style.display="";p.title=dtxt(i);
+ var b=document.getElementById("hbell");if(b){try{var k=AL().length;b.style.display=k?"flex":"none";b.textContent=k}catch(e){}}}
+setInterval(pill,3000);setTimeout(pill,800);
+function closeP(){var o=document.getElementById("hsBell");if(o)o.remove()}
+document.addEventListener("click",function(e){var bl=e.target.closest&&e.target.closest("#hbar .bell");
+ if(!bl){if(!(e.target.closest&&e.target.closest("#hsBell")))closeP();return}
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ if(document.getElementById("hsBell")){closeP();return}
+ var a=[];try{a=AL()}catch(x){}var en=EN(),r=bl.getBoundingClientRect(),w=Math.min(360,innerWidth-16);
+ var o=document.createElement("div");o.id="hsBell";o.setAttribute("translate","no");
+ var l=Math.max(8,Math.min(r.left+r.width/2-w/2,innerWidth-w-8));
+ o.style.cssText="position:fixed;z-index:100000;top:"+(r.bottom+8)+"px;left:"+l+"px;width:"+w+"px;max-height:70vh;overflow:auto;background:#fff;border:1px solid #c5d2e4;border-radius:14px;box-shadow:0 14px 36px rgba(11,37,89,.25);direction:"+(en?"ltr":"rtl")+";text-align:start";
+ var h='<div style="padding:12px 14px;font-weight:800;color:#022047;border-bottom:1px solid #eef2f8">'+(en?"Notifications":"التنبيهات")+'</div>';
+ if(!a.length)h+='<div style="padding:18px 14px;color:#6b7a8c;font-size:14px">'+(en?"No alerts right now.":"مفيش تنبيهات دلوقتي.")+'</div>';
+ a.forEach(function(x,k){h+='<div data-k="'+k+'" style="display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-bottom:1px solid #f0f3f8;cursor:pointer;font-size:14px;color:#16222e"><span style="flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;background:'+x.c+'"></span><span>'+String(x.t).replace(/</g,"&lt;")+'</span></div>'});
+ o.innerHTML=h;document.body.appendChild(o);
+ try{if(EN()&&window.__tr){o.querySelectorAll("div[data-k] span:last-child").forEach(function(s){s.textContent=window.__tr(s.textContent)})}}catch(x){}
+ o.onclick=function(ev){var d=ev.target.closest("div[data-k]");if(!d)return;var it=a[+d.dataset.k];closeP();if(it&&it.go){try{go(it.go)}catch(x){}}}},true);
+document.addEventListener("keydown",function(e){if(e.key=="Escape")closeP()});
 })();
 </script>
 </body></html>
