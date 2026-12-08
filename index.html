@@ -1385,8 +1385,11 @@ function wallOn(){var w=wallAt();return w>0&&nowE()>=w}
 function waLink(){var a=document.querySelector('#land a[href*="wa.me"],#land a[href*="whatsapp"]');return a?a.href:""}
 function hasData(){try{if(localStorage.getItem("bas_auth"))return true;var d=JSON.parse(localStorage.getItem("shopdb")||"null");if(!d)return false;return ["products","sales","purchases","customers","suppliers","payments","returns","eq"].some(function(k){return d[k]&&d[k].length})}catch(e){return true}}
 function hasAuth(){try{return !!localStorage.getItem("bas_auth")}catch(e){return true}}
-function lockReason(){if(demo())return "";if(!connected())return (wallOn()||!hasAuth())?"wall":"";
- if(gh("hs_cloud_relogin")=="1")return "relogin";if(gh("hs_idle")=="1")return "idle";if(!licChecked)return "";
+function R(f){var d=window.HS_DEMO;window.HS_DEMO=false;try{return f()}finally{window.HS_DEMO=d}}
+function iget(k){return R(function(){return gh(k)})}
+function dacct(){return demo()&&iget("hs_cloud_demo")=="1"&&!!iget(K.tok)}
+function lockReason(){if(demo())return (dacct()&&iget("hs_idle")=="1")?"idle":"";if(!connected())return (wallOn()||!hasAuth())?"wall":"";
+ if(gh("hs_cloud_relogin")=="1")return "relogin";if(iget("hs_idle")=="1")return "idle";if(!licChecked)return "";
  if(LIC===false)return "offline";if(LIC===null)return wallOn()?"offline":"";
  var n=nowE();if(LIC.state!="active")return LIC.state;if(LIC.exp&&n>LIC.exp)return "expired";if(n>LIC.vu||LIC.iat>n+300000||Date.now()<(+gh("hs_hw")||0)-300000)return "offline";return ""}
 var IS="display:block;width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #cfd8e3;background:#f1f4f8;margin:6px 0;font-size:16px;color:#111;text-align:start;";
@@ -1423,7 +1426,7 @@ function lockCheck(){var r=lockReason();gated=!!r;var o=document.getElementById(
   (wall?'<div class="xbd">'+svg("gift",16)+A("تجربة مجانية ١٤ يوم لأي حساب جديد","14-day free trial for every new account")+'</div>':'<div class="xic">'+svg(T[0],34)+'</div>')+
   '<h2>'+A(T[1],T[2])+'</h2><p class="xsb">'+A(T[3],T[4])+'</p>'+
   (wall?'<div class="xtb"><button id="hlTL" class="on">'+A("دخول","Log in")+'</button><button id="hlTR">'+A("حساب جديد","New account")+'</button></div>':'')+
-  (lg?'<div id="hlLg"><input id="hlP" type="text" autocapitalize="none" autocorrect="off" placeholder="'+A("اسم المستخدم أو رقم الموبايل","Username or mobile number")+'" value="'+(gh(K.ph)||"")+'"><input id="hlW" type="password" placeholder="'+A("كلمة المرور","Password")+'"><button class="xpb" id="hlGo">'+A("دخول","Log in")+'</button></div>':'<button class="xpb" id="hlRe">'+A("تحقق تاني","Check again")+'</button>')+
+  (lg?'<div id="hlLg"><input id="hlP" type="text" autocapitalize="none" autocorrect="off" placeholder="'+A("اسم المستخدم أو رقم الموبايل","Username or mobile number")+'" value="'+(iget(K.ph)||"")+'"><input id="hlW" type="password" placeholder="'+A("كلمة المرور","Password")+'"><button class="xpb" id="hlGo">'+A("دخول","Log in")+'</button></div>':'<button class="xpb" id="hlRe">'+A("تحقق تاني","Check again")+'</button>')+
   (wall?'<div id="hlRg" style="display:none">'+regFields("hr")+'<button class="xpb" id="hlRgo">'+A("إنشاء الحساب وبدء التجربة","Create account and start trial")+'</button></div>':'')+
   (wa&&r!="offline"?'<a class="xwb" href="'+wa+'" target="_blank" rel="noopener">'+WAS+A("تواصل معنا على واتساب","Contact us on WhatsApp")+'</a>':'')+'<p class="xer" id="hlE"></p><div class="xft">'+svg("shield",15)+A("بياناتك محمية ومحفوظة على جهازك","Your data is protected and stays on your device")+'</div></div></div>';
  document.body.appendChild(o);
@@ -1431,7 +1434,7 @@ function lockCheck(){var r=lockReason();gated=!!r;var o=document.getElementById(
  o.querySelector("#hlLang").onclick=function(){try{LS.setItem("bas_lang",en?"ar":"en")}catch(e){}lockCheck()};
  var re=o.querySelector("#hlRe");if(re)re.onclick=function(){E(A("جاري التحقق...","Checking..."));status().then(function(j){lockCheck();if(!j||!j.ok){E(j&&j.message||A("مفيش اتصال","No connection"))}else if(lockReason())E(A("لسه الحساب مش مفعّل","Still not active"))})};
  var hh=o.querySelector("#hlHome");if(hh)hh.onclick=function(e){e.preventDefault();peekOn()};
- var g=o.querySelector("#hlGo");if(g)g.onclick=function(){var ph=o.querySelector("#hlP").value.trim();E(A("جاري الدخول...","Logging in..."));call("/api/login",{method:"POST",anon:true,body:{phone:ph,password:o.querySelector("#hlW").value,device:devId()}}).then(function(j){if(!j.ok){E(j.message||"error");return}
+ var g=o.querySelector("#hlGo");if(g)g.onclick=function(){var ph=o.querySelector("#hlP").value.trim();E(A("جاري الدخول...","Logging in..."));if(demo()){var dv=R(devId),pw=o.querySelector("#hlW").value;call("/api/login",{method:"POST",anon:true,body:{phone:ph,password:pw,device:dv}}).then(function(j){if(!j.ok){E(j.message||"error");return}R(function(){LS.setItem(K.tok,j.token);LS.setItem(K.ph,ph);LS.removeItem("hs_idle");LS.setItem("hs_act",String(Date.now()))});lockCheck();ui()});return}call("/api/login",{method:"POST",anon:true,body:{phone:ph,password:o.querySelector("#hlW").value,device:devId()}}).then(function(j){if(!j.ok){E(j.message||"error");return}
    return afterAuth(j,ph).then(function(x){if(x&&!x.ok&&x.message)E(x.message);else{lockCheck();ui()}})})};
  var tl=o.querySelector("#hlTL"),tr=o.querySelector("#hlTR");if(tl){var sw=function(reg){o.querySelector("#hlLg").style.display=reg?"none":"block";o.querySelector("#hlRg").style.display=reg?"block":"none";tl.className=reg?"":"on";tr.className=reg?"on":"";E("")};tl.onclick=function(){sw(false)};tr.onclick=function(){sw(true)}}
  var rg=o.querySelector("#hlRgo");if(rg)rg.onclick=function(){doReg(o,"hr",E,function(){lockCheck();ui()})}}
@@ -1446,10 +1449,10 @@ function warn(){var o=document.getElementById("hsWarn"),w=wallAt(),n=nowE();var 
 setInterval(function(){if(!demo())warn()},60000);
 /* قفل تلقائي بعد ٣٠ دقيقة بدون استخدام (قفل بس، مفيش مسح بيانات؛ الدخول تاني بكلمة المرور) */
 var IDLE_MS=30*60*1000,actT=0;
-function actMark(){var n=Date.now();if(n-actT<5000)return;actT=n;try{LS.setItem("hs_act",String(n))}catch(e){}}
-function idleCheck(){if(demo()||!connected()||gated||lockOn)return;var l=+gh("hs_act")||0,n=Date.now();if(!l){actMark();return}
+function actMark(){var n=Date.now();if(n-actT<5000)return;actT=n;try{R(function(){LS.setItem("hs_act",String(n))})}catch(e){}}
+function idleCheck(){if(!(connected()||dacct())||gated||lockOn)return;var l=+iget("hs_act")||0,n=Date.now();if(!l){actMark();return}
  if(n<l)return;if(n-l<IDLE_MS)return;
- var fin=function(){LS.setItem("hs_idle","1");try{closeM()}catch(e){}lockCheck()};
+ var fin=function(){R(function(){LS.setItem("hs_idle","1")});try{closeM()}catch(e){}lockCheck()};
  try{var pr=push();if(pr&&pr.then)pr.then(fin,fin);else fin()}catch(e){fin()}}
 ["pointerdown","keydown","touchstart","wheel","scroll","mousemove"].forEach(function(e){window.addEventListener(e,actMark,{passive:true,capture:true})});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)idleCheck()});
