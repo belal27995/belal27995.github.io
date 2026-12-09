@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1796765002";(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1796765003";(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -1677,9 +1677,16 @@ function useServer(after){call("/api/data").then(function(s){if(!s.ok||!s.data){
 function afterAuth(j,phone){if(!j.ok)return Promise.resolve(j);LS.setItem(K.tok,j.token);LS.setItem(K.ph,phone||"");LS.removeItem("hs_cloud_relogin");LS.removeItem("hs_idle");LS.setItem("hs_act",String(Date.now()));window.__hsCust=j.customer;
  try{LS.setItem("hs_cloud_cust",JSON.stringify({shop:j.customer.shop_name||"",user:j.customer.username||j.customer.phone||"",type:j.customer.business_type||"",business_type:j.customer.business_type||""}))}catch(e){}
  return fetchLic().then(function(ok){if(!ok){LS.removeItem(K.tok);return {ok:false,message:A("تعذر التحقق من الترخيص، حاول تاني","Could not verify the licence, try again")}}
-  if(j.customer&&j.customer.plan=="demo"&&hasData()){var cur0=gh("shopdb"),bk=false;try{LS.setItem("shopdb_bak_before_demo_"+Date.now(),cur0||"{}");bk=true}catch(e){}
-   if(!bk){LS.removeItem(K.tok);LS.removeItem(K.on);return {ok:false,message:A("الحساب ده تجريبي، وعلى الجهاز ده بيانات محل تانية. افتحه من متصفح أو جهاز تاني (أو نافذة خفية) علشان بياناتك ما تتلخبطش.","This is the demo account and this device already holds another shop's data. Open it in another browser, device or a private window so your data is not mixed up.")}}
-   LS.removeItem("shopdb");LS.removeItem("bas_auth");return afterAuth2(j).then(function(r){if(r&&r.ok&&!r.locked)setTimeout(function(){location.reload()},60);return r})}
+  if(j.customer&&j.customer.plan=="demo"){var wasDemo=gh("hs_demo_last")=="1";
+   if(hasData()){var cur0=gh("shopdb");
+    if(!wasDemo){var bk=false;
+     try{for(var i0=LS.length-1;i0>=0;i0--){var k0=LS.key(i0);if(k0&&k0.indexOf("shopdb_bak_before_demo_")==0)LS.removeItem(k0)}LS.setItem("shopdb_bak_before_demo",cur0||"{}");bk=true}catch(e){}
+     if(!bk){try{LS.setItem("shopdb_bak_before_demo",cur0||"{}");bk=true}catch(e){}}
+     if(!bk){LS.removeItem(K.tok);LS.removeItem(K.on);return {ok:false}}}
+    LS.setItem("hs_demo_last","1");LS.removeItem("shopdb");LS.removeItem("bas_auth");
+    return afterAuth2(j).then(function(r){if(r&&r.ok&&!r.locked)setTimeout(function(){location.reload()},60);return r})}
+   LS.setItem("hs_demo_last","1")}
+  else LS.removeItem("hs_demo_last");
   return afterAuth2(j)})}
 function afterAuth2(j){var local=gh("shopdb");if(local)LS.setItem(K.bak,local);
  if(j.customer.state!="active"){LS.setItem(K.on,"1");banner(j.customer);ui();return {ok:true,locked:true}}
