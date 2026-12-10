@@ -996,7 +996,7 @@ window.walOpts=walOpts;{const _bk=R.bnk;SUBF={bnk:()=>{R.acc0();const mn=$("#mai
 {
 var HSL18=window.HSL||function(a,b){return (window.db&&db.settings&&db.settings.lang==='en')?b:a};
 GR.splice(0,GR.length,
- [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['fr',HSL18('التقرير المالي','Financial report')]]],
+ [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['pc',HSL18('مقارنة الفترات','Period comparison')],['fr',HSL18('التقرير المالي','Financial report')]]],
  [HSL18('تقارير تشغيلية','Operational reports'),[['sl',HSL18('ملخص المبيعات','Sales summary')],['pb',HSL18('تقرير المشتريات','Purchases report')],['ar',HSL18('أعمار ديون العملاء (المتأخر المدين)','Customer debt aging')],['ap',HSL18('مستحقات الموردين المتأخرة','Supplier dues aging')],['iv',HSL18('تقييم المخزون','Inventory valuation')],['im',HSL18('حركة الأصناف (كارت صنف)','Item movement (item card)')]]],
  [HSL18('تقارير بيعية','Sales analytics'),[['sli',HSL18('المبيعات حسب الصنف','Sales by item')],['ia',HSL18('تحليل الفاتورة','Invoice analysis')],['an',HSL18('تقرير تحليلي','Analytical report')],['pf',HSL18('ملخص الأرباح (يومي / شهري)','Profit summary (daily / monthly)')]]],
  [HSL18('تقارير أخرى','Other reports'),[['act',HSL18('سجل النشاط (عمليات المستخدمين)','Activity log')]]]
@@ -1085,6 +1085,48 @@ X.im=function(a,b){
   [HSL18('الإجمالي','Total'),'','',String(Math.round(tIn*1000)/1000),String(Math.round(tOut*1000)/1000),String(Math.round(tAdj*1000)/1000),'','']);
  h+='</div>';
  return sel+h+foot;
+};
+NAME.pc=HSL18('مقارنة الفترات','Period comparison');
+SRC.pc=HSL18('مقارنة نتائج الفترة المختارة بالفترة السابقة لها بنفس المدة: المبيعات والمرتجعات والتكلفة والمصروفات والأرباح، من القيود المرحلة.','Compares the selected period with the previous period of equal length: sales, returns, cost, expenses and profit, from posted entries.');
+X.pc=function(a,b){
+ var L=LG(),p=PL(L,a,b);
+ var n=Math.round((new Date(b)-new Date(a))/864e5)+1;
+ var pe=pbDk(new Date(new Date(a)-864e5)),ps=pbDk(new Date(new Date(a)-n*864e5));
+ var q=PL(L,ps,pe);
+ var nS=(db.sales||[]).filter(function(s){var d=pbDk(s.date);return d>=a&&d<=b}).length;
+ var nR=(db.returns||[]).filter(function(s){var d=pbDk(s.date);return d>=a&&d<=b}).length;
+ var oS=(db.sales||[]).filter(function(s){var d=pbDk(s.date);return d>=ps&&d<=pe}).length;
+ var oR=(db.returns||[]).filter(function(s){var d=pbDk(s.date);return d>=ps&&d<=pe}).length;
+ function cell(cur,prv,dir){
+  var ch=cur-prv,pct=Math.abs(prv)>0.004?(ch/Math.abs(prv)*100):0;
+  var pctS=Math.abs(prv)>0.004?(Math.abs(pct)>=1000?Math.round(pct):Math.round(pct*10)/10)+'%':'—';
+  var chS=(ch>0?'+':ch<0?'−':'')+m(Math.abs(ch));
+  var cls=ch*dir>0.004?'ok':ch*dir<-0.004?'bad':'';
+  return '<td>'+m(cur)+'</td><td>'+m(prv)+'</td><td class="'+cls+'">'+chS+'</td><td class="'+cls+'">'+pctS+'</td>';
+ }
+ function cnt(cur,prv){
+  var ch=cur-prv;
+  return '<td>'+cur+'</td><td>'+prv+'</td><td>'+(ch>0?'+'+ch:ch<0?'−'+(-ch):'0')+'</td><td>—</td>';
+ }
+ var R=[
+  [HSL18('صافي المبيعات','Net sales'),p.netS,q.netS,1],
+  [HSL18('مرتجعات المبيعات','Sales returns'),p.ret,q.ret,-1],
+  [HSL18('خصومات البيع','Sale discounts'),p.disc,q.disc,-1],
+  [HSL18('تكلفة البضاعة المباعة','Cost of goods sold'),p.cogs,q.cogs,-1],
+  [HSL18('مجمل الربح','Gross profit'),p.gp,q.gp,1],
+  [HSL18('إجمالي المصروفات','Total expenses'),p.te,q.te,-1],
+  [HSL18('صافي الربح','Net profit'),p.np,q.np,1]
+ ];
+ var chNp=p.np-q.np,pctNp=Math.abs(q.np)>0.004?Math.round(chNp/Math.abs(q.np)*1000)/10+'%':'—';
+ var h=kp([[HSL18('صافي مبيعات الفترة','Period net sales'),m(p.netS)],[HSL18('الفترة السابقة','Previous period'),m(q.netS)],[HSL18('صافي ربح الفترة','Period net profit'),m(p.np)],[HSL18('الفترة السابقة','Previous period'),m(q.np)],[HSL18('تغير صافي الربح','Net profit change'),(chNp>0?'+':chNp<0?'−':'')+m(Math.abs(chNp))+' ('+pctNp+')']]);
+ h+='<p>'+HSL18('الفترة الحالية:','Current period:')+' '+a+' – '+b+' · '+HSL18('الفترة السابقة:','Previous period:')+' '+ps+' – '+pe+'</p>';
+ h+='<div style="overflow-x:auto"><table><thead><tr><th>'+HSL18('البند','Item')+'</th><th>'+HSL18('الفترة الحالية','Current')+'</th><th>'+HSL18('الفترة السابقة','Previous')+'</th><th>'+HSL18('التغير','Change')+'</th><th>%</th></tr></thead><tbody>'
+  +R.map(function(r){return '<tr><td>'+r[0]+'</td>'+cell(r[1],r[2],r[3])+'</tr>'}).join('')
+  +'<tr><td>'+HSL18('عدد فواتير البيع','Sales invoices')+'</td>'+cnt(nS,oS)+'</tr>'
+  +'<tr><td>'+HSL18('عدد المرتجعات','Returns')+'</td>'+cnt(nR,oR)+'</tr>'
+  +'</tbody></table></div>';
+ h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('الأخضر تغير في صالح النشاط، والأحمر عكسه. النسبة لا تحسب عندما تكون قيمة الفترة السابقة صفراً.','Green marks a change in the activity\'s favor, red the opposite. The percentage is not computed when the previous period value is zero.')+'</p>';
+ return h;
 };
 var pbT='sum';
 window.XR.pbt=function(v){pbT=v;R.rpt()};
