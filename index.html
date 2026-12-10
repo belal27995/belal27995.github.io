@@ -996,7 +996,7 @@ window.walOpts=walOpts;{const _bk=R.bnk;SUBF={bnk:()=>{R.acc0();const mn=$("#mai
 {
 var HSL18=window.HSL||function(a,b){return (window.db&&db.settings&&db.settings.lang==='en')?b:a};
 GR.splice(0,GR.length,
- [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['pc',HSL18('مقارنة الفترات','Period comparison')],['fr',HSL18('التقرير المالي','Financial report')]]],
+ [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['pc',HSL18('مقارنة الفترات','Period comparison')],['ra',HSL18('التحليل المالي','Ratio analysis')],['fr',HSL18('التقرير المالي','Financial report')]]],
  [HSL18('تقارير تشغيلية','Operational reports'),[['sl',HSL18('ملخص المبيعات','Sales summary')],['pb',HSL18('تقرير المشتريات','Purchases report')],['ar',HSL18('أعمار ديون العملاء (المتأخر المدين)','Customer debt aging')],['ap',HSL18('مستحقات الموردين المتأخرة','Supplier dues aging')],['iv',HSL18('تقييم المخزون','Inventory valuation')],['im',HSL18('حركة الأصناف (كارت صنف)','Item movement (item card)')]]],
  [HSL18('تقارير بيعية','Sales analytics'),[['sli',HSL18('المبيعات حسب الصنف','Sales by item')],['ia',HSL18('تحليل الفاتورة','Invoice analysis')],['an',HSL18('تقرير تحليلي','Analytical report')],['pf',HSL18('ملخص الأرباح (يومي / شهري)','Profit summary (daily / monthly)')]]],
  [HSL18('تقارير أخرى','Other reports'),[['act',HSL18('سجل النشاط (عمليات المستخدمين)','Activity log')]]]
@@ -1126,6 +1126,51 @@ X.pc=function(a,b){
   +'<tr><td>'+HSL18('عدد المرتجعات','Returns')+'</td>'+cnt(nR,oR)+'</tr>'
   +'</tbody></table></div>';
  h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('الأخضر تغير في صالح النشاط، والأحمر عكسه. النسبة لا تحسب عندما تكون قيمة الفترة السابقة صفراً.','Green marks a change in the activity\'s favor, red the opposite. The percentage is not computed when the previous period value is zero.')+'</p>';
+ return h;
+};
+NAME.ra=HSL18('التحليل المالي','Ratio analysis');
+SRC.ra=HSL18('نسب مالية من الميزانية وقائمة الدخل: السيولة والربحية والنشاط والمديونية، من القيود المرحلة.','Financial ratios from the balance sheet and income statement: liquidity, profitability, activity and leverage, from posted entries.');
+X.ra=function(a,b){
+ var L=LG(),o=bals(L,b),p=PL(L,a,b),B=BS(L,b);
+ var n=Math.round((new Date(b)-new Date(a))/864e5)+1;
+ var cash=sm(CASHA,function(c){return net(o,c)});
+ var recv=net(o,'1210')+net(o,'1150');
+ var inv=net(o,'1310');
+ var ca=cash+recv+inv+net(o,'1410');
+ var pay=-net(o,'2110');
+ var cl=pay-net(o,'2150')-net(o,'2210');
+ function has(v){return Math.abs(v)>0.004}
+ function f2(v){return v===null?'—':(Math.round(v*100)/100).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2})}
+ function fp(v){return v===null?'—':(Math.round(v*10)/10).toFixed(1)+'%'}
+ function fd(v){return v===null?'—':(Math.round(v*10)/10).toFixed(1)+' '+HSL18('يوم','d')}
+ function row(nm,val,cls,fo){return '<tr><td>'+nm+'</td><td class="'+(cls||'')+'" style="font-weight:700">'+val+'</td><td style="font-size:12px;color:#5c6b7d">'+fo+'</td></tr>'}
+ var cur=has(cl)?ca/cl:null, qck=has(cl)?(ca-inv)/cl:null, wc=ca-cl;
+ var gm=has(p.netS)?p.gp/p.netS*100:null, nm=has(p.netS)?p.np/p.netS*100:null;
+ var roa=has(B.ta)?p.np/B.ta*100:null, roe=has(B.te)?p.np/B.te*100:null;
+ var it=has(inv)?p.cogs/inv:null;
+ var dso=has(p.netS)?recv/p.netS*n:null, dpo=has(p.cogs)?pay/p.cogs*n:null;
+ var dbt=has(B.ta)?B.tl/B.ta*100:null;
+ function cCur(){return cur===null?'':cur<1?'bad':'ok'}
+ function cNm(){return nm===null?'':nm<0?'bad':'ok'}
+ function cDb(){return dbt===null?'':dbt>70?'bad':dbt<=50?'ok':''}
+ var h=kp([[HSL18('النسبة الجارية','Current ratio'),f2(cur)],[HSL18('هامش صافي الربح','Net margin'),fp(nm)],[HSL18('دوران المخزون','Inventory turnover'),it===null?'—':f2(it)+' '+HSL18('مرة','x')],[HSL18('الخصوم إلى الأصول','Debt to assets'),fp(dbt)]]);
+ function sec18(t,rows){return '<h4 style="margin:14px 0 6px">'+t+'</h4><div style="overflow-x:auto"><table><thead><tr><th>'+HSL18('النسبة','Ratio')+'</th><th>'+HSL18('القيمة','Value')+'</th><th>'+HSL18('المعادلة','Formula')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'}
+ h+=sec18(HSL18('السيولة','Liquidity'),
+  row(HSL18('النسبة الجارية','Current ratio'),f2(cur),cCur(),HSL18('الأصول المتداولة ÷ الخصوم المتداولة','Current assets ÷ current liabilities'))
+ +row(HSL18('النسبة السريعة','Quick ratio'),f2(qck),qck===null?'':qck>=1?'ok':'',HSL18('(الأصول المتداولة − المخزون) ÷ الخصوم المتداولة','(Current assets − inventory) ÷ current liabilities'))
+ +row(HSL18('رأس المال العامل','Working capital'),m(wc),wc<0?'bad':'ok',HSL18('الأصول المتداولة − الخصوم المتداولة','Current assets − current liabilities')));
+ h+=sec18(HSL18('الربحية','Profitability'),
+  row(HSL18('هامش مجمل الربح','Gross margin'),fp(gm),gm===null?'':gm<0?'bad':'ok',HSL18('مجمل الربح ÷ صافي المبيعات','Gross profit ÷ net sales'))
+ +row(HSL18('هامش صافي الربح','Net margin'),fp(nm),cNm(),HSL18('صافي الربح ÷ صافي المبيعات','Net profit ÷ net sales'))
+ +row(HSL18('العائد على الأصول','Return on assets'),fp(roa),roa===null?'':roa<0?'bad':'',HSL18('صافي ربح الفترة ÷ إجمالي الأصول','Period net profit ÷ total assets'))
+ +row(HSL18('العائد على حقوق الملكية','Return on equity'),fp(roe),roe===null?'':roe<0?'bad':'',HSL18('صافي ربح الفترة ÷ حقوق الملكية','Period net profit ÷ equity')));
+ h+=sec18(HSL18('النشاط','Activity'),
+  row(HSL18('معدل دوران المخزون','Inventory turnover'),it===null?'—':f2(it)+' '+HSL18('مرة','x'),'',HSL18('تكلفة البضاعة المباعة ÷ المخزون','COGS ÷ inventory'))
+ +row(HSL18('فترة تحصيل العملاء','Collection period'),fd(dso),'',HSL18('ذمم العملاء ÷ صافي المبيعات × أيام الفترة','Receivables ÷ net sales × period days'))
+ +row(HSL18('فترة سداد الموردين','Payment period'),fd(dpo),'',HSL18('ذمم الموردين ÷ التكلفة × أيام الفترة','Payables ÷ COGS × period days')));
+ h+=sec18(HSL18('المديونية','Leverage'),
+  row(HSL18('نسبة الخصوم إلى الأصول','Debt to assets'),fp(dbt),cDb(),HSL18('إجمالي الخصوم ÷ إجمالي الأصول','Total liabilities ÷ total assets')));
+ h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('النسب محسوبة من القيود المرحلة: أرصدة نهاية الفترة للميزانية ومبالغ الفترة المختارة لقائمة الدخل. لا تحسب النسبة عندما يكون المقام صفراً. الأخضر مؤشر إيجابي والأحمر مؤشر يحتاج انتباهاً.','Ratios are computed from posted entries: end-of-period balances for the balance sheet and selected-period amounts for the income statement. A ratio is not computed when its denominator is zero. Green is a positive sign, red needs attention.')+'</p>';
  return h;
 };
 var pbT='sum';
