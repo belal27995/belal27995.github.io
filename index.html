@@ -2429,4 +2429,49 @@ tag(document);
 })();
 </script>
 
+
+<script>
+/* cam22: count-up animation for headline KPI figures (dashboard + executive summary). DOM-only after render: data, calculations and print output untouched. Positives count 1 -> value, negatives 0 -> value, zero stays 0, decimals preserved. Respects prefers-reduced-motion; beforeprint restores final values. */
+(function(){
+window.__hsAnimNums=function(root){
+ try{
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var els=(root||document).querySelectorAll(".kpi b,.kc .v");
+  els.forEach(function(el){
+   if(el.__hsAnim)return;
+   var t=el.textContent.trim();
+   var mt=t.match(/^([^\d\-]{0,10}?)(-?)([\d,]+(?:\.\d+)?)([\s\S]*)$/);
+   if(!mt)return;
+   var pre=mt[1]||"";
+   var val=parseFloat(mt[3].replace(/,/g,""));
+   if(mt[2]==="-")val=-val;
+   if(!isFinite(val)||val===0)return;
+   var dec=(mt[3].split(".")[1]||"").length;
+   var suf=mt[4]||"";
+   var start=val>0?1:0;
+   el.__hsAnim=true;el.__hsFinal=t;
+   function fmt(v){return pre+(v<0?"-":"")+Math.abs(v).toLocaleString("en",{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf;}
+   el.textContent=fmt(start);
+   var t0=performance.now(),dur=1000;
+   function frame(now){
+    if(el.__hsStop){el.textContent=t;return}
+    var p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);
+    el.textContent=fmt(start+(val-start)*e);
+    if(p<1)requestAnimationFrame(frame);else el.textContent=t;
+   }
+   requestAnimationFrame(frame);
+  });
+ }catch(e){}
+};
+window.addEventListener("beforeprint",function(){
+ document.querySelectorAll(".kpi b,.kc .v").forEach(function(el){el.__hsStop=true;if(el.__hsFinal!=null)el.textContent=el.__hsFinal;});
+});
+var _rd22=R.dash;
+R.dash=function(){_rd22.apply(this,arguments);try{requestAnimationFrame(function(){__hsAnimNums(document.getElementById("main"))})}catch(e){}};
+var _rpt22=R.rpt,__hsLastK22="ex";
+R.rpt=function(){_rpt22.apply(this,arguments);try{requestAnimationFrame(function(){if(__hsLastK22==="ex")__hsAnimNums(document.getElementById("rout"))})}catch(e){}};
+var _xs22=window.XR.set;
+window.XR.set=function(k){if(k==="sli")__hsLastK22="sl";else if(k!=="act")__hsLastK22=k;_xs22.apply(this,arguments);};
+})();
+</script>
 </body></html>
