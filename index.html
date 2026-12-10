@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1796924407";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1796926812";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -2189,4 +2189,64 @@ const row=card.querySelector('.row');if(row)row.after(g3,g2);else card.insertBef
 const cr9=window.cartR;window.cartR=function(){cr9();const p=document.querySelector('#cart>p');if(p&&!p.parentElement.classList.contains('hp-summary')){const w=document.createElement('div');w.className='hp-summary';p.replaceWith(w);w.append(p);p.style.margin='0'}};
 })();
 </script>
+<script>
+/* cam11: top scanner on purchase invoice (Belal request 2026-12-10) - additive only, drives existing row handlers */
+(function(){
+window.__hpTopAdd=function(v){
+ v=(v||"").trim();const msg=document.querySelector("#hpsc-msg");if(!v||!msg)return;
+ const ql=v.toLowerCase();
+ let p=db.products.find(x=>String(x.code)===v)||db.products.find(x=>(x.name||"").toLowerCase()===ql);
+ if(!p){const f=db.products.filter(x=>(x.name||"").toLowerCase().includes(ql)||String(x.code).includes(v));if(f.length==1)p=f[0];else{msg.style.color="#b3261e";msg.textContent=f.length?HSL("أكتر من صنف مطابق، اكتب الاسم كامل","Several items match, type the full name")+": "+f.slice(0,5).map(x=>x.name).join("، "):HSL("الباركود ده مش مسجل كصنف عندك","No product with this barcode");return}}
+ const sels=[...document.querySelectorAll("select")].filter(el=>/^hp-code\d+$/.test(el.id));
+ const ex=sels.find(s=>s.value===String(p.code));
+ if(ex){const i=ex.id.slice(7);const qty=document.querySelector("#hp-qty"+i);if(qty){qty.value=String((+qty.value||0)+1);qty.dispatchEvent(new Event("input",{bubbles:true}))}}
+ else{const emp=sels.find(s=>!s.value);
+  if(emp){emp.value=String(p.code);emp.dispatchEvent(new Event("change",{bubbles:true}))}
+  else{const add=document.getElementById("hp-add");if(!add)return;add.click();const ns=document.getElementById("hp-code"+sels.length);if(!ns)return;ns.value=String(p.code);ns.dispatchEvent(new Event("change",{bubbles:true}))}}
+ msg.style.color="#146c2e";msg.textContent=HSL("تمت إضافة","Added")+": "+p.name;
+ const inp=document.querySelector("#hpsc-in");if(inp){inp.value="";inp.focus()}
+};
+const _cd0=window.camDone;
+window.camDone=function(val){try{if(typeof _csT!=="undefined"&&_csT==="hptop"){if(typeof _csOn!=="undefined"&&!_csOn)return;if(!val)return;camStop();window.__hpTopAdd(val);return}}catch(e){}return _cd0(val)};
+const _rh11=R.hpnew;
+R.hpnew=function(){_rh11();
+ const card=document.querySelector("#main .card");const grid=card&&card.querySelector(".hp-grid");
+ if(!card||!grid||document.getElementById("hpsc"))return;
+ const bar=document.createElement("div");bar.id="hpsc";bar.className="hp-wide";
+ bar.innerHTML='<label style="display:block;margin-bottom:8px">'+HSL("السكانر","Scanner")+'<span style="display:flex;gap:6px;align-items:center;margin-top:4px"><input id="hpsc-in" autocomplete="off" placeholder="'+HSL("امسح الباركود أو اكتب الكود / الاسم ثم Enter","Scan barcode or type code / name then Enter")+'" style="flex:1;min-width:0"><button class="btn s" id="hpsc-cam" type="button" style="flex:none;margin:0;padding:8px 11px" title="'+HSL("مسح الباركود بالكاميرا","Scan with camera")+'">📷</button><button class="btn g" id="hpsc-add" type="button" style="flex:none;margin:0">'+HSL("إضافة","Add")+'</button></span></label><p id="hpsc-msg" style="margin:0 0 8px;font-size:12.5px;min-height:1em"></p>';
+ grid.parentElement.insertBefore(bar,grid);
+ document.getElementById("hpsc-add").onclick=()=>window.__hpTopAdd(document.getElementById("hpsc-in").value);
+ document.getElementById("hpsc-cam").onclick=()=>camScan("hptop");
+ document.getElementById("hpsc-in").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();window.__hpTopAdd(e.target.value)}});
+};
+})();
+</script>
+
+<script>
+/* cam12: sales item lines in purchase-row style (Belal delegated design 2026-12-10) - additive; name/qty/price at rest, code after swipe; totals/save/print untouched */
+const _st12=document.createElement("style");_st12.textContent="#cart .hp-one{min-width:500px}";document.head.appendChild(_st12);
+(function(){
+function qtyCell(l,i){return l.ser?'<span class="hp-cchip">1</span>':'<input type="number" value="'+l.qty+'" min="1" onchange="cart['+i+'].qty=+this.value||1;cartR()">'}
+function rowHtml(l,i){
+ var ser=l.ser?' · S/N '+esc(l.ser):'';
+ var lt=Math.max(l.qty*l.price-(l.disc||0),0)*(1+vr());
+ return '<div class="hp-row"><div class="hp-one">'
+ +'<label>الصنف<span class="hp-cchip">'+esc(l.name)+ser+'</span></label>'
+ +'<label>الكمية'+qtyCell(l,i)+'</label>'
+ +'<label>السعر<input type="number" step="0.01" value="'+l.price.toFixed(2)+'" onchange="cart['+i+'].price=+this.value||0;cartR()"></label>'
+ +'<label>خصم<input type="number" step="0.01" min="0" value="'+(l.disc||0).toFixed(2)+'" onchange="cart['+i+'].disc=Math.min(Math.max(+this.value||0,0),cart['+i+'].qty*cart['+i+'].price);cartR()"></label>'
+ +'<label>الإجمالي<span class="hp-cchip"><b>'+m(lt)+'</b></span></label>'
+ +'<label>الكود<span class="hp-cchip" dir="ltr">'+esc(String(l.code))+'</span></label>'
+ +'<button class="btn s r hp-rm" type="button" onclick="cart.splice('+i+',1);cartR()">×</button>'
+ +'</div></div>';
+}
+window.cartR=function(){
+ const t=tot();
+ if($("#pdw"))$("#pdw").className=$("#pm2").value=="part"?"":"hide";
+ $("#cart").innerHTML=cart.map(rowHtml).join("")+'<div class="hp-summary"><p style="margin:0">'+(TX()?"الإجمالي قبل الضريبة":"المجموع")+": "+m(t.sub)+" | خصم: "+m(t.d)+(TX()?" | ضريبة "+db.settings.vat+"%: "+m(t.vat):"")+'<br><b style="font-size:20px">'+(TX()?"الإجمالي (شامل الضريبة)":"الإجمالي")+": "+m(t.total)+" "+db.settings.cur+"</b>"+($("#pm2")&&$("#pm2").value!="cash"?'<br>المتبقي على العميل: <b class="low">'+m(t.total-paidNow(t))+'</b>':"")+'</p></div><button class="btn g" onclick="checkout()">حفظ وطباعة الفاتورة</button>';
+ document.querySelectorAll('#cart .hp-row').forEach(rw=>{const tt=()=>rw.classList.toggle('hp-more',(rw.scrollWidth-rw.clientWidth-Math.abs(rw.scrollLeft))>4);rw.onscroll=tt;tt()});
+};
+})();
+</script>
+
 </body></html>
