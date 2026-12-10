@@ -997,7 +997,7 @@ window.walOpts=walOpts;{const _bk=R.bnk;SUBF={bnk:()=>{R.acc0();const mn=$("#mai
 var HSL18=window.HSL||function(a,b){return (window.db&&db.settings&&db.settings.lang==='en')?b:a};
 GR.splice(0,GR.length,
  [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['fr',HSL18('التقرير المالي','Financial report')]]],
- [HSL18('تقارير تشغيلية','Operational reports'),[['sl',HSL18('ملخص المبيعات','Sales summary')],['pb',HSL18('تقرير المشتريات','Purchases report')],['ar',HSL18('أعمار ديون العملاء (المتأخر المدين)','Customer debt aging')],['ap',HSL18('مستحقات الموردين المتأخرة','Supplier dues aging')],['iv',HSL18('تقييم المخزون','Inventory valuation')]]],
+ [HSL18('تقارير تشغيلية','Operational reports'),[['sl',HSL18('ملخص المبيعات','Sales summary')],['pb',HSL18('تقرير المشتريات','Purchases report')],['ar',HSL18('أعمار ديون العملاء (المتأخر المدين)','Customer debt aging')],['ap',HSL18('مستحقات الموردين المتأخرة','Supplier dues aging')],['iv',HSL18('تقييم المخزون','Inventory valuation')],['im',HSL18('حركة الأصناف (كارت صنف)','Item movement (item card)')]]],
  [HSL18('تقارير بيعية','Sales analytics'),[['sli',HSL18('المبيعات حسب الصنف','Sales by item')],['ia',HSL18('تحليل الفاتورة','Invoice analysis')],['an',HSL18('تقرير تحليلي','Analytical report')],['pf',HSL18('ملخص الأرباح (يومي / شهري)','Profit summary (daily / monthly)')]]],
  [HSL18('تقارير أخرى','Other reports'),[['act',HSL18('سجل النشاط (عمليات المستخدمين)','Activity log')]]]
 );
@@ -1030,6 +1030,61 @@ X.iv=function(a,b){
  h+='<p class="'+(Math.abs(out)<0.01?"ok":"bad")+'">'+(twd<0.005?HSL18('لا توجد أصناف سعر بيعها أقل من تكلفتها - التقييم بالتكلفة مطابق.','No items priced below cost - cost valuation applies.'):Math.abs(out)<0.01?HSL18('التخفيض المطلوب مُرحّل بالكامل في الدفتر.','The required write-down is fully posted in the ledger.'):HSL18('يوجد تخفيض تقييم غير مُرحّل بقيمة ','An unposted write-down of ')+m(out)+HSL18(' - رحّله من فحوصات المحاسبة.',' is outstanding - post it from Accounting checks.'))+'</p>';
  h+='<p class="'+(Math.abs(rec)<0.005?"ok":"bad")+'">'+(Math.abs(rec)<0.005?HSL18('رصيد حساب المخزون في الدفتر يطابق القيمة بعد التخفيض المُرحّل فقط.','Ledger inventory matches the value after the posted write-down only.'):HSL18('رصيد حساب المخزون في الدفتر (','Ledger inventory (')+m(gi)+HSL18(') لا يطابق القيمة بعد التخفيض المُرحّل فقط (',') does not match the value after the posted write-down only (')+m(r2(inventoryV()-nrvP))+HSL18(') - راجع فحوصات المحاسبة.',') - review Accounting checks.'))+'</p>';
  return h;
+};
+NAME.im=HSL18('حركة الأصناف (كارت صنف)','Item movement (item card)');
+SRC.im=HSL18('حركة كل صنف في الفترة: توريد ومشتريات، مبيعات، مرتجعات، إلغاءات فواتير وتسويات الجرد، مع الرصيد الافتتاحي والختامي المستخلصين من الرصيد الحالي.','Movement of each item in the period: receipts, sales, returns, voids and count adjustments, with opening and closing balances derived from current stock.');
+var imSel='';
+window.XR.imsel=function(v){imSel=v;R.rpt()};
+function imMoves(code,name){
+ var mv=[];
+ (db.purchases||[]).forEach(function(r){if(r.name!=name)return;var q=+r.qty||0;if(!q)return;mv.push({d:pbDk(r.date),t:q>0?HSL18('توريد / شراء','Receipt / purchase'):HSL18('مرتجع مشتريات','Purchase return'),ref:pbEsc(r.sup||''),qin:q>0?q:0,qout:q<0?-q:0,ts:new Date(r.date).getTime()||0})});
+ (db.sales||[]).forEach(function(s){(s.lines||[]).forEach(function(l){if(String(l.code)!=String(code))return;var q=+l.qty||0;if(!q)return;mv.push({d:pbDk(s.date),t:HSL18('بيع','Sale'),ref:HSL18('فاتورة ','Invoice ')+(s.no||''),qin:0,qout:q,ts:new Date(s.date).getTime()||0})})});
+ (db.vsales||[]).forEach(function(s){(s.lines||[]).forEach(function(l){if(String(l.code)!=String(code))return;var q=+l.qty||0;if(!q)return;mv.push({d:pbDk(s.date),t:HSL18('بيع (فاتورة ألغيت)','Sale (voided invoice)'),ref:HSL18('فاتورة ','Invoice ')+(s.no||''),qin:0,qout:q,ts:new Date(s.date).getTime()||0});mv.push({d:pbDk(s.vd),t:HSL18('إلغاء فاتورة','Invoice void'),ref:HSL18('فاتورة ','Invoice ')+(s.no||''),qin:q,qout:0,ts:new Date(s.vd).getTime()||0})})});
+ (db.returns||[]).forEach(function(r){(r.lines||[]).forEach(function(l){if(String(l.code)!=String(code))return;var q=+l.qty||0;if(!q)return;mv.push({d:pbDk(r.date),t:HSL18('مرتجع بيع','Sales return'),ref:HSL18('مرتجع ','Return ')+(r.no||''),qin:q,qout:0,ts:new Date(r.date).getTime()||0})})});
+ (db.adj||[]).forEach(function(g){if(g.kind!="count")return;if(g.name!=(HSL18('تعديل رصيد: ','Stock adjustment: ')+name))return;var q=+g.qty||0;if(!q)return;mv.push({d:pbDk(g.date),t:HSL18('تسوية جرد','Count adjustment'),ref:'',qin:q>0?q:0,qout:q<0?-q:0,ts:new Date(g.date).getTime()||0})});
+ return mv;
+}
+function imAgg(code,name,a,b){
+ var mv=imMoves(code,name),open=0,after=0,per={qin:0,qout:0,adj:0},lines=[];
+ mv.forEach(function(x){
+  if(x.d>b){after+=x.qin-x.qout}
+  else if(x.d>=a){per.qin+=x.qin;per.qout+=x.qout;if(x.t==HSL18('تسوية جرد','Count adjustment'))per.adj+=x.qin-x.qout;lines.push(x)}
+ });
+ return{lines:lines,after:after,per:per};
+}
+X.im=function(a,b){
+ var prods=db.products||[];
+ var sel='<div class="row" style="margin-bottom:10px"><label>'+HSL18('الصنف','Item')+'<select onchange="XR.imsel(this.value)"><option value="">'+HSL18('كل الأصناف - ملخص','All items - summary')+'</option>'
+  +prods.map(function(p){return '<option value="'+pbEsc(String(p.code))+'"'+(imSel==String(p.code)?' selected':'')+'>'+pbEsc(p.name)+' ('+pbEsc(String(p.code))+')</option>'}).join('')+'</select></label></div>';
+ var foot='<p style="font-size:12px;color:#5c6b7d">'+HSL18('الرصيد الافتتاحي والختامي مستخلصان من الرصيد الحالي والحركات الموثقة (فواتير، مرتجعات، إلغاءات، تسويات جرد). إعادة تسمية صنف تفصل حركات الشراء والتسويات المسجلة باسمه القديم، والأصناف المحذوفة لا تظهر.','Opening and closing balances are derived from current stock and documented movements (invoices, returns, voids, count adjustments). Renaming an item splits purchases and adjustments recorded under its old name; deleted items are not shown.')+'</p>';
+ if(imSel){
+  var p=null;prods.forEach(function(x){if(String(x.code)==imSel)p=x});
+  if(!p){imSel='';return sel+'<p class="low">'+HSL18('الصنف غير موجود','Item not found')+'</p>'}
+  var g=imAgg(p.code,p.name,a,b),open=(+p.stock||0)-g.after-g.per.qin+g.per.qout;
+  var bal=open,rows=g.lines.sort(function(x,y){return x.ts-y.ts}).map(function(x){bal+=x.qin-x.qout;return [x.d,x.t,x.ref,x.qin?String(x.qin):'-',x.qout?String(x.qout):'-',String(Math.round(bal*1000)/1000)]});
+  var k=[[HSL18('رصيد أول الفترة','Opening balance'),String(Math.round(open*1000)/1000)],[HSL18('إجمالي الوارد','Total in'),String(g.per.qin)],[HSL18('إجمالي المنصرف','Total out'),String(g.per.qout)],[HSL18('رصيد آخر الفترة','Closing balance'),String(Math.round((open+g.per.qin-g.per.qout)*1000)/1000)],[HSL18('الرصيد الحالي','Current stock'),String(p.stock)]];
+  var h='<h3 style="margin:6px 0">'+pbEsc(p.name)+' ('+pbEsc(String(p.code))+')</h3>';
+  h+='<p>'+HSL18('الفترة من','Period')+' '+a+' '+HSL18('إلى','to')+' '+b+'</p>';
+  h+=kp(k);
+  if(!rows.length)h+='<p class="low">'+HSL18('لا توجد حركات للصنف في الفترة المختارة','No movements for this item in the selected period')+'</p>';
+  else h+='<div style="overflow-x:auto">'+tbl([HSL18('التاريخ','Date'),HSL18('النوع','Type'),HSL18('المستند','Document'),HSL18('وارد','In'),HSL18('منصرف','Out'),HSL18('الرصيد','Balance')],rows)+'</div>';
+  return sel+h+foot;
+ }
+ var data=prods.map(function(p){
+  var g=imAgg(p.code,p.name,a,b);
+  var open=(+p.stock||0)-g.after-g.per.qin+g.per.qout;
+  var close=open+g.per.qin-g.per.qout;
+  return{p:p,open:open,per:g.per,close:close,moved:g.lines.length>0};
+ }).filter(function(x){return x.moved||Math.abs(x.open)>0.0001||(+x.p.stock||0)!=0});
+ var tIn=0,tOut=0,tAdj=0;data.forEach(function(x){tIn+=x.per.qin;tOut+=x.per.qout;tAdj+=x.per.adj});
+ var h=kp([[HSL18('أصناف لها حركة','Items with movement'),String(data.filter(function(x){return x.moved}).length)],[HSL18('إجمالي الوارد','Total in'),String(Math.round(tIn*1000)/1000)],[HSL18('إجمالي المنصرف','Total out'),String(Math.round(tOut*1000)/1000)],[HSL18('صافي تسويات الجرد','Net count adjustments'),String(Math.round(tAdj*1000)/1000)]]);
+ if(!data.length)return sel+h+'<p class="low">'+HSL18('لا توجد أصناف أو حركات في الفترة المختارة','No items or movements in the selected period')+'</p>'+foot;
+ data.sort(function(x,y){return (y.per.qin+y.per.qout)-(x.per.qin+x.per.qout)});
+ h+='<div style="overflow-x:auto">'+tbl([HSL18('الكود','Code'),HSL18('الصنف','Item'),HSL18('رصيد أول','Opening'),HSL18('وارد','In'),HSL18('منصرف','Out'),HSL18('تسويات','Adjustments'),HSL18('رصيد آخر','Closing'),HSL18('قيمة المخزون الحالي','Current stock value')],
+  data.map(function(x){return[pbEsc(String(x.p.code)),pbEsc(x.p.name),String(Math.round(x.open*1000)/1000),x.per.qin?String(x.per.qin):'-',x.per.qout?String(x.per.qout):'-',x.per.adj?String(Math.round(x.per.adj*1000)/1000):'-',String(Math.round(x.close*1000)/1000),m((+x.p.stock||0)*(+x.p.cost||0))]}),
+  [HSL18('الإجمالي','Total'),'','',String(Math.round(tIn*1000)/1000),String(Math.round(tOut*1000)/1000),String(Math.round(tAdj*1000)/1000),'','']);
+ h+='</div>';
+ return sel+h+foot;
 };
 var pbT='sum';
 window.XR.pbt=function(v){pbT=v;R.rpt()};
