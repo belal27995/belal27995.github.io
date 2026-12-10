@@ -997,7 +997,7 @@ window.walOpts=walOpts;{const _bk=R.bnk;SUBF={bnk:()=>{R.acc0();const mn=$("#mai
 var HSL18=window.HSL||function(a,b){return (window.db&&db.settings&&db.settings.lang==='en')?b:a};
 GR.splice(0,GR.length,
  [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['fr',HSL18('التقرير المالي','Financial report')]]],
- [HSL18('تقارير تشغيلية','Operational reports'),[['sl',HSL18('ملخص المبيعات','Sales summary')],['pb',HSL18('تقرير المشتريات','Purchases report')],['ar',HSL18('أعمار ديون العملاء (المتأخر المدين)','Customer debt aging')],['ap',HSL18('مستحقات الموردين المتأخرة','Supplier dues aging')]]],
+ [HSL18('تقارير تشغيلية','Operational reports'),[['sl',HSL18('ملخص المبيعات','Sales summary')],['pb',HSL18('تقرير المشتريات','Purchases report')],['ar',HSL18('أعمار ديون العملاء (المتأخر المدين)','Customer debt aging')],['ap',HSL18('مستحقات الموردين المتأخرة','Supplier dues aging')],['iv',HSL18('تقييم المخزون','Inventory valuation')]]],
  [HSL18('تقارير بيعية','Sales analytics'),[['sli',HSL18('المبيعات حسب الصنف','Sales by item')],['ia',HSL18('تحليل الفاتورة','Invoice analysis')],['an',HSL18('تقرير تحليلي','Analytical report')],['pf',HSL18('ملخص الأرباح (يومي / شهري)','Profit summary (daily / monthly)')]]],
  [HSL18('تقارير أخرى','Other reports'),[['act',HSL18('سجل النشاط (عمليات المستخدمين)','Activity log')]]]
 );
@@ -1009,6 +1009,28 @@ window.XR.set=function(k){
   setTimeout(function(){var r=document.getElementById('rout');if(!r)return;var hs=r.querySelectorAll('h3,h4');for(var i=0;i<hs.length;i++){if(hs[i].textContent.indexOf(HSL18('حسب الصنف','By item'))>-1){hs[i].scrollIntoView({block:'start'});break}}},60);
   return}
  _xset18(k)};
+NAME.iv=HSL18('تقييم المخزون','Inventory valuation');
+SRC.iv=HSL18('الكميات والتكاليف الحالية لكل صنف، مع التقييم بالأقل من التكلفة أو صافي القيمة البيعية ومطابقة رصيد حساب المخزون في الدفتر. القيود تُرحّل من فحوصات المحاسبة.','Current quantities and costs per item, valued at lower of cost or NRV, reconciled to the inventory ledger account. Entries are posted from Accounting checks.');
+X.iv=function(a,b){
+ var ps=db.products.filter(function(p){return (+p.stock||0)>0.0001});
+ var tcv=0,tnv=0,twd=0;
+ var rows=ps.map(function(p){
+  var qty=+p.stock||0,cost=+p.cost||0,price=+p.price||0;
+  var cv=qty*cost,nv=qty*(price<cost?price:cost),wd=cv-nv;
+  tcv+=cv;tnv+=nv;twd+=wd;
+  return[esc(p.code),esc(p.name),qty,m(cost),m(cv),m(price),m(nv),wd>0.004?'<span class="bad">'+m(wd)+'</span>':m(wd)];
+ });
+ var nrvP=sm(db.adj.filter(function(q){return q.kind=="nrv"}),function(q){return +q.val||0});
+ var gi=net(bals(LG(),b),"1310");
+ var out=r2(twd-nrvP),rec=r2(gi-(inventoryV()-nrvP));
+ var k=[[HSL18('قيمة المخزون بالتكلفة','Inventory at cost'),m(tcv)],[HSL18('التخفيض المطلوب (صافي القيمة البيعية)','Required NRV write-down'),m(twd)],[HSL18('المُرحّل من التخفيض','Posted write-down'),m(nrvP)],[HSL18('القيمة بعد التخفيض المطلوب','Value after required write-down'),m(tnv)],[HSL18('رصيد المخزون في الدفتر (1310)','Ledger inventory (1310)'),m(gi)]];
+ var h=kp(k);
+ h+='<p>'+HSL18('كما في','As of')+' '+b+' - '+HSL18('الكميات الحالية لكل صنف، والتكلفة هي متوسط التكلفة المرجح.','current quantities per item; cost is weighted average cost.')+'</p>';
+ h+='<div style="overflow-x:auto">'+tbl([HSL18('الكود','Code'),HSL18('الصنف','Item'),HSL18('الكمية','Qty'),HSL18('متوسط التكلفة','Avg cost'),HSL18('القيمة بالتكلفة','Cost value'),HSL18('سعر البيع','Sale price'),HSL18('القيمة المعتمدة (الأقل من التكلفة أو صافي البيع)','Lower of cost or NRV'),HSL18('التخفيض المطلوب','Write-down')],rows,['',HSL18('الإجمالي','Total'),'','',m(tcv),'',m(tnv),m(twd)],[2,3,4,5,6,7])+'</div>';
+ h+='<p class="'+(Math.abs(out)<0.01?"ok":"bad")+'">'+(twd<0.005?HSL18('لا توجد أصناف سعر بيعها أقل من تكلفتها - التقييم بالتكلفة مطابق.','No items priced below cost - cost valuation applies.'):Math.abs(out)<0.01?HSL18('التخفيض المطلوب مُرحّل بالكامل في الدفتر.','The required write-down is fully posted in the ledger.'):HSL18('يوجد تخفيض تقييم غير مُرحّل بقيمة ','An unposted write-down of ')+m(out)+HSL18(' - رحّله من فحوصات المحاسبة.',' is outstanding - post it from Accounting checks.'))+'</p>';
+ h+='<p class="'+(Math.abs(rec)<0.005?"ok":"bad")+'">'+(Math.abs(rec)<0.005?HSL18('رصيد حساب المخزون في الدفتر يطابق القيمة بعد التخفيض المُرحّل فقط.','Ledger inventory matches the value after the posted write-down only.'):HSL18('رصيد حساب المخزون في الدفتر (','Ledger inventory (')+m(gi)+HSL18(') لا يطابق القيمة بعد التخفيض المُرحّل فقط (',') does not match the value after the posted write-down only (')+m(r2(inventoryV()-nrvP))+HSL18(') - راجع فحوصات المحاسبة.',') - review Accounting checks.'))+'</p>';
+ return h;
+};
 var pbT='sum';
 window.XR.pbt=function(v){pbT=v;R.rpt()};
 function pbCents(x){return Math.round((Number(x)+Number.EPSILON)*100)}
