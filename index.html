@@ -1000,7 +1000,7 @@ var HSL18=window.HSL||function(a,b){return (window.db&&db.settings&&db.settings.
 GR.splice(0,GR.length,
  [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['pc',HSL18('مقارنة الفترات','Period comparison')],['ra',HSL18('التحليل المالي','Ratio analysis')],['fr',HSL18('التقرير المالي','Financial report')]]],
  [HSL18('تقارير تشغيلية','Operational reports'),[['sl',HSL18('ملخص المبيعات','Sales summary')],['pb',HSL18('تقرير المشتريات','Purchases report')],['ar',HSL18('أعمار ديون العملاء (المتأخر المدين)','Customer debt aging')],['ap',HSL18('مستحقات الموردين المتأخرة','Supplier dues aging')],['iv',HSL18('تقييم المخزون','Inventory valuation')],['im',HSL18('حركة الأصناف (كارت صنف)','Item movement (item card)')]]],
- [HSL18('تقارير بيعية','Sales analytics'),[['sli',HSL18('المبيعات حسب الصنف','Sales by item')],['ia',HSL18('تحليل الفاتورة','Invoice analysis')],['an',HSL18('تقرير تحليلي','Analytical report')],['pf',HSL18('ملخص الأرباح (يومي / شهري)','Profit summary (daily / monthly)')]]],
+ [HSL18('تقارير بيعية','Sales analytics'),[['sli',HSL18('المبيعات حسب الصنف','Sales by item')],['ia',HSL18('تحليل الفاتورة','Invoice analysis')],['an',HSL18('تقرير تحليلي','Analytical report')],['pf',HSL18('ملخص الأرباح (يومي / شهري)','Profit summary (daily / monthly)')],['gp',HSL18('تحليل الربحية المتقدم','Advanced profitability')]]],
  [HSL18('تقارير أخرى','Other reports'),[['act',HSL18('سجل النشاط (عمليات المستخدمين)','Activity log')]]]
 );
 var _xset18=window.XR.set;
@@ -1173,6 +1173,73 @@ X.ra=function(a,b){
  h+=sec18(HSL18('المديونية','Leverage'),
   row(HSL18('نسبة الخصوم إلى الأصول','Debt to assets'),fp(dbt),cDb(),HSL18('إجمالي الخصوم ÷ إجمالي الأصول','Total liabilities ÷ total assets')));
  h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('النسب محسوبة من القيود المرحلة: أرصدة نهاية الفترة للميزانية ومبالغ الفترة المختارة لقائمة الدخل. لا تحسب النسبة عندما يكون المقام صفراً. الأخضر مؤشر إيجابي والأحمر مؤشر يحتاج انتباهاً.','Ratios are computed from posted entries: end-of-period balances for the balance sheet and selected-period amounts for the income statement. A ratio is not computed when its denominator is zero. Green is a positive sign, red needs attention.')+'</p>';
+ return h;
+};
+NAME.gp=HSL18('تحليل الربحية المتقدم','Advanced profitability analysis');
+SRC.gp=HSL18('ربحية العملاء والأصناف على مستوى مجمل الربح: صافي المبيعات وتكلفة البضاعة ومجمل الربح والهامش لكل عميل وكل صنف، مع اتجاه الهامش خلال الفترة، من فواتير البيع والمرتجعات.','Customer and item profitability at gross-profit level: net sales, cost of goods, gross profit and margin per customer and per item, with the margin trend over the period, from sales invoices and returns.');
+X.gp=function(a,b){
+ var sByNo={};(db.sales||[]).forEach(function(s){sByNo[s.no]=s});
+ function custOf(s){
+  if(s.cid){var c=(db.customers||[]).find(function(x){return x.id==s.cid});return{k:'c'+s.cid,n:c?c.name:(s.cust||HSL18('عميل رقم ','Customer #')+s.cid)}}
+  return s.cust?{k:'n:'+s.cust,n:s.cust}:{k:'cash',n:HSL18('عميل نقدي (بدون حساب)','Cash customer (no account)')};
+ }
+ var cu={},it={},tm={};
+ function acc(o,k,rev,cst,q){var e=o[k]=o[k]||{r:0,c:0,q:0,n:0};e.r+=rev;e.c+=cst;e.q+=q}
+ var S=(db.sales||[]).filter(function(s){var d=pbDk(s.date);return d>=a&&d<=b});
+ var RT=(db.returns||[]).filter(function(r){var d=pbDk(r.date);return d>=a&&d<=b});
+ S.forEach(function(s){
+  var cc=custOf(s),d=pbDk(s.date),e=cu[cc.k]=cu[cc.k]||{n:cc.n,r:0,c:0,q:0,inv:0};e.inv++;
+  (s.lines||[]).forEach(function(l){
+   var rev=Math.max((+l.qty||0)*(+l.price||0)-(+l.disc||0),0),cst=(+l.cost||0)*(+l.qty||0),q=+l.qty||0;
+   e.r+=rev;e.c+=cst;e.q+=q;
+   var ik=String(l.code),ie=it[ik]=it[ik]||{n:l.name,r:0,c:0,q:0};ie.r+=rev;ie.c+=cst;ie.q+=q;
+   acc(tm,d,rev,cst,q);
+  });
+ });
+ RT.forEach(function(r){
+  var s0=sByNo[r.sale],f=s0&&(+s0.sub||0)>0.004?((+s0.sub||0)-(+s0.disc||0))/s0.sub:1;
+  var cc=r.cid?custOf(r):(s0?custOf(s0):{k:'cash',n:HSL18('عميل نقدي (بدون حساب)','Cash customer (no account)')});
+  var d=pbDk(r.date),e=cu[cc.k]=cu[cc.k]||{n:cc.n,r:0,c:0,q:0,inv:0};
+  (r.lines||[]).forEach(function(l){
+   var rev=(+l.qty||0)*(+l.price||0)*f,cst=(+l.cost||0)*(+l.qty||0),q=+l.qty||0;
+   e.r-=rev;e.c-=cst;e.q-=q;
+   var ik=String(l.code),ie=it[ik]=it[ik]||{n:l.name,r:0,c:0,q:0};ie.r-=rev;ie.c-=cst;ie.q-=q;
+   acc(tm,d,-rev,-cst,-q);
+  });
+ });
+ function gp(e){return e.r-e.c}
+ function mg(e){return Math.abs(e.r)>0.004?(gp(e)/e.r*100):null}
+ function fp(v){return v===null?'—':(Math.round(v*10)/10).toFixed(1)+'%'}
+ function qs(v){return String(Math.round(v*1000)/1000)}
+ var TR=0,TC=0,TN=0;Object.keys(cu).forEach(function(k){TR+=cu[k].r;TC+=cu[k].c;TN+=cu[k].inv});
+ var TGP=TR-TC;
+ var h=kp([[HSL18('صافي المبيعات','Net sales'),m(TR)],[HSL18('تكلفة البضاعة المباعة','Cost of goods sold'),m(TC)],[HSL18('مجمل الربح','Gross profit'),m(TGP)],[HSL18('هامش مجمل الربح','Gross margin'),fp(Math.abs(TR)>0.004?TGP/TR*100:null)]]);
+ /* margin trend */
+ var days=Object.keys(tm).sort();
+ if(days.length){
+  var mx=Math.max.apply(null,[1].concat(days.map(function(d){return Math.abs(gp(tm[d]))})));
+  h+='<h4 style="margin:14px 0 6px">'+HSL18('اتجاه مجمل الربح اليومي','Daily gross-profit trend')+'</h4>';
+  h+='<div style="display:flex;align-items:flex-end;gap:3px;height:110px;margin:12px 0 4px;direction:ltr">'+days.slice(-62).map(function(d){var v=gp(tm[d]);return '<div title="'+d+': '+m(v)+'" style="flex:1;min-width:4px;height:'+Math.max(3,Math.abs(v)/mx*100)+'px;background:'+(v>=0?'#16a34a':'#dc2626')+';border-radius:3px 3px 0 0"></div>'}).join('')+'</div><div style="font-size:11.5px;color:#5c6b7d">'+HSL18('كل عمود = مجمل ربح يوم (أخضر ربح، أحمر خسارة)','Each bar = one day of gross profit (green profit, red loss)')+'</div>';
+ }
+ /* per-customer */
+ var cr=Object.keys(cu).map(function(k){return cu[k]}).filter(function(e){return Math.abs(e.r)>0.004||Math.abs(e.c)>0.004||e.inv>0});
+ cr.sort(function(x,y){return gp(y)-gp(x)});
+ h+='<h4 style="margin:14px 0 6px">'+HSL18('الربحية حسب العميل','Profitability by customer')+'</h4>';
+ if(!cr.length)h+='<p class="low">'+HSL18('لا توجد مبيعات في الفترة المختارة','No sales in the selected period')+'</p>';
+ else h+='<div style="overflow-x:auto">'+tbl(
+  [HSL18('العميل','Customer'),HSL18('فواتير','Invoices'),HSL18('الكمية','Qty'),HSL18('صافي المبيعات','Net sales'),HSL18('التكلفة','Cost'),HSL18('مجمل الربح','Gross profit'),HSL18('الهامش','Margin'),HSL18('% من مجمل الربح','% of gross profit')],
+  cr.map(function(e){var g=gp(e);return[pbEsc(e.n),String(e.inv),qs(e.q),m(e.r),m(e.c),g<0?'<span class="bad">'+m(g)+'</span>':m(g),fp(mg(e)),TGP>0.004?fp(g/TGP*100):'—']}),
+  [HSL18('الإجمالي','Total'),String(TN),'',m(TR),m(TC),m(TGP),fp(Math.abs(TR)>0.004?TGP/TR*100:null),''],[1,2,3,4,5,6,7])+'</div>';
+ /* per-item */
+ var ir=Object.keys(it).map(function(k){return{k:k,n:it[k].n,r:it[k].r,c:it[k].c,q:it[k].q}}).filter(function(e){return Math.abs(e.q)>0.0001||Math.abs(e.r)>0.004});
+ ir.sort(function(x,y){return gp(y)-gp(x)});
+ h+='<h4 style="margin:14px 0 6px">'+HSL18('الربحية حسب الصنف','Profitability by item')+'</h4>';
+ if(!ir.length)h+='<p class="low">'+HSL18('لا توجد أصناف مباعة في الفترة المختارة','No items sold in the selected period')+'</p>';
+ else h+='<div style="overflow-x:auto">'+tbl(
+  [HSL18('الكود','Code'),HSL18('الصنف','Item'),HSL18('الكمية','Qty'),HSL18('متوسط سعر البيع','Avg sale price'),HSL18('صافي المبيعات','Net sales'),HSL18('التكلفة','Cost'),HSL18('مجمل الربح','Gross profit'),HSL18('الهامش','Margin')],
+  ir.map(function(e){var g=gp(e);return[pbEsc(e.k),pbEsc(e.n),qs(e.q),Math.abs(e.q)>0.0001?m(e.r/e.q):'—',m(e.r),m(e.c),g<0?'<span class="bad">'+m(g)+'</span>':m(g),fp(mg(e))]}),
+  [HSL18('الإجمالي','Total'),'','','',m(TR),m(TC),m(TGP),fp(Math.abs(TR)>0.004?TGP/TR*100:null)],[2,3,4,5,6,7])+'</div>';
+ h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('مجمل الربح = صافي المبيعات (بعد خصومات الأصناف) ناقص تكلفة البضاعة المباعة فقط، قبل المصروفات التشغيلية مثل الإيجار والرواتب - المصروفات غير موزعة على العملاء أو الأصناف. المرتجعات محسومة من العميل والصنف بأسعار الفاتورة الأصلية، والفواتير الملغاة مستبعدة. من فواتير البيع والمرتجعات الموثقة، وليس من القيود اليدوية.','Gross profit = net sales (after line discounts) minus cost of goods sold only, before operating expenses such as rent and salaries - expenses are not allocated to customers or items. Returns are netted against the customer and item at the original invoice prices, and voided invoices are excluded. From documented sales invoices and returns, not manual journal entries.')+'</p>';
  return h;
 };
 var pbT='sum';
