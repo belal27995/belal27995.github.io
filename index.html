@@ -998,7 +998,7 @@ window.walOpts=walOpts;{const _bk=R.bnk;SUBF={bnk:()=>{R.acc0();const mn=$("#mai
 {
 var HSL18=window.HSL||function(a,b){return (window.db&&db.settings&&db.settings.lang==='en')?b:a};
 GR.splice(0,GR.length,
- [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['cfp',HSL18('التدفقات النقدية المتوقعة','Projected cash flow')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['pc',HSL18('مقارنة الفترات','Period comparison')],['ra',HSL18('التحليل المالي','Ratio analysis')],['fr',HSL18('التقرير المالي','Financial report')]]],
+ [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['cfp',HSL18('التدفقات النقدية المتوقعة','Projected cash flow')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['pc',HSL18('مقارنة الفترات','Period comparison')],['ra',HSL18('التحليل المالي','Ratio analysis')],['be',HSL18('نقطة التعادل','Break-even point')],['fr',HSL18('التقرير المالي','Financial report')]]],
  [HSL18('تقارير تشغيلية','Operational reports'),[['sl',HSL18('ملخص المبيعات','Sales summary')],['pb',HSL18('تقرير المشتريات','Purchases report')],['ar',HSL18('أعمار ديون العملاء (المتأخر المدين)','Customer debt aging')],['ap',HSL18('مستحقات الموردين المتأخرة','Supplier dues aging')],['iv',HSL18('تقييم المخزون','Inventory valuation')],['im',HSL18('حركة الأصناف (كارت صنف)','Item movement (item card)')]]],
  [HSL18('تقارير بيعية','Sales analytics'),[['sli',HSL18('المبيعات حسب الصنف','Sales by item')],['ia',HSL18('تحليل الفاتورة','Invoice analysis')],['an',HSL18('تقرير تحليلي','Analytical report')],['pf',HSL18('ملخص الأرباح (يومي / شهري)','Profit summary (daily / monthly)')],['gp',HSL18('تحليل الربحية المتقدم','Advanced profitability')],['sf',HSL18('التنبؤ بالمبيعات','Sales forecast')]]],
  [HSL18('تقارير أخرى','Other reports'),[['act',HSL18('سجل النشاط (عمليات المستخدمين)','Activity log')]]]
@@ -1355,6 +1355,32 @@ X.cfp=function(a,b){
  if(days<7)h+='<p style="font-size:12px;color:#b45309">'+HSL18('الفترة المختارة أقصر من أسبوع - معدلات التحصيل والسداد والتشغيل أقل دقة مع فترة قصيرة.','The selected period is shorter than a week - collection, payment and operating rates are less reliable over a short period.')+'</p>';
  return h;
 };
+NAME.be=HSL18('نقطة التعادل','Break-even point');
+SRC.be=HSL18('أقل إيراد يغطي التكاليف الثابتة بهامش الربح الإجمالي الفعلي للفترة، مع إمكانية تعديل مبلغ التكاليف الثابتة. تقدير إرشادي للتخطيط والتسعير.','The lowest revenue that covers fixed costs at the period actual gross margin, with an editable fixed-cost amount. An indicative estimate for planning and pricing.');
+X.be=function(a,b){
+ var A=new Date(a+"T12:00:00"),B=new Date(b+"T12:00:00");
+ if(isNaN(A)||isNaN(B)||B<A)return "<p class='low'>"+HSL18('اختر فترة صحيحة','Choose a valid period')+"</p>";
+ var L=LG(),p=PL(L,a,b),F=r2(p.te-p.invLoss);
+ var mrg=p.netS>0.004?p.gp/p.netS:0;
+ var now=new Date(),cm=new Date(now.getFullYear(),now.getMonth(),1);
+ var h='';
+ if(B>=cm)h+='<p style="font-size:12px;color:#b45309">'+HSL18('الفترة تشمل الشهر الجاري (شهر جزئي): الأرقام فعلية حتى اليوم ولا تُستخدم كخط أساس لشهر كامل.','The period includes the current (partial) month: figures are actuals to date and are not a full-month baseline.')+'</p>';
+ if(p.netS<=0.004)return h+"<p class='low'>"+HSL18('لا توجد مبيعات موثقة في الفترة المختارة - لا يمكن حساب نقطة التعادل. سجّل فواتير بيع أو وسّع الفترة.','No documented sales in the selected period - break-even cannot be computed. Record sales invoices or widen the period.')+"</p>";
+ if(mrg<=0.0001)return h+"<p class='low'>"+HSL18('هامش الربح الإجمالي في الفترة صفر أو سالب - لا يمكن حساب نقطة تعادل مالية. راجع أسعار البيع وتكلفة البضاعة المباعة.','Gross margin in the period is zero or negative - a financial break-even point cannot be computed. Review selling prices and cost of goods sold.')+"</p>";
+ var BE=r2(F/mrg),mos=(p.netS-BE)/p.netS*100;
+ window.__beNS=p.netS;window.__beMR=mrg;
+ h+=kp([[HSL18('نقطة التعادل (إيراد)','Break-even (revenue)'),'<span id="beV">'+m(BE)+'</span>'],[HSL18('صافي المبيعات الفعلي','Actual net sales'),m(p.netS)],[HSL18('هامش الأمان','Margin of safety'),'<span id="beM" class="'+(mos<-0.004?'bad':'ok')+'">'+m(mos)+'%</span>'],[HSL18('هامش الربح الإجمالي','Gross margin'),m(mrg*100)+'%']]);
+ h+='<p style="font-size:12.5px;color:#b45309;margin:8px 0">'+HSL18('الافتراض عند الرقم: كل مصروفات الفترة التشغيلية محسوبة كأنها ثابتة. عدّل مبلغ التكاليف الثابتة هنا ليطابق واقعك ويُعاد الحساب فوراً:','Assumption at the number: every operating expense of the period is treated as fixed. Edit the fixed-cost amount here to match your reality and the figure recalculates instantly:')+' <input id="beF" type="number" step="0.01" min="0" value="'+F+'" oninput="__beU(this.value)" style="width:130px;text-align:center;font-weight:700"></p>';
+ h+='<h4 style="margin:14px 0 6px">'+HSL18('مصروفات الفترة التشغيلية (الافتراض: كلها ثابتة)','Operating expenses of the period (assumed all fixed)')+'</h4>';
+ var rows=p.ex.map(function(x){return[x[0]+' - '+x[1],m(x[2]),HSL18('تدخل في الافتراض','Included in the assumption')]});
+ if(Math.abs(p.invLoss)>0.004)rows.push([HSL18('فروقات الجرد (خسارة)','Inventory count losses'),m(p.invLoss),HSL18('مستبعدة - غير متكررة','Excluded - non-recurring')]);
+ h+='<div style="overflow-x:auto">'+tbl([HSL18('الحساب','Account'),HSL18('المبلغ','Amount'),HSL18('التصنيف','Class')],rows,[HSL18('الإجمالي المستخدم في الحساب','Total used in the calculation'),m(F),''],[1])+'</div>';
+ if(F<=0.004)h+='<p style="font-size:12px;color:#b45309">'+HSL18('لا توجد مصروفات تشغيلية موثقة في الفترة - نقطة التعادل صفر عملياً لغياب تكاليف ثابتة مسجلة.','No operating expenses documented in the period - break-even is effectively zero as no fixed costs are recorded.')+'</p>';
+ h+='<p style="font-size:13px;margin:10px 0">'+HSL18('المعادلة: نقطة التعادل = التكاليف الثابتة ÷ هامش الربح الإجمالي','Formula: break-even = fixed costs / gross margin')+'</p>';
+ h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('تقدير إرشادي: البيانات لا تفرق بين مصروف ثابت ومتغير، لذا يفترض التقرير أن كل مصروفات الفترة التشغيلية ثابتة ويتيح تعديل المبلغ يدوياً فوق الرقم. هامش الربح الإجمالي فعلي من مزيج مبيعات الفترة. خسائر الجرد مستبعدة كغير متكررة. المبيعات والمصروفات موثقة من الدفاتر والافتراض معلن وقابل للتعديل. أداة للتخطيط والتسعير وليست ضماناً.','Indicative estimate: the data does not separate fixed from variable expenses, so the report assumes all operating expenses of the period are fixed and lets you edit the amount manually above the figure. The gross margin is the actual margin of the period sales mix. Inventory count losses are excluded as non-recurring. Sales and expenses are documented from the books; the assumption is stated and editable. A planning and pricing aid, not a guarantee.')+'</p>';
+ return h;
+};
+window.__beU=function(v){v=+v||0;var ns=window.__beNS||0,mr=window.__beMR||0;var be=mr>0?r2(v/mr):0,mo=ns>0?(ns-be)/ns*100:0;var e=document.getElementById('beV');if(e)e.textContent=m(be);var g=document.getElementById('beM');if(g){g.textContent=m(mo)+'%';g.className=mo<-0.004?'bad':'ok'}};
 var pbT='sum';
 window.XR.pbt=function(v){pbT=v;R.rpt()};
 function pbCents(x){return Math.round((Number(x)+Number.EPSILON)*100)}
