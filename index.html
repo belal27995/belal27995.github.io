@@ -330,7 +330,7 @@ x+=10;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x} ${h}" wi
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const D0={settings:{name:"محلي",tax:"",phone:"",addr:"",vat:14,incl:false,cur:"ج.م",paper:"th",type:"other"},products:[],sales:[],purchases:[],customers:[],suppliers:[],payments:[],returns:[],seq:1,pseq:1000,cseq:1,rseq:1,supseq:1};
 let db=JSON.parse(localStorage.getItem("shopdb")||"null")||D0;db.settings={...D0.settings,...db.settings};for(const k of ["customers","suppliers","payments","returns"])db[k]=db[k]||[];db.cseq=db.cseq||1;db.rseq=db.rseq||1;db.supseq=db.supseq||1;
-const save=()=>localStorage.setItem("shopdb",JSON.stringify(db));
+const save=()=>{if(!window.HS_DEMO&&!(localStorage.getItem("hs_cloud_tok")&&localStorage.getItem("hs_cloud_on")=="1")){try{window.__hsGate&&window.__hsGate()}catch(e){}return false}localStorage.setItem("shopdb",JSON.stringify(db));return true};
 const m=n=>(+n||0).toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2});
 const tabs={dash:"الرئيسية",pos:"فاتورة مبيعات جديدة",prod:"الأصناف والمخزون",buy:"مشتريات",inv:"فواتير المبيعات",cust:"العملاء",wac:"عملاء الواتساب",supp:"الموردون",ret:"مرتجعات بيع",rep:"التقارير",lab:"طباعة الباركود",set:"الإعدادات"};
 let cur="dash",cart=[];
@@ -2447,6 +2447,10 @@ function resetUI(tok){if(document.getElementById("hsReset"))return;var en=docume
    if(j&&j.ok){d.querySelector("#hrBox").innerHTML='<button id="hrOk" style="display:block;width:100%;border:0;border-radius:13px;padding:13px;font:800 16.5px Cairo,sans-serif;cursor:pointer;background:linear-gradient(160deg,#0a6fb8,#06356f);color:#fff">'+A("سجّل دخول","Log in")+'</button>';E(A("تم تغيير كلمة المرور. سجّل دخول بالكلمة الجديدة.","Password changed. Log in with the new password."),1);d.querySelector("#hrOk").onclick=function(){location.replace(location.pathname)}}
    else{btn.disabled=false;E(j&&j.message||A("حصل خطأ، جرّب تاني","Something went wrong, try again"))}})}}
 (function(){var m=/[?&]reset=([A-Za-z0-9_-]{43})(?:&|$)/.exec(location.search);if(m){try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}var t=m[1];setTimeout(function(){resetUI(t)},400)}})();
+/* cam38: close the no-account data-entry path (Belal 11 Dec 05:11/05:14 voice): entering the app and persisting data both require an authenticated cloud session; the wall is enforced, not cosmetic. Demo sandbox untouched. */
+window.__hsGate=function(){try{lockCheck()}catch(e){}};
+if(typeof window.enter=="function"&&!window.enter.__g38){var e0=window.enter;var g38=function(){if(window.HS_DEMO||window.__force==1||connected())return e0.apply(this,arguments);try{lockCheck()}catch(e){}};g38.__g38=1;window.enter=g38}
+(function(){function fix(){var w=!!document.getElementById("hsLock"),kids=document.body.children;for(var i=0;i<kids.length;i++){var e=kids[i],t=e.tagName;if(e.id=="hsLock"||t=="SCRIPT"||t=="STYLE"||t=="LINK")continue;if(w&&!/^hs/i.test(e.id)){if(!e.hasAttribute("inert")){e.setAttribute("inert","");e.setAttribute("aria-hidden","true")}}else{e.removeAttribute("inert");e.removeAttribute("aria-hidden")}}}new MutationObserver(fix).observe(document.body,{childList:true});if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",fix);else fix()})();
 function banner(c){lockCheck();return}
 /* 7 days before the login wall: a visible warning */
 function warn(){var o=document.getElementById("hsWarn"),w=wallAt(),n=nowE();var show=!demo()&&!connected()&&w>0&&n<w&&w-n<=7*DAYMS&&!document.getElementById("hsLock");
