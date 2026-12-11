@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797023912";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797027356";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -762,12 +762,12 @@ function codes(k){initCOA();if(k.startsWith('G:'))return window.reviewDirectoryC
 function output(f){const result=q('#ss-result');if(!result)return;const options=choices(f.kind),sel=options.find(x=>x.key===f.key);if(!sel){result.innerHTML='<p>اختار حساب صحيح من القائمة.</p>';return}const isP=f.kind!=='account',set=isP?null:codes(f.key),L=ACC.LG(),sign=isP?(f.kind==='customer'?1:-1):(['A','X','C'].includes(f.key.startsWith('R:')?f.key.slice(2):f.key.startsWith('G:')?window.reviewDirectoryType?.(f.key):AT[f.key])?1:-1);const ls=L.J.flatMap(j=>j.lines.filter(l=>isP?l.p===f.key:set.has(l.a)).map((l,i)=>({j,l,i}))).sort((u,v)=>Date.parse(u.j.d)-Date.parse(v.j.d)||u.j.id-v.j.id||u.i-v.i);const open=ls.filter(x=>D(x.j.d)<f.a).reduce((z,x)=>z+sign*(x.l.dr-x.l.cr),0);let running=open,dr=0,cr=0;
 const path=set?.size>1?' · يشمل الحسابات التابعة':''; const rows=ls.filter(x=>D(x.j.d)>=f.a&&D(x.j.d)<=f.b).map(({j,l})=>{dr+=l.dr;cr+=l.cr;running+=sign*(l.dr-l.cr);return [D(j.d),e(j.ref),e(AN[l.a]||l.a),l.dr?m(l.dr):'—',l.cr?m(l.cr):'—',m(running)]});result.innerHTML=`<h3>${e(isP?'كشف حساب '+(f.kind==='customer'?'عميل':'مورد'):'كشف حساب')} · ${e(sel.name)}</h3><p>${e(f.a)} إلى ${e(f.b)}${path}</p><p class="ss-scroll">اسحب الجدول أفقيًا لعرض باقي الأعمدة.</p><div class="ss-table" tabindex="0">${tbl(['التاريخ','المرجع','الحساب','مدين','دائن','الرصيد'],[['','','رصيد أول الفترة','','',m(open)],...rows],['','','الرصيد في نهاية الفترة',m(dr),m(cr),m(running)],[3,4,5])}</div>${!rows.length?'<p>مفيش حركة في الفترة دي.</p>':''}`;}
 const statementAllowed=()=>!!window.reviewShopScope?.()&&BAS_can('rpt')&&window.__hsRepOk('statement');
-function config(){if(!statementAllowed())return;rescope();rk='setup';window.hsVp?.(0);const today=iso(new Date()),n=new Date();if(!s.a)s.a=iso(new Date(n.getFullYear(),n.getMonth(),1));if(!s.b)s.b=today;const main=q('#main');main.innerHTML=`<style>.ss-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ss-controls label{margin:0}.ss-controls input,.ss-controls select{display:block;width:100%;min-width:0}.ss-opts{max-height:172px;overflow:auto;border:1px solid #cddae9;border-radius:8px;margin:5px 0 12px}.ss-opts button{width:100%;display:block;text-align:start;background:#f7fafe;color:#133351;border:0;border-bottom:1px solid #dde8f3;padding:8px;font:inherit;cursor:pointer}.ss-opts button:focus,.ss-opts button:hover{background:#dcecfa}.ss-opts small{color:#526b84;margin-inline-start:5px}.ss-table{overflow:auto}.ss-table table{min-width:530px}.ss-scroll{display:none}@media(max-width:600px){.ss-scroll{display:block;color:#506783;font-size:13px}.ss-controls label{min-width:0}}.ss-action{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.ss-selection{font-size:14px;color:#405b78}</style><div class="card"><h3>إعدادات التقرير</h3><p class="ss-selection">معاينة · اختر التقرير وحدد البيانات اللي عايزها.</p><div class="ss-controls"><label style="grid-column:1/-1">اسم التقرير<select id="ss-report"><option value="statement">كشف الحساب</option>${window.reviewInventoryReport&&(BAS_can("stockv")||BAS_can("rpt"))?'':''}${Object.entries(NAME).filter(([k])=>k!=='ex'&&window.__hsRepOk(k)).map(([k,n])=>`<option value="${e(k)}">${e(n)}</option>`).join('')}</select></label><label>من<input id="ss-a" type="date" value="${e(s.a)}"></label><label>إلى<input id="ss-b" type="date" value="${e(s.b)}"></label><label id="ss-kind-wrap" style="grid-column:1/-1">نوع كشف الحساب<select id="ss-kind"><option value="account">حساب من الشجرة</option><option value="customer">عميل</option><option value="supplier">مورد</option></select></label></div><div id="ss-lookup" style="margin-top:12px"><label for="ss-text">الحساب / الاسم</label><input id="ss-text" type="search" autocomplete="off" placeholder="اكتب الاسم أو الكود، أو اختار من القائمة" value="${e(s.text)}" style="width:100%" aria-controls="ss-opts"><div id="ss-opts" class="ss-opts"></div><p class="ss-selection" id="ss-picked"></p></div><div class="ss-action"><button type="button" class="btn g" id="ss-run">عرض التقرير</button><button type="button" class="btn s" id="ss-print">طباعة / حفظ PDF</button></div><p class="low" id="ss-error" role="status"></p></div><div id="ss-result" class="card" aria-live="polite">اختار بيانات التقرير واضغط عرض.</div>`;
+function config(){if(!statementAllowed())return;rescope();rk='setup';window.hsVp?.(0);const today=iso(new Date()),n=new Date();if(!s.a)s.a=iso(new Date(n.getFullYear(),n.getMonth(),1));if(!s.b)s.b=today;const main=q('#main');main.innerHTML=`<style>.ss-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ss-controls label{margin:0}.ss-controls input,.ss-controls select{display:block;width:100%;min-width:0}.ss-opts{max-height:172px;overflow:auto;border:1px solid #cddae9;border-radius:8px;margin:5px 0 12px}.ss-opts button{width:100%;display:block;text-align:start;background:#f7fafe;color:#133351;border:0;border-bottom:1px solid #dde8f3;padding:8px;font:inherit;cursor:pointer}.ss-opts button:focus,.ss-opts button:hover{background:#dcecfa}.ss-opts small{color:#526b84;margin-inline-start:5px}.ss-table{overflow:auto}.ss-table table{min-width:530px}.ss-scroll{display:none}@media(max-width:600px){.ss-scroll{display:block;color:#506783;font-size:13px}.ss-controls label{min-width:0}}.ss-action{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.ss-selection{font-size:14px;color:#405b78}</style><div class="card"><h3>إعدادات التقرير</h3><p class="ss-selection">معاينة · اختر التقرير وحدد البيانات اللي عايزها.</p><div class="ss-controls"><label style="grid-column:1/-1">اسم التقرير<select id="ss-report"><option value="statement">كشف الحساب</option>${window.reviewInventoryReport&&(BAS_can("stockv")||BAS_can("rpt"))?'':''}${Object.entries(NAME).filter(([k])=>k!=='ex'&&window.__hsRepOk(k)&&window.__hsRepPerm(k)).map(([k,n])=>`<option value="${e(k)}">${e(n)}</option>`).join('')}</select></label><label>من<input id="ss-a" type="date" value="${e(s.a)}"></label><label>إلى<input id="ss-b" type="date" value="${e(s.b)}"></label><label id="ss-kind-wrap" style="grid-column:1/-1">نوع كشف الحساب<select id="ss-kind"><option value="account">حساب من الشجرة</option><option value="customer">عميل</option><option value="supplier">مورد</option></select></label></div><div id="ss-lookup" style="margin-top:12px"><label for="ss-text">الحساب / الاسم</label><input id="ss-text" type="search" autocomplete="off" placeholder="اكتب الاسم أو الكود، أو اختار من القائمة" value="${e(s.text)}" style="width:100%" aria-controls="ss-opts"><div id="ss-opts" class="ss-opts"></div><p class="ss-selection" id="ss-picked"></p></div><div class="ss-action"><button type="button" class="btn g" id="ss-run">عرض التقرير</button><button type="button" class="btn s" id="ss-print">طباعة / حفظ PDF</button></div><p class="low" id="ss-error" role="status"></p></div><div id="ss-result" class="card" aria-live="polite">اختار بيانات التقرير واضغط عرض.</div>`;
 const input=q('#ss-text'),list=q('#ss-opts'),kind=q('#ss-kind');kind.value=s.kind;
 function pick(x){s.key=x.key;s.text=x.name;input.value=s.text;list.hidden=true;q('#ss-picked').textContent='تم الاختيار: '+x.name+' · '+x.desc;}
 function draw(){list.hidden=false;const opts=choices(s.kind).filter(x=>!s.text||norm(x.name+' '+x.desc+' '+x.key).includes(norm(s.text))).slice(0,60);list.replaceChildren();if(!opts.length)list.textContent='مفيش حساب بالبحث ده';for(const x of opts){const b=document.createElement('button');b.type='button';b.innerHTML=e(x.name)+` <small>${e(x.desc)}</small>`;b.onclick=()=>pick(x);list.append(b)}}
 input.oninput=()=>{s.text=input.value;s.key='';q('#ss-picked').textContent='';draw()};input.onfocus=draw;input.onkeydown=ev=>{if(ev.key==='ArrowDown'&&list.firstElementChild){ev.preventDefault();list.firstElementChild.focus()}if(ev.key==='Escape')list.hidden=true;};list.onkeydown=ev=>{if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();(ev.key==='ArrowDown'?ev.target.nextElementSibling:ev.target.previousElementSibling||input)?.focus()}if(ev.key==='Escape'){list.hidden=true;input.focus();list.hidden=true}};kind.onchange=()=>{s.kind=kind.value;s.key=s.text='';input.value='';q('#ss-picked').textContent='';draw()};if(s.key){const x=choices(s.kind).find(x=>x.key===s.key);if(x)pick(x)}else draw();
-q('#ss-a').oninput=()=>s.a=q('#ss-a').value;q('#ss-b').oninput=()=>s.b=q('#ss-b').value;q('#ss-report').onchange=ev=>{const show=ev.target.value==='statement';q('#ss-kind-wrap').hidden=!show;q('#ss-lookup').hidden=!show};q('#ss-run').onclick=()=>{if(!statementAllowed()){q('#ss-result').textContent='التقرير مش متاح للحساب الحالي.';s.shown=null;return}const report=q('#ss-report').value;if(!s.a||!s.b||s.a>s.b){q('#ss-error').textContent='اختار فترة صحيحة من وإلى.';return}q('#ss-error').textContent='';if(report==='statement'){if(!s.key){q('#ss-error').textContent='اختار اسم الحساب من القائمة.';return}if(!window.BAS_can('rpt'))return;s.shown={kind:s.kind,key:s.key,a:s.a,b:s.b};output(s.shown)}else if(window.__hsRepOk(report)){rk=report;rx1=s.a;rx2=s.b;ro='';R.rpt()}};q('#ss-print').onclick=()=>{if(!statementAllowed()||!s.shown||q('#ss-report').value!=='statement')return;q('#print').innerHTML='<div class="inv a4">'+q('#ss-result').innerHTML+'</div>';window.print()};if(s.shown)output(s.shown);
+q('#ss-a').oninput=()=>s.a=q('#ss-a').value;q('#ss-b').oninput=()=>s.b=q('#ss-b').value;q('#ss-report').onchange=ev=>{const show=ev.target.value==='statement';q('#ss-kind-wrap').hidden=!show;q('#ss-lookup').hidden=!show};q('#ss-run').onclick=()=>{if(!statementAllowed()){q('#ss-result').textContent='التقرير مش متاح للحساب الحالي.';s.shown=null;return}const report=q('#ss-report').value;if(!s.a||!s.b||s.a>s.b){q('#ss-error').textContent='اختار فترة صحيحة من وإلى.';return}q('#ss-error').textContent='';if(report==='statement'){if(!s.key){q('#ss-error').textContent='اختار اسم الحساب من القائمة.';return}if(!window.BAS_can('rpt'))return;s.shown={kind:s.kind,key:s.key,a:s.a,b:s.b};output(s.shown)}else if(window.__hsRepOk(report)&&window.__hsRepPerm(report)){rk=report;rx1=s.a;rx2=s.b;ro='';R.rpt()}};q('#ss-print').onclick=()=>{if(!statementAllowed()||!s.shown||q('#ss-report').value!=='statement')return;q('#print').innerHTML='<div class="inv a4">'+q('#ss-result').innerHTML+'</div>';window.print()};if(s.shown)output(s.shown);
 }
 queueMicrotask(()=>{old=R.rpt;R.rpt=()=>{
  if(!window.BAS_can('rpt'))return;
@@ -810,7 +810,8 @@ queueMicrotask(()=>{const old=R.acc;R.acc=()=>{old();if(!window.reviewShopScope?
 
 window.XR={tg(i){ro=ro===i?-1:i;R.rpt()},par(v){rpar=v;R.rpt()},set(k){if(!window.__hsRepOk(k))return;rk=k;rpar="";R.rpt();setTimeout(()=>{const e=document.getElementById("rcard");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},80)},rng(t){const n=new Date();if(t=="d")rx1=rx2=iso(n);else if(t=="m"){rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}else{rx1=iso(new Date(n.getFullYear(),0,1));rx2=iso(n)}R.rpt()},apply(){rx1=$("#x1").value;rx2=$("#x2").value;R.rpt()},print(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2>${esc(db.settings.name)}</h2><h3>${NAME[rk]}</h3>${rx1} - ${rx2}</div>${h}</div>`;setTimeout(()=>print(),100)},pdf(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2>${esc(db.settings.name)}</h2><h3>${NAME[rk]}</h3>${rx1} - ${rx2}</div>${h}</div>`;window.__hsRepPdfGo&&window.__hsRepPdfGo(NAME[rk],rx1,rx2)}};
 R.rpt=()=>{if(!rx1){const n=new Date();rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}
-$("#main").innerHTML=`<div class="card"><h3>التقارير</h3><div class="row"><label>من<input id="x1" type="date" value="${rx1}"></label><label>إلى<input id="x2" type="date" value="${rx2}"></label><button class="btn" onclick="XR.apply()">عرض</button><button class="btn s" onclick="XR.rng('d')">اليوم</button><button class="btn s" onclick="XR.rng('m')">هذا الشهر</button><button class="btn s" onclick="XR.rng('y')">هذه السنة</button></div><style>#rcard{scroll-margin-top:72px}.rtb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rtb button,.rsb button{border:0!important;background:#e8eef7!important;color:#022047!important;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:14.5px;font-weight:800!important;cursor:pointer}.rtb button.on,.rsb button.on{background:#01ace9!important;color:#fff!important}.rtb button.ex{background:linear-gradient(135deg,#022047,#0a6fb8)!important;color:#fff!important}.rtb button.ex.on{box-shadow:0 0 0 2px #01ace9}.rsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px 12px;background:#f3f6fb;border-radius:12px}.rsb button{background:#fff!important;border:1px solid #cfd9e8!important;font-size:14px}.rsb button.on{border-color:#01ace9!important}</style><div class="rtb"><button class="ex ${rk=="ex"?"on":""}" onclick="XR.set('ex')">${HSL("الملخص التنفيذي","Executive summary")}</button>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return`<button class="${op?"on":""}" onclick="XR.tg(${gi})">${g[0]}</button>`}).join("")}</div>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return op?`<div class="rsb">${rs.map(r=>`<button class="${r[0]==rk?"on":""}" onclick="XR.set('${r[0]}')">${r[1]}</button>`).join("")}</div>`:""}).join("")}</div><div class="card" id="rcard" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${NAME[rk]}</h3><button class="btn" onclick="XR.print()">طباعة / حفظ PDF</button><button class="btn s" onclick="XR.pdf()">تحميل PDF</button></div><div class="rn">${SRC[rk]}</div><div id="rout">${X[rk](rx1,rx2)}</div></div>`};
+if(!window.__hsRepPerm(rk)||!window.__hsRepOk(rk)){let f=null;GR.forEach(g=>g[1].forEach(r=>{if(!f&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]))f=r[0]}));if(!f&&window.__hsRepOk("ex")&&window.__hsRepPerm("ex"))f="ex";if(!f){$("#main").innerHTML='<div class="card"><h3>التقارير</h3><p>لا توجد تقارير مسموحة لهذا المستخدم.</p></div>';return}rk=f;ro=""}
+$("#main").innerHTML=`<div class="card"><h3>التقارير</h3><div class="row"><label>من<input id="x1" type="date" value="${rx1}"></label><label>إلى<input id="x2" type="date" value="${rx2}"></label><button class="btn" onclick="XR.apply()">عرض</button><button class="btn s" onclick="XR.rng('d')">اليوم</button><button class="btn s" onclick="XR.rng('m')">هذا الشهر</button><button class="btn s" onclick="XR.rng('y')">هذه السنة</button></div><style>#rcard{scroll-margin-top:72px}.rtb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rtb button,.rsb button{border:0!important;background:#e8eef7!important;color:#022047!important;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:14.5px;font-weight:800!important;cursor:pointer}.rtb button.on,.rsb button.on{background:#01ace9!important;color:#fff!important}.rtb button.ex{background:linear-gradient(135deg,#022047,#0a6fb8)!important;color:#fff!important}.rtb button.ex.on{box-shadow:0 0 0 2px #01ace9}.rsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px 12px;background:#f3f6fb;border-radius:12px}.rsb button{background:#fff!important;border:1px solid #cfd9e8!important;font-size:14px}.rsb button.on{border-color:#01ace9!important}</style><div class="rtb">${window.__hsRepOk("ex")&&window.__hsRepPerm("ex")?`<button class="ex ${rk=="ex"?"on":""}" onclick="XR.set('ex')">${HSL("الملخص التنفيذي","Executive summary")}</button>`:""}${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return`<button class="${op?"on":""}" onclick="XR.tg(${gi})">${g[0]}</button>`}).join("")}</div>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return op?`<div class="rsb">${rs.map(r=>`<button class="${r[0]==rk?"on":""}" onclick="XR.set('${r[0]}')">${r[1]}</button>`).join("")}</div>`:""}).join("")}</div><div class="card" id="rcard" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${NAME[rk]}</h3><button class="btn" onclick="XR.print()">طباعة / حفظ PDF</button><button class="btn s" onclick="XR.pdf()">تحميل PDF</button></div><div class="rn">${SRC[rk]}</div><div id="rout">${X[rk](rx1,rx2)}</div></div>`};
 /* ---- profit summary report (daily / monthly) ---- */
 let pfG="d";
 {const grp=[null,[["pf",null]]],tt=()=>HSL("ملخص الأرباح (يومي / شهري)","Profit summary (daily / monthly)");Object.defineProperty(grp,0,{get:()=>HSL("الأرباح","Profit")});Object.defineProperty(grp[1][0],1,{get:tt});GR.unshift(grp);Object.defineProperty(NAME,"pf",{get:tt});Object.defineProperty(SRC,"pf",{get:()=>HSL("صافي المبيعات وتكلفة البضاعة والمصروفات وصافي الربح لكل يوم أو شهر في الفترة المختارة، من دفتر الحسابات.","Net sales, cost of goods, expenses and net profit for each day or month in the selected period, from the ledger.")})}
@@ -1015,6 +1016,7 @@ GR.splice(0,GR.length,
 var _xset18=window.XR.set;
 window.XR.set=function(k){
  if(k==='act'){go('act');return}
+ if(!window.__hsRepPerm||!window.__hsRepPerm(k))return;
  if(k==='sli'){
   _xset18('sl');
   setTimeout(function(){var r=document.getElementById('rout');if(!r)return;var hs=r.querySelectorAll('h3,h4');for(var i=0;i<hs.length;i++){if(hs[i].textContent.indexOf(HSL18('حسب الصنف','By item'))>-1){hs[i].scrollIntoView({block:'start'});break}}},60);
@@ -1899,7 +1901,7 @@ if(lang=="en"){node(document.body);document.title="HesabOne - Accounting & Inven
 /* ===== المستخدمون والصلاحيات + عروض الأسعار + عرض المخزون ===== */
 (function(){
 const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const PS=[["dash","الرئيسية"],["pos","فاتورة مبيعات جديدة"],["prod","الأصناف والمخزون"],["stockv","عرض المخزون"],["quotes","عروض الأسعار"],["buy","توريد"],["inv","فواتير المبيعات"],["cust","العملاء"],["wac","عملاء الواتساب"],["supp","الموردون"],["ret","مرتجعات بيع"],["rep","التقارير"],["acc","المحاسبة"],["lab","طباعة الباركود"],["set","الإعدادات"]];
+const PS=[["dash","الرئيسية"],["pos","فاتورة مبيعات جديدة"],["prod","الأصناف والمخزون"],["stockv","عرض المخزون"],["quotes","عروض الأسعار"],["buy","فاتورة مشتريات جديدة + فواتير المشتريات"],["inv","فواتير المبيعات"],["cust","العملاء"],["wac","عملاء الواتساب"],["supp","الموردون"],["ret","مرتجعات بيع"],["rep","التقارير"],["acc","المحاسبة"],["lab","طباعة الباركود"],["set","الإعدادات"],["rpt_pl","قائمة الدخل (الربح والخسارة)"],["rpt_bs","قائمة المركز المالي (الميزانية العمومية)"],["rpt_eqs","قائمة التغيرات في حقوق الملكية"],["rpt_nts","الإيضاحات المرفقة بالقوائم المالية"],["rpt_cf","قائمة التدفقات النقدية"],["rpt_cfp","التدفقات النقدية المتوقعة"],["rpt_tb","ميزان المراجعة"],["rpt_gl","دفتر الأستاذ العام"],["rpt_pg","دفتر أستاذ الشركاء"],["rpt_ba","كشف حساب صندوق / بنك / محفظة"],["rpt_tx","تقرير ضريبة القيمة المضافة"],["rpt_pc","مقارنة الفترات"],["rpt_ra","التحليل المالي"],["rpt_be","نقطة التعادل"],["rpt_bud","الموازنات التقديرية"],["rpt_fr","التقرير المالي"],["rpt_sl","ملخص المبيعات"],["rpt_pb","تقرير المشتريات"],["rpt_ar","أعمار ديون العملاء (المتأخر المدين)"],["rpt_ap","مستحقات الموردين المتأخرة"],["rpt_iv","تقييم المخزون"],["rpt_im","حركة الأصناف (كارت صنف)"],["rpt_cc","مراكز التكلفة"],["rpt_sli","المبيعات حسب الصنف"],["rpt_ia","تحليل الفاتورة"],["rpt_an","تقرير تحليلي"],["rpt_pf","ملخص الأرباح (يومي / شهري)"],["rpt_gp","تحليل الربحية المتقدم"],["rpt_sf","التنبؤ بالمبيعات"],["rpt_br","تقارير الفروع"],["rpt_co","التقارير المجمعة للشركات"],["rpt_ex","الملخص التنفيذي"]];
 const ALLK=PS.map(x=>x[0]);
 const RL={admin:["مدير (كل الصلاحيات)",ALLK],accountant:["محاسب",["dash","inv","cust","wac","supp","rep","acc","stockv"]],cashier:["كاشير (فواتير)",["pos","inv","stockv"]],sales:["مبيعات",["stockv","quotes","cust","wac"]],custom:["مخصص",[]]};
 const UK="bas_users";
@@ -1908,9 +1910,9 @@ const saveU=a=>localStorage.setItem(UK,JSON.stringify(a));
 const adm=()=>{try{return JSON.parse(localStorage.getItem("bas_auth"))||{}}catch(e){return{}}};
 function hsTokRole(){try{const t=localStorage.getItem("hs_cloud_tok");if(!t)return"";return JSON.parse(atob(t.split(".")[0].replace(/-/g,"+").replace(/_/g,"/"))).role||""}catch(e){return""}}
 const NOCOST=["dash","prod","buy","supp","rep","acc"];
-window.__hsMe=function(){return me()};window.__hsFeat=function(t){var f=(window.__hsCust||{}).features||{};if(t=="chq")return f.cheques!==false;if(t=="fa")return f.fa!==false;return true};window.__hsRepOk=function(k){var c=window.__hsCust||{};if(c.plan!="lite")return true;return k=="sl"||k=="pg"||k=="ex"};function me(){const id=sessionStorage.getItem("bas_user");if(!id||id=="admin"){if(hsTokRole()=="staff")return{admin:false,id:"",name:"",perms:[],gone:true};return{admin:true,id:"admin",name:adm().user||"",perms:ALLK}}const u=users().find(x=>x.id==id&&x.active!==false);if(!u)return{admin:false,id,name:"",perms:[],gone:true};return{admin:false,id,name:u.name||u.user,role:u.role,perms:u.role=="accountant"?(u.perms||[]):(u.perms||[]).filter(k=>!NOCOST.includes(k))}}
+window.__hsMe=function(){return me()};window.__hsFeat=function(t){var f=(window.__hsCust||{}).features||{};if(t=="chq")return f.cheques!==false;if(t=="fa")return f.fa!==false;return true};window.__hsRepOk=function(k){var c=window.__hsCust||{};if(c.plan!="lite")return true;return k=="sl"||k=="pg"||k=="ex"};window.__hsRepPerm=function(k){try{var u=me();if(!u)return true;if(u.admin)return true;var p=u.perms||[];if(p.indexOf("rep")>-1)return true;return p.indexOf("rpt_"+k)>-1}catch(e){return true}};function me(){const id=sessionStorage.getItem("bas_user");if(!id||id=="admin"){if(hsTokRole()=="staff")return{admin:false,id:"",name:"",perms:[],gone:true};return{admin:true,id:"admin",name:adm().user||"",perms:ALLK}}const u=users().find(x=>x.id==id&&x.active!==false);if(!u)return{admin:false,id,name:"",perms:[],gone:true};return{admin:false,id,name:u.name||u.user,role:u.role,perms:u.role=="accountant"?(u.perms||[]):(u.perms||[]).filter(k=>!NOCOST.includes(k))}}
 const KEYMAP={bnk:"acc",vrc:"acc",vpy:"acc",rpt:"rep",hpnew:"buy",hpinv:"buy",pret:"buy"};
-function can(k){const u=me();k=KEYMAP[k]||k;if(k=="users")return u.admin;if(u.admin)return true;if(!ALLK.includes(k))return true;return u.perms.includes(k)}
+function can(k){const u=me();k=KEYMAP[k]||k;if(k=="users")return u.admin;if(u.admin)return true;if(k=="rep"&&(u.perms||[]).some(p=>p.indexOf("rpt_")==0))return true;if(!ALLK.includes(k))return true;return u.perms.includes(k)}
 window.BAS_can=can;window.BAS_me=me;window.hsTokRole=hsTokRole;
 /* tabs */
 tabs.stockv="عرض المخزون";tabs.quotes="عروض الأسعار";tabs.users="المستخدمون";
@@ -3210,11 +3212,13 @@ window.XR.set=function(k){if(k==="sli")__hsLastK22="sl";else if(k!=="act")__hsLa
 </script>
 
 <script>
-/* Users screen refresh: presentation only. Moves the existing inputs, checkboxes,
-   buttons and rows into a grouped layout. No keys, presets or save behavior change. */
+/* Users screen refresh + per-report permission controls. Presentation layer moves the
+   existing inputs/checkboxes into grouped collapsible sections; keys, presets and save
+   behavior stay native. Reports are real per-report keys (rpt_*) enforced in the app. */
 (()=>{
 'use strict';
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+const REP_KEYS=['rpt_pl','rpt_bs','rpt_eqs','rpt_nts','rpt_cf','rpt_cfp','rpt_tb','rpt_gl','rpt_pg','rpt_ba','rpt_tx','rpt_pc','rpt_ra','rpt_be','rpt_bud','rpt_fr','rpt_sl','rpt_pb','rpt_ar','rpt_ap','rpt_iv','rpt_im','rpt_cc','rpt_sli','rpt_ia','rpt_an','rpt_pf','rpt_gp','rpt_sf','rpt_br','rpt_co','rpt_ex'];
 const GROUPS=[
  ['المبيعات',['pos','inv','quotes']],
  ['المخزون',['prod','stockv','lab']],
@@ -3222,9 +3226,13 @@ const GROUPS=[
  ['المرتجعات',['ret']],
  ['العملاء',['cust','wac']],
  ['الموردون',['supp']],
- ['الحسابات',['acc','rep']],
+ ['المحاسبة',['acc']],
+ ['التقارير',['rep',...REP_KEYS]],
  ['النظام',['set','dash']]
 ];
+const KEY_LABEL={rep:'كل التقارير'};
+const GROUP_SUB={'المحاسبة':'شجرة الحسابات · قيد يومية يدوي · سند قبض · سند صرف / مصروفات · دفعة لمورد · الشيكات · البنوك والصندوق · رأس المال والأصول — كلها مشمولة في نفس الصلاحية'};
+const GROUP_NOTE={'المشتريات':'+ مرتجعات شراء (نفس الصلاحية)','المرتجعات':'مرتجعات شراء: تتبع صلاحية المشتريات','التقارير':'كل التقارير: تمنح جميع التقارير دفعة واحدة — أو اتركها وحدّد تقارير بعينها','النظام':'سجل النشاط: متاح لكل المستخدمين حاليًا (بدون صلاحية منفصلة)'};
 const ROLE_HINT={accountant:'فواتير المبيعات والعملاء والموردون والتقارير والمحاسبة وعرض المخزون',cashier:'فاتورة بيع جديدة وفواتير المبيعات وعرض المخزون',sales:'عروض الأسعار والعملاء وعملاء الواتساب وعرض المخزون',custom:'تختار الأقسام بنفسك من المجموعات'};
 const css=`<style>
 #usr-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px}
@@ -3237,15 +3245,21 @@ const css=`<style>
 .usr-group .usr-gh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
 .usr-group .usr-gh b{color:#173b5c;font-size:.86em}
 .usr-group .pcb{display:block;padding:3px 0;font-size:.82em}
+.usr-group .pcb input:disabled{opacity:.45}
+.usr-rgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;margin-top:2px}
 .usr-gall{font-size:.74em;color:#12507b;cursor:pointer;border:0;background:none;padding:2px 4px;font-family:inherit}
 .usr-chips{display:flex;flex-wrap:wrap;gap:4px}
 .usr-chip{background:#edf5fc;border:1px solid #d2e3f2;color:#173b5c;border-radius:100px;padding:2px 8px;font-size:.72em;white-space:nowrap}
 .usr-badge{border-radius:100px;padding:2px 9px;font-size:.74em;font-weight:700}
 .usr-on{background:#e2f5ec;color:#07604a}.usr-off{background:#f9e7e7;color:#a92222}
 @media(max-width:600px){.usr-groups{grid-template-columns:1fr 1fr}}
-@media(max-width:420px){.usr-groups{grid-template-columns:1fr}}
+@media(max-width:420px){.usr-groups{grid-template-columns:1fr}.usr-rgrid{grid-template-columns:1fr}}
 </style>`;
 const escH=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function syncRep(){
+ const m=q('#u_perms .pk[value="rep"]');if(!m)return;
+ REP_KEYS.forEach(k=>{const c=q(`#u_perms .pk[value="${k}"]`);if(!c)return;if(m.checked){c.checked=false;c.disabled=true}else{c.disabled=false}});
+}
 function refreshUsersUI(){
  const permBox=q('#u_perms');if(!permBox||q('#usr-form'))return;
  const main=q('#main');if(!main)return;
@@ -3253,16 +3267,20 @@ function refreshUsersUI(){
  if(!oldForm||!oldTable)return;
  /* Move the real inputs so values, readonly state, options and checked sets are untouched. */
  const inN=q('#u_n'),inU=q('#u_u'),inP=q('#u_p'),selR=q('#u_r');
- const editing=!!(inU&&inU.readOnly);
- const labels={};qa('.pk',permBox.parentElement?permBox:document).forEach(()=>{});
+ const labels={};
  qa('#u_perms .pk').forEach(c=>{labels[c.value]=c.parentElement?c.parentElement.textContent.trim():c.value});
  const formLabels=[...oldForm.querySelectorAll('.row label')].map(l=>l.childNodes[0]?l.childNodes[0].textContent.trim():'');
  const saveBtn=[...oldForm.querySelectorAll('button')].find(b=>(b.getAttribute('onclick')||'').includes('USR.save'));
  const cancelBtn=[...oldForm.querySelectorAll('button')].find(b=>(b.getAttribute('onclick')||'').includes('USR.cancel'));
  const hint=[...oldForm.querySelectorAll('p')].map(p=>p.textContent).find(t=>t.includes('الأدوار الجاهزة'));
  const groupHtml=GROUPS.map(([g,keys])=>{const present=keys.filter(k=>labels[k]!==undefined);if(!present.length)return'';
-  const allOn=present.every(k=>q(`#u_perms .pk[value="${k}"]`)?.checked);
-  return `<div class="usr-group"><div class="usr-gh"><b>${g}</b><button type="button" class="usr-gall" data-usr-g="${g}">${allOn?'إلغاء الكل':'تحديد الكل'}</button></div>${present.map(k=>`<label class="pcb" data-usr-key="${k}"></label>`).join('')}</div>`}).join('');
+  const master=q('#u_perms .pk[value="rep"]');
+  const allOn=g==='التقارير'?!!(master&&master.checked):present.every(k=>q(`#u_perms .pk[value="${k}"]`)?.checked);
+  const anyOn=present.some(k=>q(`#u_perms .pk[value="${k}"]`)?.checked);
+  const boxesHtml=g==='التقارير'
+   ?`<label class="pcb" data-usr-key="rep"></label><div class="usr-rgrid">${present.slice(1).map(k=>`<label class="pcb" data-usr-key="${k}"></label>`).join('')}</div>`
+   :present.map(k=>`<label class="pcb" data-usr-key="${k}"></label>`).join('');
+  return `<div class="usr-group"><div class="usr-gh" data-usr-tog="${g}" role="button" tabindex="0" style="cursor:pointer"><b><span class="usr-chev">${anyOn?'▾':'▸'}</span> ${g}</b><button type="button" class="usr-gall" data-usr-g="${g}">${allOn?'إلغاء الكل':'تحديد الكل'}</button></div><div class="usr-gb"${anyOn?'':' style="display:none"'}>${boxesHtml}${GROUP_SUB[g]?`<div class="usr-gsub" style="font-size:.72em;color:#486781;margin-top:4px;line-height:1.7">${GROUP_SUB[g]}</div>`:''}${GROUP_NOTE[g]?`<div class="usr-gnote" style="font-size:.74em;color:#5c6b7d;margin-top:3px">${GROUP_NOTE[g]}</div>`:''}</div></div>`}).join('');
  const formCard=document.createElement('div');formCard.className='card';formCard.id='usr-form';
  formCard.innerHTML=`<h3>${oldForm.querySelector('h3')?.textContent||''}</h3><div class="row">
   <label>${escH(formLabels[0]||'الاسم')}</label><label>${escH(formLabels[1]||'اسم المستخدم')}</label><label>${escH(formLabels[2]||'كلمة المرور')}</label><label>${escH(formLabels[3]||'الدور')}</label>
@@ -3273,13 +3291,25 @@ function refreshUsersUI(){
  labEls[0].append(inN);labEls[1].append(inU);labEls[2].append(inP);labEls[3].append(selR);
  const actionRow=formCard.querySelector('.row:last-of-type');
  if(saveBtn)actionRow.append(saveBtn);if(cancelBtn)actionRow.append(cancelBtn);
- /* Table: transform rows into chips/badges, moving the original action buttons. */
+ /* Table: chips from the stored permission keys so report grants aggregate cleanly. */
+ let staff=[];try{staff=JSON.parse(localStorage.getItem('bas_users')||'[]')}catch(e){}
  const oldRows=qa('.rt tr',oldTable);
  const bodyRows=oldRows.slice(1).map(tr=>{
   const tds=tr.querySelectorAll('td');if(tds.length<6)return tr.outerHTML;
   const perms=tds[3].textContent.trim();const status=tds[4].textContent.trim();
-  const chips=perms&&perms!=='-'?perms.split('،').map(t=>`<span class="usr-chip">${escH(t.trim())}</span>`).join(''):(perms==='كل الأقسام'?`<span class="usr-chip">كل الأقسام</span>`:'-');
-  const chipHtml=perms==='كل الأقسام'?chips:(perms&&perms!=='-'?chips:'-');
+  const uname=tds[1].textContent.trim();
+  const rec=staff.find(x=>x.user===uname);
+  let chipHtml;
+  if(rec){
+   const pk=rec.perms||[];const chips=[];
+   pk.filter(k=>k!=='rep'&&k.indexOf('rpt_')!==0).forEach(k=>chips.push(labels[k]||k));
+   if(pk.includes('rep'))chips.push('كل التقارير');
+   else{const n=pk.filter(k=>k.indexOf('rpt_')===0).length;if(n)chips.push('تقارير محددة ('+n+')')}
+   chipHtml=chips.length?chips.map(t=>`<span class="usr-chip">${escH(t)}</span>`).join(''):'-';
+  }else{
+   const chips=perms&&perms!=='-'?perms.split('،').map(t=>`<span class="usr-chip">${escH(t.trim())}</span>`).join(''):(perms==='كل الأقسام'?`<span class="usr-chip">كل الأقسام</span>`:'-');
+   chipHtml=perms==='كل الأقسام'?chips:(perms&&perms!=='-'?chips:'-');
+  }
   const on=!status.includes('موقوف');
   return `<tr><td>${tds[0].innerHTML}</td><td>${tds[1].innerHTML}</td><td>${tds[2].innerHTML}</td><td><div class="usr-chips">${chipHtml}</div></td><td><span class="usr-badge ${on?'usr-on':'usr-off'}">${escH(status)}</span></td><td style="white-space:nowrap"></td></tr>`;
  });
@@ -3300,14 +3330,23 @@ function refreshUsersUI(){
  /* capture the original checkboxes before detaching the old card */
  const detachedBoxes=[...oldForm.querySelectorAll('.pk')];
  main.insertBefore(root,oldForm);oldForm.remove();oldTable.remove();
- qa('.pcb').forEach(l=>{const k=l.dataset.usrKey;const box=detachedBoxes.find(c=>c.value===k);if(box){const txt=document.createTextNode(' '+(labels[k]||k));l.append(box,txt)}});
+ qa('.pcb').forEach(l=>{const k=l.dataset.usrKey;const box=detachedBoxes.find(c=>c.value===k);if(box){const txt=document.createTextNode(' '+(KEY_LABEL[k]||labels[k]||k));l.append(box,txt)}});
+ syncRep();
 }
-document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='u_r'){const h=q('#usr-role-hint');if(h)h.textContent=ROLE_HINT[ev.target.value]||ROLE_HINT.custom}});
-document.addEventListener('click',ev=>{const b=ev.target instanceof Element&&ev.target.closest('.usr-gall');if(!b)return;const g=GROUPS.find(x=>x[0]===b.dataset.usrG);if(!g)return;const boxes=g[1].map(k=>q(`#u_perms .pk[value="${k}"]`)).filter(Boolean);const allOn=boxes.every(c=>c.checked);boxes.forEach(c=>{c.checked=!allOn});b.textContent=allOn?'تحديد الكل':'إلغاء الكل'});
+document.addEventListener('change',ev=>{
+ if(ev.target&&ev.target.id==='u_r'){const h=q('#usr-role-hint');if(h)h.textContent=ROLE_HINT[ev.target.value]||ROLE_HINT.custom;syncRep()}
+ if(ev.target&&ev.target.classList&&ev.target.classList.contains('pk')&&ev.target.value==='rep')syncRep();
+});
+document.addEventListener('click',ev=>{
+ const h=ev.target instanceof Element&&ev.target.closest('.usr-gh');
+ if(h&&!ev.target.closest('.usr-gall')){const b=h.parentElement.querySelector('.usr-gb');if(b){const open=b.style.display!=='none';b.style.display=open?'none':'';const c=h.querySelector('.usr-chev');if(c)c.textContent=open?'▸':'▾'}return}
+ const b=ev.target instanceof Element&&ev.target.closest('.usr-gall');if(!b)return;
+ const g=GROUPS.find(x=>x[0]===b.dataset.usrG);if(!g)return;
+ if(g[0]==='التقارير'){const m=q('#u_perms .pk[value="rep"]');if(m){m.checked=!m.checked;syncRep();b.textContent=m.checked?'إلغاء الكل':'تحديد الكل'}return}
+ const boxes=g[1].map(k=>q(`#u_perms .pk[value="${k}"]`)).filter(Boolean);const allOn=boxes.every(c=>c.checked);boxes.forEach(c=>{c.checked=!allOn});b.textContent=allOn?'تحديد الكل':'إلغاء الكل'});
 const prevUsers=R.users;
 R.users=function(){prevUsers.apply(this,arguments);try{refreshUsersUI()}catch(e){console.error('users-ui',e)}};
 })();
-
 </script>
 <script>
 (()=>{
