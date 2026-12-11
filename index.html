@@ -1001,7 +1001,7 @@ GR.splice(0,GR.length,
  [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['cfp',HSL18('التدفقات النقدية المتوقعة','Projected cash flow')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['pc',HSL18('مقارنة الفترات','Period comparison')],['ra',HSL18('التحليل المالي','Ratio analysis')],['be',HSL18('نقطة التعادل','Break-even point')],['fr',HSL18('التقرير المالي','Financial report')]]],
  [HSL18('تقارير تشغيلية','Operational reports'),[['sl',HSL18('ملخص المبيعات','Sales summary')],['pb',HSL18('تقرير المشتريات','Purchases report')],['ar',HSL18('أعمار ديون العملاء (المتأخر المدين)','Customer debt aging')],['ap',HSL18('مستحقات الموردين المتأخرة','Supplier dues aging')],['iv',HSL18('تقييم المخزون','Inventory valuation')],['im',HSL18('حركة الأصناف (كارت صنف)','Item movement (item card)')]]],
  [HSL18('تقارير بيعية','Sales analytics'),[['sli',HSL18('المبيعات حسب الصنف','Sales by item')],['ia',HSL18('تحليل الفاتورة','Invoice analysis')],['an',HSL18('تقرير تحليلي','Analytical report')],['pf',HSL18('ملخص الأرباح (يومي / شهري)','Profit summary (daily / monthly)')],['gp',HSL18('تحليل الربحية المتقدم','Advanced profitability')],['sf',HSL18('التنبؤ بالمبيعات','Sales forecast')]]],
- [HSL18('تقارير أخرى','Other reports'),[['act',HSL18('سجل النشاط (عمليات المستخدمين)','Activity log')]]]
+ [HSL18('تقارير أخرى','Other reports'),[['act',HSL18('سجل النشاط (عمليات المستخدمين)','Activity log')],['br',HSL18('تقارير الفروع','Branch reports')],['co',HSL18('التقارير المجمعة للشركات','Consolidated company reports')]]]
 );
 var _xset18=window.XR.set;
 window.XR.set=function(k){
@@ -1380,6 +1380,12 @@ X.be=function(a,b){
  return h;
 };
 window.__beU=function(v){v=+v||0;var ns=window.__beNS||0,mr=window.__beMR||0;var be=mr>0?r2(v/mr):0,mo=ns>0?(ns-be)/ns*100:0;var e=document.getElementById('beV');if(e)e.textContent=m(be);var g=document.getElementById('beM');if(g){g.textContent=m(mo)+'%';g.className=mo<-0.004?'bad':'ok'}};
+NAME.br=HSL18('تقارير الفروع','Branch reports');
+SRC.br=HSL18('قيد الإنشاء - ستتوفر قريباً.','Under construction - coming soon.');
+X.br=function(){return '<div style="text-align:center;padding:44px 12px"><div style="font-size:44px">🚧</div><h3 style="margin:12px 0 6px">'+HSL18('تقارير الفروع','Branch reports')+'</h3><p style="color:#5c6b7d;font-size:14px">'+HSL18('هذا التقرير قيد الإنشاء وسيكون متاحاً قريباً.','This report is under construction and will be available soon.')+'</p></div>'};
+NAME.co=HSL18('التقارير المجمعة للشركات','Consolidated company reports');
+SRC.co=HSL18('قيد الإنشاء - ستتوفر قريباً.','Under construction - coming soon.');
+X.co=function(){return '<div style="text-align:center;padding:44px 12px"><div style="font-size:44px">🚧</div><h3 style="margin:12px 0 6px">'+HSL18('التقارير المجمعة للشركات','Consolidated company reports')+'</h3><p style="color:#5c6b7d;font-size:14px">'+HSL18('هذا التقرير قيد الإنشاء وسيكون متاحاً قريباً.','This report is under construction and will be available soon.')+'</p></div>'};
 var pbT='sum';
 window.XR.pbt=function(v){pbT=v;R.rpt()};
 function pbCents(x){return Math.round((Number(x)+Number.EPSILON)*100)}
