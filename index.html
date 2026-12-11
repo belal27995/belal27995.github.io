@@ -1007,7 +1007,7 @@ window.walOpts=walOpts;{const _bk=R.bnk;SUBF={bnk:()=>{R.acc0();const mn=$("#mai
 {
 var HSL18=window.HSL||function(a,b){return (window.db&&db.settings&&db.settings.lang==='en')?b:a};
 GR.splice(0,GR.length,
- [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['cfp',HSL18('التدفقات النقدية المتوقعة','Projected cash flow')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['pc',HSL18('مقارنة الفترات','Period comparison')],['ra',HSL18('التحليل المالي','Ratio analysis')],['be',HSL18('نقطة التعادل','Break-even point')],['bud',HSL18('الموازنات التقديرية','Budgets')],['fr',HSL18('التقرير المالي','Financial report')]]],
+ [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['eqs',HSL18('قائمة التغيرات في حقوق الملكية','Statement of changes in equity')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['cfp',HSL18('التدفقات النقدية المتوقعة','Projected cash flow')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['pc',HSL18('مقارنة الفترات','Period comparison')],['ra',HSL18('التحليل المالي','Ratio analysis')],['be',HSL18('نقطة التعادل','Break-even point')],['bud',HSL18('الموازنات التقديرية','Budgets')],['fr',HSL18('التقرير المالي','Financial report')]]],
  [HSL18('تقارير تشغيلية','Operational reports'),[['sl',HSL18('ملخص المبيعات','Sales summary')],['pb',HSL18('تقرير المشتريات','Purchases report')],['ar',HSL18('أعمار ديون العملاء (المتأخر المدين)','Customer debt aging')],['ap',HSL18('مستحقات الموردين المتأخرة','Supplier dues aging')],['iv',HSL18('تقييم المخزون','Inventory valuation')],['im',HSL18('حركة الأصناف (كارت صنف)','Item movement (item card)')],['cc',HSL18('مراكز التكلفة','Cost centers')]]],
  [HSL18('تقارير بيعية','Sales analytics'),[['sli',HSL18('المبيعات حسب الصنف','Sales by item')],['ia',HSL18('تحليل الفاتورة','Invoice analysis')],['an',HSL18('تقرير تحليلي','Analytical report')],['pf',HSL18('ملخص الأرباح (يومي / شهري)','Profit summary (daily / monthly)')],['gp',HSL18('تحليل الربحية المتقدم','Advanced profitability')],['sf',HSL18('التنبؤ بالمبيعات','Sales forecast')]]],
  [HSL18('تقارير أخرى','Other reports'),[['br',HSL18('تقارير الفروع','Branch reports')],['co',HSL18('التقارير المجمعة للشركات','Consolidated company reports')]]]
@@ -1481,6 +1481,36 @@ X.cc=function(a,b){
  h+=tbl([HSL18('المركز','Center'),HSL18('صافي المبيعات','Net sales'),HSL18('تكلفة البضاعة','COGS'),HSL18('مجمل الربح','Gross profit'),HSL18('المصروفات','Expenses'),HSL18('إيرادات أخرى','Other income'),HSL18('صافي الربح','Net profit'),''],rows,foot,[1,2,3,4,5,6]);
  h+='<p class="'+(reconNp&&reconTe?'ok':'bad')+'" style="font-size:12px">'+(reconNp&&reconTe?HSL18('✓ مطابق لقائمة الدخل: إجمالي صافي الربح والمصروفات يطابق القائمة.','✓ Reconciles with the income statement: total net profit and expenses match.'):HSL18('⚠ لا يطابق قائمة الدخل - راجع البيانات.','⚠ Does not reconcile with the income statement - review the data.'))+'</p>';
  if(dRows.length)h+='<h3>'+HSL18('تفصيل المصروفات حسب المركز والبند','Expense breakdown by center and account')+'</h3>'+tbl([HSL18('المركز','Center'),HSL18('البند','Account'),HSL18('المبلغ','Amount')],dRows,['','<b>'+HSL18('الإجمالي','Total')+'</b>',m(T.ex)],[2]);
+ return h;
+};
+
+NAME.eqs=HSL18('قائمة التغيرات في حقوق الملكية','Statement of changes in equity');
+SRC.eqs=HSL18('حركة حقوق الملكية خلال الفترة: الرصيد الافتتاحي، إضافات رأس المال، مسحوبات المالك، تسويات المخزون المحمّلة على حقوق الملكية، صافي ربح أو خسارة الفترة، وأي حركات أخرى، وصولاً لرصيد آخر الفترة ومطابقته مع قائمة المركز المالي.','Movement in equity during the period: opening balance, capital additions, owner drawings, inventory adjustments charged to equity, net profit or loss for the period, and any other movements, through to the closing balance reconciled with the balance sheet.');
+X.eqs=function(a,b){
+ function prevDay(d){var x=new Date(d+"T12:00:00");x.setDate(x.getDate()-1);return x.toLocaleDateString("en-CA")}
+ var L=LG(),p0=prevDay(a);
+ var B0=BS(L,p0),B1=BS(L,b);
+ var mv=bals(L,b,a);
+ var capAdd=r2(-net(mv,"3100"));
+ var draws=r2(net(mv,"3200"));
+ var adjq=r2(-net(mv,"3300"));
+ var pl=PL(L,a,b),np=pl.np;
+ var otherQ=r2(sm(COA.filter(function(x){return x[2]=="Q"&&x[0]!="3100"&&x[0]!="3200"&&x[0]!="3300"}),function(x){return -net(mv,x[0])}));
+ var open=r2(B0.te),close=r2(open+capAdd-draws+adjq+np+otherQ);
+ var recon=Math.abs(close-r2(B1.te))<0.05;
+ function row(l,v,bold){return [(bold?'<b>':'')+l+(bold?'</b>':''),'<span class="'+(v>=0?'':'bad')+'">'+(bold?'<b>':'')+m(v)+(bold?'</b>':'')+'</span>']}
+ var rows=[row(HSL18('رصيد حقوق الملكية في أول الفترة (كما في '+p0+')','Equity at the start of the period (as of '+p0+')'),open),
+ row(HSL18('إضافات رأس المال خلال الفترة','Capital additions during the period'),capAdd),
+ row(HSL18('مسحوبات المالك خلال الفترة','Owner drawings during the period'),-draws)];
+ if(Math.abs(adjq)>0.004)rows.push(row(HSL18('تسويات مخزون محمّلة على حقوق الملكية','Inventory adjustments charged to equity'),adjq));
+ rows.push(row(HSL18('صافي ربح (خسارة) الفترة','Net profit (loss) for the period'),np));
+ if(Math.abs(otherQ)>0.004)rows.push(row(HSL18('حركات أخرى على حسابات حقوق الملكية','Other movements on equity accounts'),otherQ));
+ var foot=[('<b>'+HSL18('رصيد حقوق الملكية في آخر الفترة (كما في '+b+')','Equity at the end of the period (as of '+b+')')+'</b>'),'<b><span class="'+(close>=0?'':'bad')+'">'+m(close)+'</span></b>'];
+ var h=kp([[HSL18('أول الفترة','Opening'),m(open)],[HSL18('صافي التغير','Net change'),(close-open>=0?'+':'')+m(close-open)],[HSL18('آخر الفترة','Closing'),m(close)]]);
+ h+=tbl([HSL18('البند','Item'),HSL18('المبلغ','Amount')],rows,foot,[1]);
+ h+='<p class="'+(recon?'ok':'bad')+'" style="font-size:12px">'+(recon?HSL18('✓ مطابق لإجمالي حقوق الملكية في قائمة المركز المالي بتاريخ '+b+' ('+m(r2(B1.te))+').','✓ Matches total equity in the balance sheet as of '+b+' ('+m(r2(B1.te))+').'):HSL18('⚠ لا يطابق إجمالي حقوق الملكية في المركز المالي ('+m(r2(B1.te))+') - راجع القيود اليدوية.','⚠ Does not match total equity in the balance sheet ('+m(r2(B1.te))+') - review manual entries.'))+'</p>';
+ var eqs=(db.eq||[]).filter(function(q){var x=D(q.date);return x>=a&&x<=b});
+ if(eqs.length)h+='<h3>'+HSL18('تفصيل حركات رأس المال والمسحوبات المسجلة','Recorded capital and drawing transactions')+'</h3>'+tbl([HSL18('التاريخ','Date'),HSL18('النوع','Type'),HSL18('الملاحظة','Note'),HSL18('المبلغ','Amount')],eqs.map(function(q){return [D(q.date),q.kind=="capital"?HSL18('إضافة رأس مال','Capital addition'):HSL18('مسحوبات المالك','Owner drawing'),esc(q.note||'-'),m(q.amount)]}),['','','<b>'+HSL18('الإجمالي','Total')+'</b>',m(sm(eqs,function(q){return q.kind=="capital"?q.amount:-q.amount}))],[3]);
  return h;
 };
 var pbT='sum';
