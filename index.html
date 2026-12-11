@@ -1000,7 +1000,7 @@ var HSL18=window.HSL||function(a,b){return (window.db&&db.settings&&db.settings.
 GR.splice(0,GR.length,
  [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['pc',HSL18('مقارنة الفترات','Period comparison')],['ra',HSL18('التحليل المالي','Ratio analysis')],['fr',HSL18('التقرير المالي','Financial report')]]],
  [HSL18('تقارير تشغيلية','Operational reports'),[['sl',HSL18('ملخص المبيعات','Sales summary')],['pb',HSL18('تقرير المشتريات','Purchases report')],['ar',HSL18('أعمار ديون العملاء (المتأخر المدين)','Customer debt aging')],['ap',HSL18('مستحقات الموردين المتأخرة','Supplier dues aging')],['iv',HSL18('تقييم المخزون','Inventory valuation')],['im',HSL18('حركة الأصناف (كارت صنف)','Item movement (item card)')]]],
- [HSL18('تقارير بيعية','Sales analytics'),[['sli',HSL18('المبيعات حسب الصنف','Sales by item')],['ia',HSL18('تحليل الفاتورة','Invoice analysis')],['an',HSL18('تقرير تحليلي','Analytical report')],['pf',HSL18('ملخص الأرباح (يومي / شهري)','Profit summary (daily / monthly)')],['gp',HSL18('تحليل الربحية المتقدم','Advanced profitability')]]],
+ [HSL18('تقارير بيعية','Sales analytics'),[['sli',HSL18('المبيعات حسب الصنف','Sales by item')],['ia',HSL18('تحليل الفاتورة','Invoice analysis')],['an',HSL18('تقرير تحليلي','Analytical report')],['pf',HSL18('ملخص الأرباح (يومي / شهري)','Profit summary (daily / monthly)')],['gp',HSL18('تحليل الربحية المتقدم','Advanced profitability')],['sf',HSL18('التنبؤ بالمبيعات','Sales forecast')]]],
  [HSL18('تقارير أخرى','Other reports'),[['act',HSL18('سجل النشاط (عمليات المستخدمين)','Activity log')]]]
 );
 var _xset18=window.XR.set;
@@ -1240,6 +1240,51 @@ X.gp=function(a,b){
   ir.map(function(e){var g=gp(e);return[pbEsc(e.k),pbEsc(e.n),qs(e.q),Math.abs(e.q)>0.0001?m(e.r/e.q):'—',m(e.r),m(e.c),g<0?'<span class="bad">'+m(g)+'</span>':m(g),fp(mg(e))]}),
   [HSL18('الإجمالي','Total'),'','','',m(TR),m(TC),m(TGP),fp(Math.abs(TR)>0.004?TGP/TR*100:null)],[2,3,4,5,6,7])+'</div>';
  h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('مجمل الربح = صافي المبيعات (بعد خصومات الأصناف) ناقص تكلفة البضاعة المباعة فقط، قبل المصروفات التشغيلية مثل الإيجار والرواتب - المصروفات غير موزعة على العملاء أو الأصناف. المرتجعات محسومة من العميل والصنف بأسعار الفاتورة الأصلية، والفواتير الملغاة مستبعدة. من فواتير البيع والمرتجعات الموثقة، وليس من القيود اليدوية.','Gross profit = net sales (after line discounts) minus cost of goods sold only, before operating expenses such as rent and salaries - expenses are not allocated to customers or items. Returns are netted against the customer and item at the original invoice prices, and voided invoices are excluded. From documented sales invoices and returns, not manual journal entries.')+'</p>';
+ return h;
+};
+NAME.sf=HSL18('التنبؤ بالمبيعات','Sales forecast');
+SRC.sf=HSL18('توقع صافي المبيعات للأشهر الثلاثة القادمة من السجل الشهري الموثق داخل الفترة المختارة: متوسط بين الاتجاه الخطي ومتوسط آخر 3 أشهر. تقدير إحصائي مبني على الماضي وليس ضماناً للمستقبل.','Forecast of net sales for the next three months from the documented monthly record inside the selected period: average of the linear trend and the 3-month moving average. A statistical estimate from the past, not a guarantee of the future.');
+X.sf=function(a,b){
+ var A=new Date(a+"T12:00:00"),B=new Date(b+"T12:00:00");
+ if(isNaN(A)||isNaN(B)||B<A)return "<p class='low'>"+HSL18('اختر فترة صحيحة','Choose a valid period')+"</p>";
+ var S=(db.sales||[]).filter(function(s){var d=pbDk(s.date);return d>=a&&d<=b});
+ var RT=(db.returns||[]).filter(function(r){var d=pbDk(r.date);return d>=a&&d<=b});
+ var bk=[],y=A.getFullYear(),mo=A.getMonth();
+ while(new Date(y,mo,1)<=B){bk.push({k:y+"-"+String(mo+1).padStart(2,"0"),v:0});mo++;if(mo>11){mo=0;y++}}
+ bk.forEach(function(u){
+  S.forEach(function(s){if(pbDk(s.date).slice(0,7)==u.k)u.v+=(+s.sub||0)-(+s.disc||0)});
+  RT.forEach(function(r){if(pbDk(r.date).slice(0,7)==u.k)u.v-=(+r.sub||0)});
+ });
+ while(bk.length>1&&Math.abs(bk[0].v)<0.004)bk.shift();
+ if(!bk.length||bk.every(function(u){return Math.abs(u.v)<0.004}))
+  return '<p class="low">'+HSL18('لا توجد مبيعات موثقة في الفترة المختارة - وسّع الفترة لبناء التنبؤ','No documented sales in the selected period - widen the period to build a forecast')+'</p>';
+ var n=bk.length,vals=bk.map(function(u){return u.v});
+ var sx=0,sy=0,sxy=0,sxx=0;
+ for(var i=0;i<n;i++){sx+=i;sy+=vals[i];sxy+=i*vals[i];sxx+=i*i}
+ var den=n*sxx-sx*sx,slope=den?(n*sxy-sx*sy)/den:0,icept=(sy-slope*sx)/n;
+ var avg=sy/n;
+ var maN=Math.min(3,n),ma3=vals.slice(n-maN).reduce(function(x,y){return x+y},0)/maN;
+ function fc(i){var p=icept+slope*(n-1+i);return Math.max(0,n>=3?(p+ma3)/2:avg)}
+ var f=[fc(1),fc(2),fc(3)];
+ var fMonths=[],fy=B.getFullYear(),fm=B.getMonth()+1;
+ for(var j=0;j<3;j++){fm++;if(fm>11){fm=0;fy++}fMonths.push(fy+"-"+String(fm+1).padStart(2,"0"))}
+ function fp(v){return (Math.round(v*10)/10).toFixed(1)+'%'}
+ var best=bk.reduce(function(x,y){return y.v>x.v?y:x});
+ var trPct=Math.abs(avg)>0.004?slope/avg*100:null;
+ var trLbl=trPct===null?'—':(trPct>0.04?'+':'')+fp(trPct)+' '+(trPct>0.04?HSL18('صاعد','rising'):trPct<-0.04?HSL18('هابط','falling'):HSL18('مستقر','flat'));
+ var h=kp([[HSL18('المتوقع للشهر القادم','Next month forecast'),m(f[0])],[HSL18('متوسط المبيعات الشهري','Average monthly sales'),m(avg)],[HSL18('الاتجاه الشهري','Monthly trend'),trLbl],[HSL18('أفضل شهر','Best month'),best.k+' ('+m(best.v)+')']]);
+ var all=bk.map(function(u){return{k:u.k,v:u.v,f:0}}).concat(fMonths.map(function(k,i){return{k:k,v:f[i],f:1}}));
+ var mx=Math.max.apply(null,[1].concat(all.map(function(u){return u.v})));
+ h+='<h4 style="margin:14px 0 6px">'+HSL18('الفعلي مقابل المتوقع','Actual vs forecast')+'</h4>';
+ h+='<div style="display:flex;align-items:flex-end;gap:3px;height:110px;margin:12px 0 4px;direction:ltr">'+all.slice(-21).map(function(u){return '<div title="'+u.k+': '+m(u.v)+(u.f?' '+HSL18('(تقديري)','(forecast)'):'')+'" style="flex:1;min-width:4px;height:'+Math.max(3,u.v/mx*100)+'px;background:'+(u.f?'#7cc7e8':'#01ace9')+';border-radius:3px 3px 0 0"></div>'}).join('')+'</div><div style="font-size:11.5px;color:#5c6b7d">'+HSL18('الأعمدة الغامقة = صافي مبيعات فعلي شهري، الفاتحة = تقديري','Dark bars = actual monthly net sales, light bars = forecast')+'</div>';
+ h+='<div style="overflow-x:auto">'+tbl(
+  [HSL18('الشهر','Month'),HSL18('النوع','Type'),HSL18('صافي المبيعات','Net sales'),HSL18('التغير الشهري','MoM change')],
+  all.map(function(u,i){
+   var prev=null;
+   if(!u.f){var ai=bk.findIndex(function(x){return x.k==u.k});if(ai>0&&Math.abs(bk[ai-1].v)>0.004)prev=(u.v-bk[ai-1].v)/Math.abs(bk[ai-1].v)*100}
+   return[u.k,u.f?HSL18('تقديري','Forecast'):HSL18('فعلي','Actual'),u.f?'<span style="color:#0a6fb8;font-weight:700">'+m(u.v)+'</span>':m(u.v),prev===null?'—':(prev>0?'+':'')+fp(prev)]
+  }),null,[2,3])+'</div>';
+ h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('التنبؤ = متوسط بين الاتجاه الخطي للأشهر الظاهرة ومتوسط آخر 3 أشهر، مبني على صافي المبيعات الموثق (فواتير البيع ناقص المرتجعات) داخل الفترة المختارة. تقدير إحصائي يساعد في التخطيط وليس ضماناً للمبيعات المستقبلية؛ وسّع الفترة لدقة أعلى.','Forecast = average of the linear trend of the shown months and the last-3-month average, built on documented net sales (sales invoices minus returns) inside the selected period. A statistical estimate to aid planning, not a guarantee of future sales; widen the period for better accuracy.')+'</p>';
  return h;
 };
 var pbT='sum';
