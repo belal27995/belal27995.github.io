@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797028978";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797032132";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -3214,15 +3214,16 @@ window.XR.set=function(k){if(k==="sli")__hsLastK22="sl";else if(k!=="act")__hsLa
 <script>
 /* Users screen refresh + granular permission controls. Presentation layer moves the
    existing inputs/checkboxes into grouped collapsible sections; keys, presets and save
-   behavior stay native. Reports, purchases and accounting have real per-item keys
-   enforced in the app; each section master key keeps the legacy grant-all. */
+   behavior stay native. Reports and accounting have real per-item keys with visible
+   masters; purchases are per-item only in the form (the legacy buy master stays in
+   enforcement and is migrated to its three item keys when the user is edited). */
 (()=>{
 'use strict';
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
 const REP_KEYS=['rpt_pl','rpt_bs','rpt_eqs','rpt_nts','rpt_cf','rpt_cfp','rpt_tb','rpt_gl','rpt_pg','rpt_ba','rpt_tx','rpt_pc','rpt_ra','rpt_be','rpt_bud','rpt_fr','rpt_sl','rpt_pb','rpt_ar','rpt_ap','rpt_iv','rpt_im','rpt_cc','rpt_sli','rpt_ia','rpt_an','rpt_pf','rpt_gp','rpt_sf','rpt_br','rpt_co','rpt_ex'];
 const ACC_KEYS=['acc_coa','acc_jrn','acc_vrc','acc_vpy','acc_sp','acc_chq','acc_bnk','acc_eqfa'];
 const BUY_KEYS=['hpnew','hpinv','pret'];
-const MASTERS=[['rep',REP_KEYS],['acc',ACC_KEYS],['buy',BUY_KEYS]];
+const MASTERS=[['rep',REP_KEYS],['acc',ACC_KEYS]];
 const GROUPS=[
  ['المبيعات',['pos','inv','quotes']],
  ['المخزون',['prod','stockv','lab']],
@@ -3235,7 +3236,7 @@ const GROUPS=[
  ['النظام',['set','dash']]
 ];
 const MASTER_GROUPS=['المحاسبة','التقارير','المشتريات'];
-const GROUP_NOTE={'المشتريات':'كل المشتريات: تمنح فاتورة جديدة + الفواتير + مرتجعات شراء دفعة واحدة — أو اتركها وحدّد','المرتجعات':'مرتجعات شراء تُمنح أيضًا ضمن كل المشتريات','المحاسبة':'أرصدة افتتاحية · كشف حساب · مطابقة البنك · الفحوصات · النسخة الاحتياطية: ضمن كل المحاسبة فقط','التقارير':'كل التقارير: تمنح جميع التقارير دفعة واحدة — أو اتركها وحدّد تقارير بعينها','النظام':'سجل النشاط: متاح لكل المستخدمين حاليًا (بدون صلاحية منفصلة)'};
+const GROUP_NOTE={'المحاسبة':'أرصدة افتتاحية · كشف حساب · مطابقة البنك · الفحوصات · النسخة الاحتياطية: ضمن كل المحاسبة فقط','التقارير':'كل التقارير: تمنح جميع التقارير دفعة واحدة — أو اتركها وحدّد تقارير بعينها','النظام':'سجل النشاط: متاح لكل المستخدمين حاليًا (بدون صلاحية منفصلة)'};
 const ROLE_HINT={accountant:'فواتير المبيعات والعملاء والموردون والتقارير والمحاسبة وعرض المخزون',cashier:'فاتورة بيع جديدة وفواتير المبيعات وعرض المخزون',sales:'عروض الأسعار والعملاء وعملاء الواتساب وعرض المخزون',custom:'تختار الأقسام بنفسك من المجموعات'};
 const css=`<style>
 #usr-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px}
@@ -3281,11 +3282,13 @@ function refreshUsersUI(){
  const groupHtml=GROUPS.map(([g,keys])=>{const present=keys.filter(k=>labels[k]!==undefined);if(!present.length)return'';
   const masterKey=MASTERS.find(([mk])=>keys[0]===mk)?.[0];
   const masterBox=masterKey?q(`#u_perms .pk[value="${masterKey}"]`):null;
-  const allOn=masterKey?!!(masterBox&&masterBox.checked):present.every(k=>q(`#u_perms .pk[value="${k}"]`)?.checked);
-  const anyOn=present.some(k=>q(`#u_perms .pk[value="${k}"]`)?.checked);
+  const visible=present.filter(k=>k!=='buy');
+  const allOn=masterKey?!!(masterBox&&masterBox.checked):visible.every(k=>q(`#u_perms .pk[value="${k}"]`)?.checked);
+  const anyOn=visible.some(k=>q(`#u_perms .pk[value="${k}"]`)?.checked);
+  const hiddenHtml=present.includes('buy')?'<label class="pcb" data-usr-key="buy" style="display:none"></label>':'';
   const boxesHtml=masterKey
    ?`<label class="pcb" data-usr-key="${masterKey}"></label><div class="usr-rgrid">${present.slice(1).map(k=>`<label class="pcb" data-usr-key="${k}"></label>`).join('')}</div>`
-   :present.map(k=>`<label class="pcb" data-usr-key="${k}"></label>`).join('');
+   :hiddenHtml+visible.map(k=>`<label class="pcb" data-usr-key="${k}"></label>`).join('');
   return `<div class="usr-group"><div class="usr-gh" data-usr-tog="${g}" role="button" tabindex="0" style="cursor:pointer"><b><span class="usr-chev">${anyOn?'▾':'▸'}</span> ${g}</b><button type="button" class="usr-gall" data-usr-g="${g}">${allOn?'إلغاء الكل':'تحديد الكل'}</button></div><div class="usr-gb"${anyOn?'':' style="display:none"'}>${boxesHtml}${GROUP_NOTE[g]?`<div class="usr-gnote" style="font-size:.74em;color:#5c6b7d;margin-top:3px">${GROUP_NOTE[g]}</div>`:''}</div></div>`}).join('');
  const formCard=document.createElement('div');formCard.className='card';formCard.id='usr-form';
  formCard.innerHTML=`<h3>${oldForm.querySelector('h3')?.textContent||''}</h3><div class="row">
@@ -3308,7 +3311,7 @@ function refreshUsersUI(){
   let chipHtml;
   if(rec){
    const pk=rec.perms||[];const chips=[];
-   pk.filter(k=>!MASTERS.some(([mk])=>mk===k)&&!REP_KEYS.includes(k)&&!ACC_KEYS.includes(k)).forEach(k=>chips.push(labels[k]||k));
+   pk.filter(k=>k!=='buy'&&!MASTERS.some(([mk])=>mk===k)&&!REP_KEYS.includes(k)&&!ACC_KEYS.includes(k)).forEach(k=>chips.push(labels[k]||k));
    if(pk.includes('rep'))chips.push('كل التقارير');
    else{const n=pk.filter(k=>REP_KEYS.includes(k)).length;if(n)chips.push('تقارير محددة ('+n+')')}
    if(pk.includes('acc'))chips.push('كل المحاسبة');
@@ -3340,6 +3343,10 @@ function refreshUsersUI(){
  const detachedBoxes=[...oldForm.querySelectorAll('.pk')];
  main.insertBefore(root,oldForm);oldForm.remove();oldTable.remove();
  qa('.pcb').forEach(l=>{const k=l.dataset.usrKey;const box=detachedBoxes.find(c=>c.value===k);if(box){const txt=document.createTextNode(' '+(labels[k]||k));l.append(box,txt)}});
+ /* Legacy buy-master migration on edit: reflect effective access through the three
+    item keys so a save strips nothing; the hidden master leaves the record on save. */
+ const bb=q('#u_perms .pk[value="buy"]');
+ if(bb&&bb.checked){BUY_KEYS.forEach(k=>{const c=q(`#u_perms .pk[value="${k}"]`);if(c)c.checked=true});bb.checked=false}
  syncMasters();
 }
 document.addEventListener('change',ev=>{
@@ -3353,7 +3360,7 @@ document.addEventListener('click',ev=>{
  const g=GROUPS.find(x=>x[0]===b.dataset.usrG);if(!g)return;
  const masterKey=MASTERS.find(([mk])=>g[1][0]===mk)?.[0];
  if(masterKey){const m=q(`#u_perms .pk[value="${masterKey}"]`);if(m){m.checked=!m.checked;syncMasters();b.textContent=m.checked?'إلغاء الكل':'تحديد الكل'}return}
- const boxes=g[1].map(k=>q(`#u_perms .pk[value="${k}"]`)).filter(Boolean);const allOn=boxes.every(c=>c.checked);boxes.forEach(c=>{c.checked=!allOn});b.textContent=allOn?'تحديد الكل':'إلغاء الكل'});
+ const boxes=g[1].map(k=>q(`#u_perms .pk[value="${k}"]`)).filter(c=>c&&c.value!=='buy');const allOn=boxes.every(c=>c.checked);boxes.forEach(c=>{c.checked=!allOn});b.textContent=allOn?'تحديد الكل':'إلغاء الكل'});
 const prevUsers=R.users;
 R.users=function(){prevUsers.apply(this,arguments);try{refreshUsersUI()}catch(e){console.error('users-ui',e)}};
 })();
