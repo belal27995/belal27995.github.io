@@ -1243,14 +1243,18 @@ X.gp=function(a,b){
  return h;
 };
 NAME.sf=HSL18('التنبؤ بالمبيعات','Sales forecast');
-SRC.sf=HSL18('توقع صافي المبيعات للأشهر الثلاثة القادمة من السجل الشهري الموثق داخل الفترة المختارة: متوسط بين الاتجاه الخطي ومتوسط آخر 3 أشهر. تقدير إحصائي مبني على الماضي وليس ضماناً للمستقبل.','Forecast of net sales for the next three months from the documented monthly record inside the selected period: average of the linear trend and the 3-month moving average. A statistical estimate from the past, not a guarantee of the future.');
+SRC.sf=HSL18('توقع صافي المبيعات للأشهر الثلاثة القادمة من الأشهر المكتملة داخل الفترة المختارة: متوسط بين الاتجاه الخطي ومتوسط آخر 3 أشهر. الأشهر الجزئية (ومنها الشهر الجاري) تظهر منفصلة ولا تدخل في الحساب. تقدير إحصائي وليس ضماناً.','Forecast of net sales for the next three months from the complete months inside the selected period: average of the linear trend and the 3-month moving average. Partial months (including the current one) are shown separately and excluded from the computation. A statistical estimate, not a guarantee.');
 X.sf=function(a,b){
  var A=new Date(a+"T12:00:00"),B=new Date(b+"T12:00:00");
  if(isNaN(A)||isNaN(B)||B<A)return "<p class='low'>"+HSL18('اختر فترة صحيحة','Choose a valid period')+"</p>";
  var S=(db.sales||[]).filter(function(s){var d=pbDk(s.date);return d>=a&&d<=b});
  var RT=(db.returns||[]).filter(function(r){var d=pbDk(r.date);return d>=a&&d<=b});
  var bk=[],y=A.getFullYear(),mo=A.getMonth();
- while(new Date(y,mo,1)<=B){bk.push({k:y+"-"+String(mo+1).padStart(2,"0"),v:0});mo++;if(mo>11){mo=0;y++}}
+ while(new Date(y,mo,1)<=B){
+  var fD=pbDk(new Date(y,mo,1)),lD=pbDk(new Date(y,mo+1,0));
+  bk.push({k:y+"-"+String(mo+1).padStart(2,"0"),v:0,part:(a>fD)||(b<lD)});
+  mo++;if(mo>11){mo=0;y++}
+ }
  bk.forEach(function(u){
   S.forEach(function(s){if(pbDk(s.date).slice(0,7)==u.k)u.v+=(+s.sub||0)-(+s.disc||0)});
   RT.forEach(function(r){if(pbDk(r.date).slice(0,7)==u.k)u.v-=(+r.sub||0)});
@@ -1258,33 +1262,45 @@ X.sf=function(a,b){
  while(bk.length>1&&Math.abs(bk[0].v)<0.004)bk.shift();
  if(!bk.length||bk.every(function(u){return Math.abs(u.v)<0.004}))
   return '<p class="low">'+HSL18('لا توجد مبيعات موثقة في الفترة المختارة - وسّع الفترة لبناء التنبؤ','No documented sales in the selected period - widen the period to build a forecast')+'</p>';
- var n=bk.length,vals=bk.map(function(u){return u.v});
- var sx=0,sy=0,sxy=0,sxx=0;
- for(var i=0;i<n;i++){sx+=i;sy+=vals[i];sxy+=i*vals[i];sxx+=i*i}
- var den=n*sxx-sx*sx,slope=den?(n*sxy-sx*sy)/den:0,icept=(sy-slope*sx)/n;
- var avg=sy/n;
- var maN=Math.min(3,n),ma3=vals.slice(n-maN).reduce(function(x,y){return x+y},0)/maN;
- function fc(i){var p=icept+slope*(n-1+i);return Math.max(0,n>=3?(p+ma3)/2:avg)}
- var f=[fc(1),fc(2),fc(3)];
- var fMonths=[],fy=B.getFullYear(),fm=B.getMonth()+1;
- for(var j=0;j<3;j++){fm++;if(fm>11){fm=0;fy++}fMonths.push(fy+"-"+String(fm+1).padStart(2,"0"))}
+ var cc=bk.filter(function(u){return!u.part});
+ var n=cc.length,vals=cc.map(function(u){return u.v});
  function fp(v){return (Math.round(v*10)/10).toFixed(1)+'%'}
- var best=bk.reduce(function(x,y){return y.v>x.v?y:x});
- var trPct=Math.abs(avg)>0.004?slope/avg*100:null;
- var trLbl=trPct===null?'—':(trPct>0.04?'+':'')+fp(trPct)+' '+(trPct>0.04?HSL18('صاعد','rising'):trPct<-0.04?HSL18('هابط','falling'):HSL18('مستقر','flat'));
- var h=kp([[HSL18('المتوقع للشهر القادم','Next month forecast'),m(f[0])],[HSL18('متوسط المبيعات الشهري','Average monthly sales'),m(avg)],[HSL18('الاتجاه الشهري','Monthly trend'),trLbl],[HSL18('أفضل شهر','Best month'),best.k+' ('+m(best.v)+')']]);
- var all=bk.map(function(u){return{k:u.k,v:u.v,f:0}}).concat(fMonths.map(function(k,i){return{k:k,v:f[i],f:1}}));
+ var avg=null,slope=0,trLbl=HSL18('غير كافٍ للقياس','not enough data'),f=null;
+ if(n>=1){
+  var sy=vals.reduce(function(x,y){return x+y},0);avg=sy/n;
+  if(n>=2){
+   var sx=0,sxy=0,sxx=0;
+   for(var i=0;i<n;i++){sx+=i;sxy+=i*vals[i];sxx+=i*i}
+   var den=n*sxx-sx*sx;slope=den?(n*sxy-sx*sy)/den:0;
+   var icept=(sy-slope*sx)/n;
+   var maN=Math.min(3,n),ma3=vals.slice(n-maN).reduce(function(x,y){return x+y},0)/maN;
+   f=[1,2,3].map(function(j){return Math.max(0,(icept+slope*(n-1+j)+ma3)/2)});
+   var trPct=Math.abs(avg)>0.004?slope/avg*100:null;
+   trLbl=trPct===null?trLbl:(trPct>0.04?'+':'')+fp(trPct)+' '+(trPct>0.04?HSL18('صاعد','rising'):trPct<-0.04?HSL18('هابط','falling'):HSL18('مستقر','flat'));
+  }else{
+   f=[vals[0],vals[0],vals[0]];
+  }
+ }
+ var pool=n?cc:bk;
+ var best=pool.reduce(function(x,y){return y.v>x.v?y:x});
+ var bestLbl=best.k+' ('+m(best.v)+')'+(best.part?' '+HSL18('(جزئي)','(partial)'):'');
+ var h=kp([[HSL18('المتوقع للشهر القادم','Next month forecast'),f?m(f[0]):'—'],[HSL18('متوسط المبيعات الشهري (المكتملة)','Average complete-month sales'),avg===null?'—':m(avg)],[HSL18('الاتجاه الشهري','Monthly trend'),trLbl],[HSL18('أفضل شهر','Best month'),bestLbl]]);
+ if(!n)h+='<p class="low">'+HSL18('لا توجد أشهر مكتملة في الفترة المختارة - التنبؤ يحتاج شهراً مكتملاً واحداً على الأقل. الشهر الجاري الجزئي ظاهر في الجدول لكنه لا يدخل في الحساب؛ وسّع الفترة لتشمل أشهراً مكتملة أو انتظر اكتمال الشهر.','There are no complete months in the selected period - the forecast needs at least one complete month. The current partial month is shown in the table but excluded from the computation; widen the period to include complete months or wait for the month to end.')+'</p>';
+ else if(n==1)h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('شهر مكتمل واحد فقط في الفترة - لا يمكن قياس الاتجاه، والتنبؤ معروض بقيمة ذلك الشهر.','Only one complete month in the period - no trend can be measured, and the forecast is shown at that month value.')+'</p>';
+ var all=bk.map(function(u){return{k:u.k,v:u.v,f:0,part:u.part}});
+ if(f){var fy=B.getFullYear(),fm=B.getMonth()+1,fMonths=[];for(var j=0;j<3;j++){fm++;if(fm>11){fm=0;fy++}fMonths.push(fy+"-"+String(fm+1).padStart(2,"0"))}fMonths.forEach(function(k,i){all.push({k:k,v:f[i],f:1})})}
  var mx=Math.max.apply(null,[1].concat(all.map(function(u){return u.v})));
  h+='<h4 style="margin:14px 0 6px">'+HSL18('الفعلي مقابل المتوقع','Actual vs forecast')+'</h4>';
- h+='<div style="display:flex;align-items:flex-end;gap:3px;height:110px;margin:12px 0 4px;direction:ltr">'+all.slice(-21).map(function(u){return '<div title="'+u.k+': '+m(u.v)+(u.f?' '+HSL18('(تقديري)','(forecast)'):'')+'" style="flex:1;min-width:4px;height:'+Math.max(3,u.v/mx*100)+'px;background:'+(u.f?'#7cc7e8':'#01ace9')+';border-radius:3px 3px 0 0"></div>'}).join('')+'</div><div style="font-size:11.5px;color:#5c6b7d">'+HSL18('الأعمدة الغامقة = صافي مبيعات فعلي شهري، الفاتحة = تقديري','Dark bars = actual monthly net sales, light bars = forecast')+'</div>';
+ h+='<div style="display:flex;align-items:flex-end;gap:3px;height:110px;margin:12px 0 4px;direction:ltr">'+all.slice(-21).map(function(u){return '<div title="'+u.k+': '+m(u.v)+(u.f?' '+HSL18('(تقديري)','(forecast)'):u.part?' '+HSL18('(جزئي)','(partial)'):'')+'" style="flex:1;min-width:4px;height:'+Math.max(3,u.v/mx*100)+'px;background:'+(u.f?'#7cc7e8':u.part?'#f0b429':'#01ace9')+';border-radius:3px 3px 0 0"></div>'}).join('')+'</div><div style="font-size:11.5px;color:#5c6b7d">'+HSL18('الأزرق = شهر مكتمل فعلي، البرتقالي = شهر جزئي (خارج الحساب)','Blue = actual complete month, orange = partial month (excluded)')+(f?'، '+HSL18('الفاتح = تقديري','light = forecast'):'')+'</div>';
  h+='<div style="overflow-x:auto">'+tbl(
   [HSL18('الشهر','Month'),HSL18('النوع','Type'),HSL18('صافي المبيعات','Net sales'),HSL18('التغير الشهري','MoM change')],
-  all.map(function(u,i){
-   var prev=null;
-   if(!u.f){var ai=bk.findIndex(function(x){return x.k==u.k});if(ai>0&&Math.abs(bk[ai-1].v)>0.004)prev=(u.v-bk[ai-1].v)/Math.abs(bk[ai-1].v)*100}
-   return[u.k,u.f?HSL18('تقديري','Forecast'):HSL18('فعلي','Actual'),u.f?'<span style="color:#0a6fb8;font-weight:700">'+m(u.v)+'</span>':m(u.v),prev===null?'—':(prev>0?'+':'')+fp(prev)]
+  all.map(function(u){
+   var typ=u.f?HSL18('تقديري','Forecast'):u.part?HSL18('فعلي (شهر جزئي)','Actual (partial month)'):HSL18('فعلي','Actual');
+   var prev='—';
+   if(!u.f&&!u.part){var ai=cc.findIndex(function(x){return x.k==u.k});if(ai>0&&Math.abs(cc[ai-1].v)>0.004)prev=(u.v-cc[ai-1].v)/Math.abs(cc[ai-1].v)*100;prev=prev==='—'?'—':(prev>0?'+':'')+fp(prev)}
+   return[u.k,typ,u.f?'<span style="color:#0a6fb8;font-weight:700">'+m(u.v)+'</span>':m(u.v),prev]
   }),null,[2,3])+'</div>';
- h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('التنبؤ = متوسط بين الاتجاه الخطي للأشهر الظاهرة ومتوسط آخر 3 أشهر، مبني على صافي المبيعات الموثق (فواتير البيع ناقص المرتجعات) داخل الفترة المختارة. تقدير إحصائي يساعد في التخطيط وليس ضماناً للمبيعات المستقبلية؛ وسّع الفترة لدقة أعلى.','Forecast = average of the linear trend of the shown months and the last-3-month average, built on documented net sales (sales invoices minus returns) inside the selected period. A statistical estimate to aid planning, not a guarantee of future sales; widen the period for better accuracy.')+'</p>';
+ h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('التنبؤ = متوسط بين الاتجاه الخطي ومتوسط آخر 3 أشهر، محسوب من الأشهر المكتملة فقط داخل الفترة المختارة (صافي المبيعات الموثق: فواتير البيع ناقص المرتجعات). الأشهر الجزئية - مثل الشهر الجاري - تظهر منفصلة ولا تدخل في الاتجاه أو المتوسط. تقدير إحصائي يساعد في التخطيط وليس ضماناً للمبيعات المستقبلية.','Forecast = average of the linear trend and the last-3-month average, computed from complete months only inside the selected period (documented net sales: invoices minus returns). Partial months - such as the current one - are shown separately and excluded from the trend and average. A statistical estimate to aid planning, not a guarantee of future sales.')+'</p>';
  return h;
 };
 var pbT='sum';
