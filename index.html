@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1796939700";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1796988541";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -2983,30 +2983,43 @@ document.addEventListener('click',function(ev){
 /* cam39: reports - direct PDF download (approved: Belal "ماشي" 05:14). Same on-device html2canvas+jsPDF path as the purchase archive (cam15/17): SRI-pinned lazy CDN libs, 794px off-screen clone, letter-spacing normalized for Arabic shaping, A4 with 8mm margins. Native print button kept; no report data leaves the device. */
 (function(){
 function loadLibs(){
- if(window.__hpPdfReady)return Promise.resolve();
+ if(window.html2canvas&&window.jspdf?.jsPDF)return Promise.resolve();
  if(window.__repPdfP)return window.__repPdfP;
- window.__repPdfP=new Promise(function(res,rej){
-  function add(src2,integrity,ok,err){var s=document.createElement('script');s.src=src2;s.integrity=integrity;s.crossOrigin='anonymous';s.onload=ok;s.onerror=err;document.head.appendChild(s)}
-  add('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H',function(){
-   add('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk',function(){window.__hpPdfReady=1;res()},rej);
-  },rej);
- });
+ function add(src,integrity,label){return new Promise(function(resolve,reject){
+  var tag=document.createElement('script'),timer=setTimeout(function(){fail('timeout')},12000);
+  function fail(reason){clearTimeout(timer);tag.remove();reject(new Error(label+': '+reason));}
+  tag.src=src;tag.integrity=integrity;tag.crossOrigin='anonymous';
+  tag.onload=function(){clearTimeout(timer);resolve();};tag.onerror=function(){fail('load failed')};document.head.appendChild(tag);
+ });}
+ window.__repPdfP=(async function(){
+  if(!window.html2canvas)await add('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H','html2canvas');
+  if(!window.jspdf?.jsPDF)await add('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk','jsPDF');
+  if(!window.html2canvas||!window.jspdf?.jsPDF)throw new Error('PDF tools unavailable');
+  window.__hpPdfReady=1;
+ })().finally(function(){window.__repPdfP=null});
  return window.__repPdfP;
 }
+var pdfBusy=false;
 window.__hsRepPdfGo=async function(repName,rx1,rx2){
  var paper=document.querySelector('#print .inv');
- if(!paper)return;
+ if(!paper||pdfBusy)return;
+ pdfBusy=true; var phase="libraries",holder;
  try{
   await loadLibs();
+  phase="render";
   var holder=document.createElement('div');
   holder.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1;pointer-events:none';
   var clone=paper.cloneNode(true);
   clone.style.width='794px';clone.style.maxWidth='none';clone.style.margin='0';
   clone.querySelectorAll('*').forEach(function(el){el.style.letterSpacing='normal'});
+  // Interactive selector carets are not needed on a static report.
+  clone.querySelectorAll('button.scb').forEach(function(el){el.style.backgroundImage='none'});
   holder.appendChild(clone);document.body.appendChild(holder);
   var canvas=await html2canvas(clone,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false});
   holder.remove();
+  phase='encode';
   var img=canvas.toDataURL('image/jpeg',0.95);
+  phase='pdf';
   var jsPDF=window.jspdf.jsPDF;
   var pdf=new jsPDF({orientation:'p',unit:'mm',format:'a4',compress:true});
   var margin=8,pw=210,ph=297,iw=pw-2*margin;
@@ -3030,8 +3043,11 @@ window.__hsRepPdfGo=async function(repName,rx1,rx2){
     pos=best;first=false;
    }
   }
-  pdf.save('تقرير-'+repName+'-'+(rx1||'')+'_'+(rx2||'')+'.pdf');
- }catch(e){try{window.eLog&&window.eLog.push(['rep-pdf: '+(e&&e.message),0])}catch(_){};alert('تعذر تجهيز ملف PDF. تأكد من الاتصال بالإنترنت وحاول تاني')}
+  phase='handoff';pdf.save('تقرير-'+repName+'-'+(rx1||'')+'_'+(rx2||'')+'.pdf');
+ }catch(e){
+  window.__hsReportPdfStatus={stage:phase};
+  alert(phase==='libraries'?'تعذر تحميل أدوات PDF. تأكد من الاتصال بالإنترنت وجرّب مرة أخرى.':'تعذر تجهيز ملف PDF. جرّب تنزيله مرة أخرى.');
+ }finally{if(holder)holder.remove();pdfBusy=false;}
 };
 })();
 
