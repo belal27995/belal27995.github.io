@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797018710";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797020244";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -3341,6 +3341,106 @@ document.addEventListener('click',async ev=>{const b=ev.target instanceof Elemen
 const next=await evidence('close');pending=false;if(!active(k,id))return;
 if(!next){flash=unverified();refresh();return}
 write((a,t)=>{if(!t||t.closed||t.invalid)return false;if(!same(t.proof,next)){t.invalid=true;flash=staleMsg();return}t.closed=new Date().toISOString()});refresh()}});
+})();
+
+</script>
+<script>
+/* Users screen refresh: presentation only. Moves the existing inputs, checkboxes,
+   buttons and rows into a grouped layout. No keys, presets or save behavior change. */
+(()=>{
+'use strict';
+const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+const GROUPS=[
+ ['المبيعات',['pos','inv','quotes']],
+ ['المخزون',['prod','stockv','lab']],
+ ['المشتريات',['buy']],
+ ['المرتجعات',['ret']],
+ ['العملاء',['cust','wac']],
+ ['الموردون',['supp']],
+ ['الحسابات',['acc','rep']],
+ ['النظام',['set','dash']]
+];
+const ROLE_HINT={accountant:'فواتير المبيعات والعملاء والموردون والتقارير والمحاسبة وعرض المخزون',cashier:'فاتورة بيع جديدة وفواتير المبيعات وعرض المخزون',sales:'عروض الأسعار والعملاء وعملاء الواتساب وعرض المخزون',custom:'تختار الأقسام بنفسك من المجموعات'};
+const css=`<style>
+#usr-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px}
+#usr-sum .uc{border:1px solid #d8e5ef;border-radius:10px;background:#f7fbfe;padding:8px 10px;text-align:center}
+#usr-sum .uc b{display:block;font-size:1.5em;color:#124e7c}
+#usr-sum .uc span{font-size:.78em;color:#486781}
+#usr-form .usr-role-hint{grid-column:1/-1;margin:-2px 0 0;font-size:.78em;color:#3c5872}
+.usr-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px;margin-top:6px}
+.usr-group{border:1px solid #dde8f3;border-radius:10px;background:#fbfdff;padding:7px 9px}
+.usr-group .usr-gh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.usr-group .usr-gh b{color:#173b5c;font-size:.86em}
+.usr-group .pcb{display:block;padding:3px 0;font-size:.82em}
+.usr-gall{font-size:.74em;color:#12507b;cursor:pointer;border:0;background:none;padding:2px 4px;font-family:inherit}
+.usr-chips{display:flex;flex-wrap:wrap;gap:4px}
+.usr-chip{background:#edf5fc;border:1px solid #d2e3f2;color:#173b5c;border-radius:100px;padding:2px 8px;font-size:.72em;white-space:nowrap}
+.usr-badge{border-radius:100px;padding:2px 9px;font-size:.74em;font-weight:700}
+.usr-on{background:#e2f5ec;color:#07604a}.usr-off{background:#f9e7e7;color:#a92222}
+@media(max-width:600px){.usr-groups{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.usr-groups{grid-template-columns:1fr}}
+</style>`;
+const escH=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function refreshUsersUI(){
+ const permBox=q('#u_perms');if(!permBox||q('#usr-form'))return;
+ const main=q('#main');if(!main)return;
+ const oldForm=permBox.closest('.card');const oldTable=main.querySelector('.rt')?.closest('.card');
+ if(!oldForm||!oldTable)return;
+ /* Move the real inputs so values, readonly state, options and checked sets are untouched. */
+ const inN=q('#u_n'),inU=q('#u_u'),inP=q('#u_p'),selR=q('#u_r');
+ const editing=!!(inU&&inU.readOnly);
+ const labels={};qa('.pk',permBox.parentElement?permBox:document).forEach(()=>{});
+ qa('#u_perms .pk').forEach(c=>{labels[c.value]=c.parentElement?c.parentElement.textContent.trim():c.value});
+ const formLabels=[...oldForm.querySelectorAll('.row label')].map(l=>l.childNodes[0]?l.childNodes[0].textContent.trim():'');
+ const saveBtn=[...oldForm.querySelectorAll('button')].find(b=>(b.getAttribute('onclick')||'').includes('USR.save'));
+ const cancelBtn=[...oldForm.querySelectorAll('button')].find(b=>(b.getAttribute('onclick')||'').includes('USR.cancel'));
+ const hint=[...oldForm.querySelectorAll('p')].map(p=>p.textContent).find(t=>t.includes('الأدوار الجاهزة'));
+ const groupHtml=GROUPS.map(([g,keys])=>{const present=keys.filter(k=>labels[k]!==undefined);if(!present.length)return'';
+  const allOn=present.every(k=>q(`#u_perms .pk[value="${k}"]`)?.checked);
+  return `<div class="usr-group"><div class="usr-gh"><b>${g}</b><button type="button" class="usr-gall" data-usr-g="${g}">${allOn?'إلغاء الكل':'تحديد الكل'}</button></div>${present.map(k=>`<label class="pcb" data-usr-key="${k}"></label>`).join('')}</div>`}).join('');
+ const formCard=document.createElement('div');formCard.className='card';formCard.id='usr-form';
+ formCard.innerHTML=`<h3>${oldForm.querySelector('h3')?.textContent||''}</h3><div class="row">
+  <label>${escH(formLabels[0]||'الاسم')}</label><label>${escH(formLabels[1]||'اسم المستخدم')}</label><label>${escH(formLabels[2]||'كلمة المرور')}</label><label>${escH(formLabels[3]||'الدور')}</label>
+  <p class="usr-role-hint" id="usr-role-hint">${ROLE_HINT[selR?.value]||ROLE_HINT.custom}</p></div>
+  <p style="margin:10px 0 4px;font-weight:700">الصلاحيات (الأقسام المسموح بها)</p><div class="usr-groups" id="u_perms">${groupHtml}</div>
+  <div class="row" style="margin-top:12px"></div><p style="font-size:13px;color:#5c6b7d;margin:8px 0 0">${escH(hint||'')}</p>`;
+ const labEls=formCard.querySelectorAll('.row label');
+ labEls[0].append(inN);labEls[1].append(inU);labEls[2].append(inP);labEls[3].append(selR);
+ const actionRow=formCard.querySelector('.row:last-of-type');
+ if(saveBtn)actionRow.append(saveBtn);if(cancelBtn)actionRow.append(cancelBtn);
+ /* Table: transform rows into chips/badges, moving the original action buttons. */
+ const oldRows=qa('.rt tr',oldTable);
+ const bodyRows=oldRows.slice(1).map(tr=>{
+  const tds=tr.querySelectorAll('td');if(tds.length<6)return tr.outerHTML;
+  const perms=tds[3].textContent.trim();const status=tds[4].textContent.trim();
+  const chips=perms&&perms!=='-'?perms.split('،').map(t=>`<span class="usr-chip">${escH(t.trim())}</span>`).join(''):(perms==='كل الأقسام'?`<span class="usr-chip">كل الأقسام</span>`:'-');
+  const chipHtml=perms==='كل الأقسام'?chips:(perms&&perms!=='-'?chips:'-');
+  const on=!status.includes('موقوف');
+  return `<tr><td>${tds[0].innerHTML}</td><td>${tds[1].innerHTML}</td><td>${tds[2].innerHTML}</td><td><div class="usr-chips">${chipHtml}</div></td><td><span class="usr-badge ${on?'usr-on':'usr-off'}">${escH(status)}</span></td><td style="white-space:nowrap"></td></tr>`;
+ });
+ const tableCard=document.createElement('div');tableCard.className='card';tableCard.style.marginTop='14px';
+ const note=[...oldTable.querySelectorAll('p')].map(p=>p.textContent).find(t=>t.includes('ليست حماية'));
+ tableCard.innerHTML=`<h3>المستخدمون</h3><div style="overflow-x:auto"><table class="rt"><tr><th>الاسم</th><th>اسم المستخدم</th><th>الدور</th><th>الأقسام</th><th>الحالة</th><th></th></tr>${bodyRows.join('')}</table></div><p style="font-size:13px;color:#5c6b7d;margin:10px 0 0">${escH(note||'')}</p>`;
+ /* move the original action buttons into the rebuilt rows */
+ const newTds=[...tableCard.querySelectorAll('tr')].slice(1).map(tr=>tr.lastElementChild);
+ oldRows.slice(1).forEach((tr,i)=>{const btns=[...tr.querySelectorAll('button')];const cell=newTds[i];if(cell)btns.forEach(b=>{cell.append(b);cell.append(document.createTextNode(' '))})});
+ /* Summary counts from the users table data (rows minus the admin row). */
+ const staffRows=oldRows.slice(2);
+ const total=staffRows.length,active=staffRows.filter(tr=>!tr.textContent.includes('موقوف')).length;
+ const sum=document.createElement('div');sum.id='usr-sum';
+ sum.innerHTML=`<div class="uc"><b>${total}</b><span>إجمالي المستخدمين</span></div><div class="uc"><b>${active}</b><span>نشط</span></div><div class="uc"><b>${total-active}</b><span>موقوف</span></div>`;
+ const root=document.createElement('div');root.id='usr-root';
+ root.append(sum,formCard,tableCard);
+ const st=document.createElement('div');st.innerHTML=css;root.append(st.firstChild);
+ /* capture the original checkboxes before detaching the old card */
+ const detachedBoxes=[...oldForm.querySelectorAll('.pk')];
+ main.insertBefore(root,oldForm);oldForm.remove();oldTable.remove();
+ qa('.pcb').forEach(l=>{const k=l.dataset.usrKey;const box=detachedBoxes.find(c=>c.value===k);if(box){const txt=document.createTextNode(' '+(labels[k]||k));l.append(box,txt)}});
+}
+document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='u_r'){const h=q('#usr-role-hint');if(h)h.textContent=ROLE_HINT[ev.target.value]||ROLE_HINT.custom}});
+document.addEventListener('click',ev=>{const b=ev.target instanceof Element&&ev.target.closest('.usr-gall');if(!b)return;const g=GROUPS.find(x=>x[0]===b.dataset.usrG);if(!g)return;const boxes=g[1].map(k=>q(`#u_perms .pk[value="${k}"]`)).filter(Boolean);const allOn=boxes.every(c=>c.checked);boxes.forEach(c=>{c.checked=!allOn});b.textContent=allOn?'تحديد الكل':'إلغاء الكل'});
+const prevUsers=R.users;
+R.users=function(){prevUsers.apply(this,arguments);try{refreshUsersUI()}catch(e){console.error('users-ui',e)}};
 })();
 
 </script>
