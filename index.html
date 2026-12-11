@@ -618,7 +618,7 @@ document.addEventListener("DOMContentLoaded",()=>{if(localStorage.getItem(AK)&&s
 (function(){
 const ent=Object.entries(tabs);for(const k in tabs)delete tabs[k];for(const [k,v] of ent){tabs[k]=v;if(k=="rep"){tabs.rpt="إعداد التقارير";tabs.acc="المحاسبة"}}
 const st=document.createElement("style");st.textContent=".rt{width:100%;border-collapse:collapse}.rt th,.rt td{padding:7px 9px;border-bottom:1px solid #dde3ec;text-align:start;font-size:13.5px}.rt th{background:#f3f6fb}.rt tr.tt td{font-weight:800;background:#f8fafc}.rt td.n,.rt th.n{text-align:end;direction:ltr}.rn{background:#fff7e6;border:1px solid #f5c26b;border-radius:10px;padding:8px 12px;margin:10px 0;font-size:13px}.ok{color:#0a7d33;font-weight:800}.bad{color:#c0261c;font-weight:800}.rg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.rg b{width:100%;font-size:13px;color:#667}.rg button.on{outline:3px solid var(--ac,#12355b)}";document.head.appendChild(st);
-for(const k of ["adj","exp","eq","spay","banks","wallets","coax","jrn","xfer","cnt","units","vsales","vpay","obal","chq","fa"])db[k]=db[k]||[];db.cleared=db.cleared||{};db.recon=db.recon||[];
+for(const k of ["adj","exp","eq","spay","banks","wallets","coax","jrn","xfer","cnt","units","vsales","vpay","obal","chq","fa"])db[k]=db[k]||[];db.cleared=db.cleared||{};db.recon=db.recon||[];db.budget=db.budget||{};
 const r2=x=>Math.round(((+x||0)+(x<0?-1:1)*1e-9)*100)/100;
 const sm=(a,f)=>a.reduce((x,y)=>x+f(y),0);
 const D=x=>dk(x),iso=d=>d.toLocaleDateString("en-CA"),mm=n=>m(Math.abs(n)<0.005?0:n);
@@ -998,10 +998,10 @@ window.walOpts=walOpts;{const _bk=R.bnk;SUBF={bnk:()=>{R.acc0();const mn=$("#mai
 {
 var HSL18=window.HSL||function(a,b){return (window.db&&db.settings&&db.settings.lang==='en')?b:a};
 GR.splice(0,GR.length,
- [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['cfp',HSL18('التدفقات النقدية المتوقعة','Projected cash flow')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['pc',HSL18('مقارنة الفترات','Period comparison')],['ra',HSL18('التحليل المالي','Ratio analysis')],['be',HSL18('نقطة التعادل','Break-even point')],['fr',HSL18('التقرير المالي','Financial report')]]],
+ [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['cfp',HSL18('التدفقات النقدية المتوقعة','Projected cash flow')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['pc',HSL18('مقارنة الفترات','Period comparison')],['ra',HSL18('التحليل المالي','Ratio analysis')],['be',HSL18('نقطة التعادل','Break-even point')],['bud',HSL18('الموازنات التقديرية','Budgets')],['fr',HSL18('التقرير المالي','Financial report')]]],
  [HSL18('تقارير تشغيلية','Operational reports'),[['sl',HSL18('ملخص المبيعات','Sales summary')],['pb',HSL18('تقرير المشتريات','Purchases report')],['ar',HSL18('أعمار ديون العملاء (المتأخر المدين)','Customer debt aging')],['ap',HSL18('مستحقات الموردين المتأخرة','Supplier dues aging')],['iv',HSL18('تقييم المخزون','Inventory valuation')],['im',HSL18('حركة الأصناف (كارت صنف)','Item movement (item card)')]]],
  [HSL18('تقارير بيعية','Sales analytics'),[['sli',HSL18('المبيعات حسب الصنف','Sales by item')],['ia',HSL18('تحليل الفاتورة','Invoice analysis')],['an',HSL18('تقرير تحليلي','Analytical report')],['pf',HSL18('ملخص الأرباح (يومي / شهري)','Profit summary (daily / monthly)')],['gp',HSL18('تحليل الربحية المتقدم','Advanced profitability')],['sf',HSL18('التنبؤ بالمبيعات','Sales forecast')]]],
- [HSL18('تقارير أخرى','Other reports'),[['act',HSL18('سجل النشاط (عمليات المستخدمين)','Activity log')],['br',HSL18('تقارير الفروع','Branch reports')],['co',HSL18('التقارير المجمعة للشركات','Consolidated company reports')]]]
+ [HSL18('تقارير أخرى','Other reports'),[['br',HSL18('تقارير الفروع','Branch reports')],['co',HSL18('التقارير المجمعة للشركات','Consolidated company reports')]]]
 );
 var _xset18=window.XR.set;
 window.XR.set=function(k){
@@ -1386,6 +1386,57 @@ X.br=function(){return '<div style="text-align:center;padding:44px 12px"><div st
 NAME.co=HSL18('التقارير المجمعة للشركات','Consolidated company reports');
 SRC.co=HSL18('قيد الإنشاء - ستتوفر قريباً.','Under construction - coming soon.');
 X.co=function(){return '<div style="text-align:center;padding:44px 12px"><div style="font-size:44px">🚧</div><h3 style="margin:12px 0 6px">'+HSL18('التقارير المجمعة للشركات','Consolidated company reports')+'</h3><p style="color:#5c6b7d;font-size:14px">'+HSL18('هذا التقرير قيد الإنشاء وسيكون متاحاً قريباً.','This report is under construction and will be available soon.')+'</p></div>'};
+/* cam33: الموازنات التقديرية - monthly budget vs actual. Pure planning layer: reads actuals from the books, writes only to db.budget (no journal lines, no posting path). */
+NAME.bud=HSL18('الموازنات التقديرية','Budgets');
+SRC.bud=HSL18('موازنة شهرية تقديرية لصافي المبيعات والمصروفات التشغيلية مقارنة بالفعلي من الدفاتر. أداة تخطيط فقط: لا تنشئ قيوداً ولا تغيّر أي حساب.','A monthly estimated budget for net sales and operating expenses compared to actuals from the books. A planning tool only: it creates no journal entries and changes no account.');
+var budM='',budMode='view';
+function budDefM(){var n=new Date(),p=new Date(n.getFullYear(),n.getMonth()-1,1);return p.getFullYear()+'-'+('0'+(p.getMonth()+1)).slice(-2)}
+function budRange(mo){var y=+mo.slice(0,4),mn=+mo.slice(5,7);return[mo+'-01',iso(new Date(y,mn,0))]}
+window.XR.budm=function(v){budM=v;budMode='view';R.rpt()};
+window.XR.budmode=function(v){budMode=v;R.rpt()};
+window.XR.budsave=function(){
+ var mo=budM||budDefM(),lines={},rev=null;
+ var re=document.getElementById('bud-rev');if(re&&re.value!=='')rev=Math.max(0,+re.value||0);
+ COA.filter(function(x){return x[2]=='X'&&x[0]!='5100'}).forEach(function(x){var e=document.getElementById('bud-'+x[0]);if(e&&e.value!==''){var v=+e.value||0;if(v>0)lines[x[0]]=r2(v)}});
+ db.budget=db.budget||{};db.budget[mo]={rev:rev,lines:lines};save();budMode='view';R.rpt();
+};
+X.bud=function(a,b){
+ db.budget=db.budget||{};
+ if(!budM)budM=budDefM();
+ var mo=budM,rg=budRange(mo),bb=db.budget[mo];
+ var now=iso(new Date()),partial=(mo==now.slice(0,7));
+ var mh='<div class="row" style="align-items:flex-end"><label>'+HSL18('الشهر','Month')+'<input type="month" value="'+mo+'" onchange="XR.budm(this.value)"></label><button class="btn s" onclick="XR.budmode(\'view\')"'+(budMode=='view'?' disabled':'')+'>'+HSL18('عرض','View')+'</button><button class="btn s" onclick="XR.budmode(\'edit\')"'+(budMode=='edit'?' disabled':'')+'>'+HSL18('تعديل','Edit')+'</button></div>';
+ if(budMode=='edit'){
+  var cur=bb||{rev:null,lines:{}};
+  var erows=COA.filter(function(x){return x[2]=='X'&&x[0]!='5100'}).map(function(x){var v=cur.lines[x[0]];return[x[0]+' - '+x[1],'<input id="bud-'+x[0]+'" type="number" step="0.01" min="0" value="'+(v!=null?v:'')+'" style="width:130px;text-align:center">']});
+  var h=mh;
+  h+='<h4 style="margin:14px 0 6px">'+HSL18('موازنة شهر','Budget for')+' '+mo+'</h4>';
+  h+='<div class="row"><label>'+HSL18('هدف صافي المبيعات','Net sales target')+'<input id="bud-rev" type="number" step="0.01" min="0" value="'+(cur.rev!=null?cur.rev:'')+'"></label></div>';
+  h+='<div style="overflow-x:auto">'+tbl([HSL18('حساب المصروف','Expense account'),HSL18('الموازنة','Budget')],erows,null,[1])+'</div>';
+  h+='<div style="margin-top:12px"><button class="btn g" onclick="XR.budsave()">'+HSL18('حفظ الموازنة','Save budget')+'</button></div>';
+  h+='<p style="font-size:12px;color:#5c6b7d;margin-top:10px">'+HSL18('الموازنة أداة تخطيط فقط: حفظها لا ينشئ قيوداً ولا يغيّر أي حساب أو تقرير مالي. اترك الخانة فارغة لبند خارج الموازنة.','The budget is a planning tool only: saving it creates no journal entries and changes no account or financial report. Leave a field empty for an item outside the budget.')+'</p>';
+  return h;
+ }
+ if(!bb)return mh+'<p class="low" style="margin-top:14px">'+HSL18('لا توجد موازنة مسجلة لهذا الشهر','No budget recorded for this month')+'</p><button class="btn" onclick="XR.budmode(\'edit\')">'+HSL18('إعداد موازنة الشهر','Set up this month')+'</button>';
+ var L=LG(),o=bals(L,rg[1],rg[0]),g=function(k){return -net(o,k)},netS=g('4100')+g('4190')+g('4200');
+ var rows=[],tb=0,ta=0;
+ if(bb.rev!=null){var dv=r2(netS-bb.rev),pp=bb.rev>0.004?netS/bb.rev*100:null;
+  rows.push(['<b>'+HSL18('صافي المبيعات (هدف)','Net sales (target)')+'</b>',m(bb.rev),m(netS),'<span class="'+(dv<-0.004?'bad':'ok')+'">'+m(dv)+'</span>',pp==null?'-':m(pp)+'%'])}
+ var accs={};COA.filter(function(x){return x[2]=='X'&&x[0]!='5100'}).forEach(function(x){accs[x[0]]=x[1]});
+ Object.keys(bb.lines).forEach(function(k){if(!(k in accs))accs[k]=HSL18('حساب','Account')+' '+k+' '+HSL18('(غير موجود في الدليل)','(not in the chart)')});
+ Object.keys(accs).sort().forEach(function(k){
+  var bg=bb.lines[k]||0,ac=r2(net(o,k));
+  if(bg<=0.004&&Math.abs(ac)<=0.004)return;
+  var dv=r2(ac-bg),pp=bg>0.004?ac/bg*100:null;
+  tb=r2(tb+bg);ta=r2(ta+ac);
+  rows.push([k+' - '+accs[k],m(bg),m(ac),'<span class="'+(dv>0.004?'bad':'ok')+'">'+m(dv)+'</span>',pp==null?'-':m(pp)+'%']);
+ });
+ var h=mh;
+ if(partial)h+='<p style="font-size:12px;color:#b45309;margin:10px 0">'+HSL18('الشهر المختار هو الشهر الجاري: الفعلي حتى اليوم (شهر جزئي) ويُقارن بموازنة شهر كامل كما هي.','The selected month is the current one: actuals are to date (partial month) and are compared to a full-month budget as is.')+'</p>';
+ h+='<div style="overflow-x:auto">'+tbl([HSL18('البند','Item'),HSL18('الموازنة','Budget'),partial?HSL18('الفعلي (شهر جزئي)','Actual (partial month)'):HSL18('الفعلي','Actual'),HSL18('الفرق','Variance'),'%'],rows,[HSL18('إجمالي المصروفات','Total expenses'),m(tb),m(ta),'<span class="'+(ta-tb>0.004?'bad':'ok')+'">'+m(r2(ta-tb))+'</span>',''],[1,2,3,4])+'</div>';
+ h+='<p style="font-size:12px;color:#5c6b7d;margin-top:10px">'+HSL18('للمصروفات: فرق موجب = تجاوز للموازنة. لصافي المبيعات: فرق موجب = تجاوز الهدف. الفعلي من قيود الدفاتر للشهر المختار؛ الموازنة أرقام تخطيطية تدخلها يدوياً ولا تؤثر على الحسابات.','For expenses: a positive variance means overspend. For net sales: a positive variance means ahead of target. Actuals come from the books for the selected month; the budget is planning figures you enter manually and it does not affect the accounts.')+'</p>';
+ return h;
+};
 var pbT='sum';
 window.XR.pbt=function(v){pbT=v;R.rpt()};
 function pbCents(x){return Math.round((Number(x)+Number.EPSILON)*100)}
