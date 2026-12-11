@@ -808,9 +808,9 @@ function form(x){const box=q('#ga-form'),disabled=x?'disabled':'';box.innerHTML=
 queueMicrotask(()=>{const old=R.acc;R.acc=()=>{old();if(!window.reviewShopScope?.()||!window.BAS_can('acc'))return;const title=[...q('#main').querySelectorAll('h3')].find(n=>n.textContent==='شجرة الحسابات');if(!title)return;const b=document.createElement('button');b.id='ga-open';b.type='button';b.className='btn g';b.textContent='الدليل المحاسبي';b.onclick=show;title.after(b);}});
 })();
 
-window.XR={tg(i){ro=ro===i?-1:i;R.rpt()},par(v){rpar=v;R.rpt()},set(k){if(!window.__hsRepOk(k))return;rk=k;rpar="";R.rpt();setTimeout(()=>{const e=document.getElementById("rcard");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},80)},rng(t){const n=new Date();if(t=="d")rx1=rx2=iso(n);else if(t=="m"){rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}else{rx1=iso(new Date(n.getFullYear(),0,1));rx2=iso(n)}R.rpt()},apply(){rx1=$("#x1").value;rx2=$("#x2").value;R.rpt()},print(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2>${esc(db.settings.name)}</h2><h3>${NAME[rk]}</h3>${rx1} - ${rx2}</div>${h}</div>`;setTimeout(()=>print(),100)}};
+window.XR={tg(i){ro=ro===i?-1:i;R.rpt()},par(v){rpar=v;R.rpt()},set(k){if(!window.__hsRepOk(k))return;rk=k;rpar="";R.rpt();setTimeout(()=>{const e=document.getElementById("rcard");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},80)},rng(t){const n=new Date();if(t=="d")rx1=rx2=iso(n);else if(t=="m"){rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}else{rx1=iso(new Date(n.getFullYear(),0,1));rx2=iso(n)}R.rpt()},apply(){rx1=$("#x1").value;rx2=$("#x2").value;R.rpt()},print(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2>${esc(db.settings.name)}</h2><h3>${NAME[rk]}</h3>${rx1} - ${rx2}</div>${h}</div>`;setTimeout(()=>print(),100)},pdf(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2>${esc(db.settings.name)}</h2><h3>${NAME[rk]}</h3>${rx1} - ${rx2}</div>${h}</div>`;window.__hsRepPdfGo&&window.__hsRepPdfGo(NAME[rk],rx1,rx2)}};
 R.rpt=()=>{if(!rx1){const n=new Date();rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}
-$("#main").innerHTML=`<div class="card"><h3>التقارير</h3><div class="row"><label>من<input id="x1" type="date" value="${rx1}"></label><label>إلى<input id="x2" type="date" value="${rx2}"></label><button class="btn" onclick="XR.apply()">عرض</button><button class="btn s" onclick="XR.rng('d')">اليوم</button><button class="btn s" onclick="XR.rng('m')">هذا الشهر</button><button class="btn s" onclick="XR.rng('y')">هذه السنة</button></div><style>#rcard{scroll-margin-top:72px}.rtb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rtb button,.rsb button{border:0!important;background:#e8eef7!important;color:#022047!important;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:14.5px;font-weight:800!important;cursor:pointer}.rtb button.on,.rsb button.on{background:#01ace9!important;color:#fff!important}.rtb button.ex{background:linear-gradient(135deg,#022047,#0a6fb8)!important;color:#fff!important}.rtb button.ex.on{box-shadow:0 0 0 2px #01ace9}.rsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px 12px;background:#f3f6fb;border-radius:12px}.rsb button{background:#fff!important;border:1px solid #cfd9e8!important;font-size:14px}.rsb button.on{border-color:#01ace9!important}</style><div class="rtb"><button class="ex ${rk=="ex"?"on":""}" onclick="XR.set('ex')">${HSL("الملخص التنفيذي","Executive summary")}</button>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return`<button class="${op?"on":""}" onclick="XR.tg(${gi})">${g[0]}</button>`}).join("")}</div>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return op?`<div class="rsb">${rs.map(r=>`<button class="${r[0]==rk?"on":""}" onclick="XR.set('${r[0]}')">${r[1]}</button>`).join("")}</div>`:""}).join("")}</div><div class="card" id="rcard" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${NAME[rk]}</h3><button class="btn" onclick="XR.print()">طباعة / حفظ PDF</button></div><div class="rn">${SRC[rk]}</div><div id="rout">${X[rk](rx1,rx2)}</div></div>`};
+$("#main").innerHTML=`<div class="card"><h3>التقارير</h3><div class="row"><label>من<input id="x1" type="date" value="${rx1}"></label><label>إلى<input id="x2" type="date" value="${rx2}"></label><button class="btn" onclick="XR.apply()">عرض</button><button class="btn s" onclick="XR.rng('d')">اليوم</button><button class="btn s" onclick="XR.rng('m')">هذا الشهر</button><button class="btn s" onclick="XR.rng('y')">هذه السنة</button></div><style>#rcard{scroll-margin-top:72px}.rtb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rtb button,.rsb button{border:0!important;background:#e8eef7!important;color:#022047!important;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:14.5px;font-weight:800!important;cursor:pointer}.rtb button.on,.rsb button.on{background:#01ace9!important;color:#fff!important}.rtb button.ex{background:linear-gradient(135deg,#022047,#0a6fb8)!important;color:#fff!important}.rtb button.ex.on{box-shadow:0 0 0 2px #01ace9}.rsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px 12px;background:#f3f6fb;border-radius:12px}.rsb button{background:#fff!important;border:1px solid #cfd9e8!important;font-size:14px}.rsb button.on{border-color:#01ace9!important}</style><div class="rtb"><button class="ex ${rk=="ex"?"on":""}" onclick="XR.set('ex')">${HSL("الملخص التنفيذي","Executive summary")}</button>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return`<button class="${op?"on":""}" onclick="XR.tg(${gi})">${g[0]}</button>`}).join("")}</div>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return op?`<div class="rsb">${rs.map(r=>`<button class="${r[0]==rk?"on":""}" onclick="XR.set('${r[0]}')">${r[1]}</button>`).join("")}</div>`:""}).join("")}</div><div class="card" id="rcard" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${NAME[rk]}</h3><button class="btn" onclick="XR.print()">طباعة / حفظ PDF</button><button class="btn s" onclick="XR.pdf()">تحميل PDF</button></div><div class="rn">${SRC[rk]}</div><div id="rout">${X[rk](rx1,rx2)}</div></div>`};
 /* ---- profit summary report (daily / monthly) ---- */
 let pfG="d";
 {const grp=[null,[["pf",null]]],tt=()=>HSL("ملخص الأرباح (يومي / شهري)","Profit summary (daily / monthly)");Object.defineProperty(grp,0,{get:()=>HSL("الأرباح","Profit")});Object.defineProperty(grp[1][0],1,{get:tt});GR.unshift(grp);Object.defineProperty(NAME,"pf",{get:tt});Object.defineProperty(SRC,"pf",{get:()=>HSL("صافي المبيعات وتكلفة البضاعة والمصروفات وصافي الربح لكل يوم أو شهر في الفترة المختارة، من دفتر الحسابات.","Net sales, cost of goods, expenses and net profit for each day or month in the selected period, from the ledger.")})}
@@ -2980,6 +2980,61 @@ document.addEventListener('click',function(ev){
 #hpsc{display:none!important}
 </style>
 <script>
+/* cam39: reports - direct PDF download (approved: Belal "ماشي" 05:14). Same on-device html2canvas+jsPDF path as the purchase archive (cam15/17): SRI-pinned lazy CDN libs, 794px off-screen clone, letter-spacing normalized for Arabic shaping, A4 with 8mm margins. Native print button kept; no report data leaves the device. */
+(function(){
+function loadLibs(){
+ if(window.__hpPdfReady)return Promise.resolve();
+ if(window.__repPdfP)return window.__repPdfP;
+ window.__repPdfP=new Promise(function(res,rej){
+  function add(src2,integrity,ok,err){var s=document.createElement('script');s.src=src2;s.integrity=integrity;s.crossOrigin='anonymous';s.onload=ok;s.onerror=err;document.head.appendChild(s)}
+  add('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H',function(){
+   add('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk',function(){window.__hpPdfReady=1;res()},rej);
+  },rej);
+ });
+ return window.__repPdfP;
+}
+window.__hsRepPdfGo=async function(repName,rx1,rx2){
+ var paper=document.querySelector('#print .inv');
+ if(!paper)return;
+ try{
+  await loadLibs();
+  var holder=document.createElement('div');
+  holder.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1;pointer-events:none';
+  var clone=paper.cloneNode(true);
+  clone.style.width='794px';clone.style.maxWidth='none';clone.style.margin='0';
+  clone.querySelectorAll('*').forEach(function(el){el.style.letterSpacing='normal'});
+  holder.appendChild(clone);document.body.appendChild(holder);
+  var canvas=await html2canvas(clone,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false});
+  holder.remove();
+  var img=canvas.toDataURL('image/jpeg',0.95);
+  var jsPDF=window.jspdf.jsPDF;
+  var pdf=new jsPDF({orientation:'p',unit:'mm',format:'a4',compress:true});
+  var margin=8,pw=210,ph=297,iw=pw-2*margin;
+  var ih=canvas.height*iw/canvas.width;
+  var pageH=ph-2*margin;
+  if(ih<=pageH){pdf.addImage(img,'JPEG',margin,margin,iw,ih)}
+  else{
+   /* row-aware page breaks: slice at table-row / block boundaries so no row is chopped or duplicated */
+   var rootTop=clone.getBoundingClientRect().top,toMm=iw/794,cand=[0];
+   clone.querySelectorAll('tr').forEach(function(tr){cand.push((tr.getBoundingClientRect().bottom-rootTop)*toMm)});
+   for(var ch=clone.firstElementChild;ch;ch=ch.nextElementSibling){cand.push((ch.getBoundingClientRect().bottom-rootTop)*toMm)}
+   cand.push(ih);cand.sort(function(a2,b2){return a2-b2});
+   var pos=0,first=true;
+   while(pos<ih-0.5){
+    if(!first)pdf.addPage();
+    pdf.addImage(img,'JPEG',margin,margin-pos,iw,ih);
+    pdf.setFillColor(255,255,255);pdf.rect(0,0,pw,margin,'F');pdf.rect(0,ph-margin,pw,margin,'F');
+    var nxt=pos+pageH,best=0;
+    for(var ci=0;ci<cand.length;ci++){if(cand[ci]>pos+0.5&&cand[ci]<=nxt+0.001&&cand[ci]>best)best=cand[ci]}
+    if(best<=pos)best=nxt;
+    pos=best;first=false;
+   }
+  }
+  pdf.save('تقرير-'+repName+'-'+(rx1||'')+'_'+(rx2||'')+'.pdf');
+ }catch(e){try{window.eLog&&window.eLog.push(['rep-pdf: '+(e&&e.message),0])}catch(_){};alert('تعذر تجهيز ملف PDF. تأكد من الاتصال بالإنترنت وحاول تاني')}
+};
+})();
+
 /* cam15+cam17: purchase archive - direct PDF download (Belal 11:20: print still broken on his iPhone). Generates the PDF on-device from the already-rendered invoice paper via html2canvas+jsPDF (CDN, SRI-pinned, lazy-loaded on first tap). Native print button kept. No invoice data leaves the device. */
 (function(){
 var HSL_=window.HSL||function(a,b){return (window.db&&db.settings&&db.settings.lang==='en')?b:a};
