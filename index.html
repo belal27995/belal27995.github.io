@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797032132";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797061527";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -3514,5 +3514,33 @@ if(!next){flash=unverified();refresh();return}
 write((a,t)=>{if(!t||t.closed||t.invalid)return false;if(!same(t.proof,next)){t.invalid=true;flash=staleMsg();return}t.closed=new Date().toISOString()});refresh()}});
 })();
 
+</script>
+<script>
+/* POS totals strip: shows the quotation-style big-number cards (subtotal before VAT,
+   VAT, grand total) at the top of the new-sales-invoice cart. Presentation only:
+   values come from the same tot() the invoice uses; cartR is wrapped to refresh the
+   strip on every cart change. No change to invoice, barcode or save/print logic. */
+(()=>{
+'use strict';
+if(window.__hsPosTotals)return;window.__hsPosTotals=1;
+const L=(ar,en)=>window.HSL?HSL(ar,en):ar;
+function stripHtml(t){
+ let tx=true;try{tx=TX()}catch(e){}
+ let fmt=x=>x;try{fmt=m}catch(e){}
+ return `<div class="kpi hs-pos-totals" style="margin:0 0 10px"><div>${tx?L("الإجمالي قبل الضريبة","Subtotal before VAT"):L("المجموع","Subtotal")}<b>${fmt(t.sub)}</b></div>${tx?`<div>${L("الضريبة","VAT")}<b>${fmt(t.vat)}</b></div>`:""}<div>${tx?L("الإجمالي (شامل الضريبة)","Total (VAT incl.)"):L("الإجمالي","Total")}<b>${fmt(t.total)}</b></div></div>`}
+function place(){
+ const c=document.getElementById("cart");if(!c)return;
+ if(typeof tot!=="function")return;
+ const t=tot();
+ const w=document.createElement("div");w.innerHTML=stripHtml(t);
+ const el=w.firstChild;
+ const sum=c.querySelector(".hp-summary");
+ const tbl=c.querySelector("table");
+ if(sum)sum.before(el);else if(tbl&&tbl.nextSibling)tbl.after(el);else c.prepend(el);
+}
+const _cartR=cartR;
+cartR=function(){_cartR.apply(this,arguments);try{place()}catch(e){console.error("pos-totals",e)}};
+window.__hsPosTotalsPlace=place;
+})();
 </script>
 </body></html>
