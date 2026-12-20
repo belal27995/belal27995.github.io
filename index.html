@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797775814";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797776688";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -757,8 +757,41 @@ const NAME={};GR.forEach(g=>g[1].forEach(r=>NAME[r[0]]=r[1]));
 const SRC={sl:"المبيعات والمرتجعات والربح والنقدية من الفواتير في الفترة المختارة، مع التفصيل حسب طريقة الدفع واليوم والصنف.",bs:"من دفتر الأستاذ (قيود مزدوجة). الأصول = الخصوم + حقوق الملكية دائماً.",pl:"من دفتر الأستاذ: الإيرادات والخصومات والمردودات والتكلفة والمصروفات المسجلة.",cf:"من حركة حسابات النقدية (الصندوق، البنوك، المحافظ) في الدفتر، بالطريقة المباشرة.",tb:"من دفتر الأستاذ: أرصدة كل الحسابات حتى التاريخ.",gl:"كل القيود مرتبة بالتاريخ مع الرصيد الجاري لكل حساب.",pg:"اختر عميلاً أو مورداً لكشف حسابه، ثم اطبعه من زر الطباعة (يمكن حفظه PDF من نافذة الطباعة).",ba:"كشف حساب الصندوق أو أي بنك أو محفظة من الدفتر، للمطابقة مع كشف البنك.",ar:"أعمار الفواتير غير المسددة، والتحصيلات تُخصم من الأقدم. المجموع يطابق حساب العملاء.",ap:"أعمار التوريدات الآجلة غير المسددة، ودفعات الموردين تُخصم من الأقدم.",tx:"من حسابي ضريبة المخرجات والمدخلات في الدفتر.",fr:"من دفتر الأستاذ.",ia:"من الفواتير نفسها، والمجاميع تطابق الدفتر.",an:"تحليل من أسطر الفواتير ويطابق حساب المبيعات.",ex:"من دفتر الأستاذ مع مقارنة بفترة سابقة بنفس الطول."};
 const X={};const REP0=R.rep;X.sl=(a,b)=>{const mn=document.getElementById("main"),keep=mn.innerHTML,o1=rf,o2=rt;rf=a;rt=b;try{REP0()}catch(e){}let h=mn.innerHTML;mn.innerHTML=keep;rf=o1;rt=o2;const i=h.indexOf('<div class="kpi">');return i<0?h:h.slice(i)};
 
-X.pl=(a,b)=>{const p=PL(LG(),a,b),adj=Math.abs(p.invCountGain)>0.004||Math.abs(p.invCostGain)>0.004||p.invLoss>0.004,oth2=r2(p.oth-p.invGain),exOp=p.ex.filter(x=>x[0]!="5290"&&x[0]!="5291"),exInv=p.ex.filter(x=>x[0]=="5290"||x[0]=="5291"),rows=[["إيرادات المبيعات (قبل الخصم)",m(p.rev)],["خصم مسموح به",m(-p.disc)],["مردودات المبيعات",m(-p.ret)],["<b>صافي المبيعات</b>",m(p.netS)],["تكلفة البضاعة المباعة",m(-p.cogs)],["<b>مجمل الربح</b>",m(p.gp)]];if(!adj)rows.push([HSL("إيرادات أخرى","Other income"),m(p.oth)],["<b>المصروفات</b>",""],...p.ex.map(x=>["&nbsp;&nbsp;"+x[1],m(-x[2])]));else{rows.push(["<b>المصروفات التشغيلية</b>",""],...exOp.map(x=>["&nbsp;&nbsp;"+x[1],m(-x[2])]));if(Math.abs(oth2)>0.004)rows.push(["إيرادات أخرى",m(oth2)]);rows.push(["<b>صافي ربح النشاط</b>",m(p.npOp)],["<b>تسويات المخزون</b>",""]);if(Math.abs(p.invCountGain)>0.004)rows.push(["&nbsp;&nbsp;"+HSL("إيرادات زيادة الجرد","Stock count gains"),m(p.invCountGain)]);if(Math.abs(p.invCostGain)>0.004)rows.push(["&nbsp;&nbsp;"+HSL("أرباح تصحيح تكلفة المخزون","Inventory cost correction gains"),m(p.invCostGain)]);if(exInv.length)rows.push(...exInv.map(x=>["&nbsp;&nbsp;"+x[1],m(-x[2])]))}return tbl(["البند","المبلغ"],rows,["صافي الربح (الخسارة)",m(p.np)],[1])+`<p>هامش مجمل الربح ${p.netS?(p.gp/p.netS*100).toFixed(1):"0.0"}% | هامش صافي الربح ${p.netS?(p.np/p.netS*100).toFixed(1):"0.0"}%</p>`};
-X.bs=(a,b)=>{const B=BS(LG(),b),rows=[["<b>الأصول</b>",""],...B.A.map(x=>["&nbsp;&nbsp;"+x[1],mm(x[2])]),["إجمالي الأصول",mm(B.ta)],["<b>الخصوم</b>",""],...B.Li.map(x=>["&nbsp;&nbsp;"+x[1],mm(x[2])]),["إجمالي الخصوم",mm(B.tl)],["<b>حقوق الملكية</b>",""],["&nbsp;&nbsp;رأس المال والأرصدة الافتتاحية",mm(B.cap)],["&nbsp;&nbsp;جاري المالك (مسحوبات)",mm(-B.dr)],["&nbsp;&nbsp;تسويات مخزون (فروق تكلفة)",mm(B.adjq)],["&nbsp;&nbsp;أرباح (خسائر) الفترة والسابقة",mm(B.earn)],["إجمالي حقوق الملكية",mm(B.te)]];return `<p>كما في ${b}</p>`+tbl(["البند","المبلغ"],rows,["إجمالي الخصوم وحقوق الملكية",mm(B.tl+B.te)],[1])+`<p class="${Math.abs(B.ta-B.tl-B.te)<0.005?"ok":"bad"}">${Math.abs(B.ta-B.tl-B.te)<0.005?"الميزانية متوازنة: الأصول = الخصوم + حقوق الملكية":"الميزانية غير متوازنة!"}</p>`};
+const FSNOTES=Object.freeze({cash:2,customers:3,inventory:4,fixed:5,suppliers:7,liabilities:8,equity:9,sales:10,cost:11,expenses:12,other:13});
+function fsNoteAccess(){return !!(window.BAS_can?.('rpt')&&window.__hsRepOk?.('nts')&&window.__hsRepPerm?.('nts'))}
+function fsPriorDate(date){const [yy,mm,dd]=date.split('-').map(Number),y=yy-1,last=new Date(Date.UTC(y,mm,0)).getUTCDate();return `${String(y).padStart(4,'0')}-${String(mm).padStart(2,'0')}-${String(Math.min(dd,last)).padStart(2,'0')}`}
+function fsPrevDay(s){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()-1);return d.toLocaleDateString('en-CA')}
+function fsContext(L,a,b){const p=fsPriorDate(a),q=fsPriorDate(b),o=fsPrevDay(a),u=fsPrevDay(p);let now=false,prev=false,mov=false,pmov=false,open=false,popen=false;
+ for(const e of L.J){const d=D(e.d);if(!d||!e.lines.length||d>b)continue;now=true;if(d<=q)prev=true;if(d>=a)mov=true;if(d>=p&&d<=q)pmov=true;if(d<=o)open=true;if(d<=u)popen=true}
+ return {a,b,p,q,o,u,now,prev,mov,pmov,open,popen}}
+function fsDatesOK(a,b){return /^\d{4}-\d{2}-\d{2}$/.test(a)&&/^\d{4}-\d{2}-\d{2}$/.test(b)&&a<=b&&a>='0101-01-01'}
+function fsDateError(){return '<p class="bad">'+HSL18('اختار فترة صحيحة: من تاريخ إلى تاريخ.','Choose a valid start and end date.')+'</p>'}
+function fsNoteCell(key){if(!key||!Object.hasOwn(FSNOTES,key))return '';const n=FSNOTES[key];return '<a class="fs-note-ref" href="#hs-note-'+key+'" aria-label="'+HSL18('افتح إيضاح '+n,'Open note '+n)+'" onclick="event.preventDefault();XR.note(\''+key+'\')">'+n+'</a>'}
+function fsDisplay(C,flow,rows,foot){const note=fsNoteAccess()&&[...rows,foot].some(r=>r&&r[3]);
+ const date=(x,y)=>'<bdi>'+x+'</bdi>'+(y&&x!==y?'<span class="fs-date-to">'+HSL18(' إلى ',' to ')+'</span><bdi>'+y+'</bdi>':'');
+ const na=HSL18('غير متاح','Not available');const fmt=(v,ok)=>v==null?'':ok?'<bdi>'+m(v)+'</bdi>':'<span class="fs-na">'+na+'</span>';
+ const make=r=>{const flags=r[4]||(flow?[C.mov,C.pmov]:[C.now,C.prev]);return [r[0],...(note?[fsNoteCell(r[3])]:[]),fmt(r[1],flags[0]),fmt(r[2],flags[1])]};
+ return '<style>.fs-compar{overflow:auto}.fs-compar table{width:100%;min-width:320px}.fs-compar .n bdi{white-space:nowrap}.fs-date-to{display:block;font-size:10px;font-weight:400}.fs-na,.fs-hint{color:#516477;font-size:12px}.fs-note-ref{display:inline-block;min-width:24px;text-align:center;padding:3px 4px;color:#075985;background:#eaf4fa;border-radius:6px;font-weight:700;text-decoration:underline}.fs-note-target{scroll-margin-top:86px}.fs-note-target:focus{outline:2px solid #0694cd;outline-offset:3px}@media print{.fs-compar{overflow:visible}.fs-compar table{min-width:0}}</style><p class="fs-hint">'+HSL18('المقارنة مع نفس '+(flow?'الفترة':'التاريخ')+' من السنة السابقة. «غير متاح» يعني عدم وجود قيود تغطي الفترة أو التاريخ المعروض.','Compared with the corresponding '+(flow?'period':'date')+' last year. “Not available” means there are no ledger entries for the displayed period or date.')+'</p><div class="fs-compar" tabindex="0">'+tbl([HSL18('البند','Item'),...(note?[HSL18('إيضاح','Note')]:[]),flow?date(C.a,C.b):date(C.b),flow?date(C.p,C.q):date(C.q)],rows.map(make),foot?make(foot):null,note?[2,3]:[1,2])+'</div>'}
+function fsBold(a,e){return '<b>'+HSL18(a,e)+'</b>'}
+function fsAccountRows(xs,ys,show,note){const u=new Map(xs.map(x=>[x[0],x])),v=new Map(ys.map(x=>[x[0],x]));return [...new Set([...u.keys(),...v.keys()])].filter(k=>!show||show(k)).map(k=>{const t=u.get(k),s=v.get(k);return ['&nbsp;&nbsp;'+esc((t||s)[1]),t?t[2]:0,s?s[2]:0,note?note(k):null]})}
+X.pl=(a,b)=>{if(!fsDatesOK(a,b))return fsDateError();const L=LG(),C=fsContext(L,a,b),p=PL(L,a,b),q=PL(L,C.p,C.q),adj=[p,q].some(v=>Math.abs(v.invCountGain)>0.004||Math.abs(v.invCostGain)>0.004||v.invLoss>0.004);
+ const rows=[[HSL18('إيرادات المبيعات (قبل الخصم)','Sales revenue before discounts'),p.rev,q.rev],[HSL18('خصم مسموح به','Allowed discounts'),-p.disc,-q.disc],[HSL18('مردودات المبيعات','Sales returns'),-p.ret,-q.ret],[fsBold('صافي المبيعات','Net sales'),p.netS,q.netS,'sales'],[HSL18('تكلفة البضاعة المباعة (تُخصم)','Cost of goods sold (deducted)'),-p.cogs,-q.cogs,'cost'],[fsBold('مجمل الربح','Gross profit'),p.gp,q.gp,'cost']];
+ const op=k=>k!=='5290'&&k!=='5291',pos=fsAccountRows(p.ex,q.ex,adj?op:null);
+ function expenses(r){return r.map(x=>[x[0],-x[1],-x[2]])}
+ if(!adj){rows.push([HSL18('إيرادات أخرى','Other income'),p.oth,q.oth,'other'],[fsBold('المصروفات','Expenses'),-p.te,-q.te,'expenses'],...expenses(pos))}
+ else{rows.push([fsBold('المصروفات التشغيلية','Operating expenses')],...expenses(pos));const o=r2(p.oth-p.invGain),v=r2(q.oth-q.invGain);if(Math.abs(o)>0.004||Math.abs(v)>0.004)rows.push([HSL18('إيرادات أخرى','Other income'),o,v]);
+  rows.push([fsBold('صافي ربح النشاط','Operating profit'),p.npOp,q.npOp],[fsBold('تسويات المخزون','Inventory adjustments')]);
+  if([p,q].some(x=>Math.abs(x.invCountGain)>0.004))rows.push([HSL18('إيرادات زيادة الجرد','Stock count gains'),p.invCountGain,q.invCountGain]);
+  if([p,q].some(x=>Math.abs(x.invCostGain)>0.004))rows.push([HSL18('أرباح تصحيح تكلفة المخزون','Inventory cost correction gains'),p.invCostGain,q.invCostGain]);
+  rows.push(...expenses(fsAccountRows(p.ex,q.ex,k=>!op(k))))}
+ const pct=(n,d)=>d?(n/d*100).toFixed(1):'0.0';const margins=C.mov?'<p class="fs-hint">'+HSL18('هامش مجمل الربح','Gross margin')+' '+pct(p.gp,p.netS)+'% | '+HSL18('هامش صافي الربح','Net margin')+' '+pct(p.np,p.netS)+'%</p>':'';
+ return fsDisplay(C,true,rows,[fsBold('صافي الربح (الخسارة)','Net profit (loss)'),p.np,q.np,'equity'])+margins};
+X.bs=(a,b)=>{if(!fsDatesOK(a,b))return fsDateError();const L=LG(),C=fsContext(L,a,b),p=BS(L,b),q=BS(L,C.q);
+ const asset=k=>CASHA.includes(k)?'cash':({1210:'customers',1310:'inventory',1510:'fixed',1590:'fixed'})[k],liab=k=>k==='2110'?'suppliers':k==='2210'?null:'liabilities';
+ const eq=COA.filter(([k,n,t])=>t==='Q'&&!['3100','3200','3300'].includes(k)).map(([k,n])=>['&nbsp;&nbsp;'+esc(n),-net(p.o,k),-net(q.o,k)]).filter(r=>Math.abs(r[1])+Math.abs(r[2])>0.004);
+ const rows=[[fsBold('الأصول','Assets')],...fsAccountRows(p.A,q.A,null,asset),[fsBold('إجمالي الأصول','Total assets'),p.ta,q.ta],[fsBold('الخصوم','Liabilities')],...fsAccountRows(p.Li,q.Li,null,liab),[fsBold('إجمالي الخصوم','Total liabilities'),p.tl,q.tl],[fsBold('حقوق الملكية','Equity')],[HSL18('رأس المال والأرصدة الافتتاحية','Capital and opening balances'),p.cap,q.cap,'equity'],[HSL18('جاري المالك (مسحوبات)','Owner drawings'),-p.dr,-q.dr],[HSL18('تسويات مخزون (فروق تكلفة)','Inventory adjustments (cost differences)'),p.adjq,q.adjq],...eq,[HSL18('أرباح (خسائر) الفترة والسابقة','Current and prior accumulated earnings (losses)'),p.earn,q.earn],[fsBold('إجمالي حقوق الملكية','Total equity'),p.te,q.te,'equity']];
+ const badges=[[p,b,C.now],[q,C.q,C.prev]].filter(x=>x[2]).map(([z,t])=>{const ok=Math.abs(z.ta-z.tl-z.te)<0.005;return '<p class="'+(ok?'ok':'bad')+'"><bdi>'+t+'</bdi>: '+(ok?HSL18('الأصول = الخصوم + حقوق الملكية','Assets = liabilities + equity'):HSL18('عدم تطابق إجمالي المركز المالي','Financial position totals do not match'))+'</p>'}).join('');
+ return fsDisplay(C,false,rows,[fsBold('إجمالي الخصوم وحقوق الملكية','Total liabilities and equity'),p.tl+p.te,q.tl+q.te])+badges};
 X.cf=(a,b)=>{const c=CF(LG(),a,b);const nm={o:"الأنشطة التشغيلية",i:"الأنشطة الاستثمارية",f:"الأنشطة التمويلية"},rw=[["رصيد النقدية أول الفترة",mm(c.open)]];for(const sc of ["o","i","f"]){const g=c.S[sc]||{};rw.push(["<b>"+nm[sc]+"</b>",""]);for(const [k,v] of Object.entries(g))rw.push(["&nbsp;&nbsp;"+k,m(v)]);rw.push(["صافي "+nm[sc],m(sm(Object.values(g),x=>x))])}rw.push(["صافي حركة النقدية",m(c.net)]);return tbl(["البند","المبلغ"],rw,["رصيد النقدية آخر الفترة",mm(c.close)],[1])+`<p class="${Math.abs(c.open+c.net-c.close)<0.005?"ok":"bad"}">أول الفترة + الصافي = آخر الفترة</p>`};
 X.tb=(a,b)=>{const o=bals(LG(),b);let d=0,c=0;const rows=COA.map(x=>{const n=net(o,x[0]);if(Math.abs(n)<0.005&&!o[x[0]])return null;const dr=n>0?n:0,cr=n<0?-n:0;d+=dr;c+=cr;return[x[0],x[1],m(dr),m(cr)]}).filter(Boolean);return `<p>كما في ${b}</p>`+tbl(["الكود","الحساب","مدين","دائن"],rows,["","الإجمالي",m(d),m(c)],[2,3])+`<p class="${Math.abs(d-c)<0.005?"ok":"bad"}">${Math.abs(d-c)<0.005?"المدين = الدائن":"الميزان غير متوازن!"}</p>`};
 X.gl=(a,b)=>{const L=LG();let out="";for(const A of COA){const lines=[];for(const e of L.J)for(const l of e.lines)if(l.a==A[0])lines.push({e,l});const op=sm(lines.filter(x=>D(x.e.d)<a),x=>x.l.dr-x.l.cr),pr=lines.filter(x=>D(x.e.d)>=a&&D(x.e.d)<=b);if(!pr.length&&Math.abs(op)<0.005)continue;let run=op;out+=`<h4 style="margin:16px 0 6px">${A[0]} - ${A[1]}</h4>`+tbl(["التاريخ","المرجع","البيان","مدين","دائن","الرصيد"],[["","","رصيد افتتاحي","","",mm(run)],...pr.map(x=>{run+=x.l.dr-x.l.cr;return[D(x.e.d),x.e.ref,esc(x.e.memo||""),x.l.dr?m(x.l.dr):"",x.l.cr?m(x.l.cr):"",mm(run)]})],["","","الإجمالي والرصيد الختامي",m(sm(pr,x=>x.l.dr)),m(sm(pr,x=>x.l.cr)),mm(run)],[3,4,5])}return out||"<p>لا توجد قيود في الفترة</p>"};
@@ -850,6 +883,7 @@ queueMicrotask(()=>{const old=R.acc;R.acc=()=>{old();if(!window.reviewShopScope?
 })();
 
 window.XR={tg(i){ro=ro===i?-1:i;R.rpt()},par(v){rpar=v;R.rpt()},set(k){if(!window.__hsRepOk(k))return;rk=k;rpar="";R.rpt();setTimeout(()=>{const e=document.getElementById("rcard");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},80)},rng(t){const n=new Date();if(t=="d")rx1=rx2=iso(n);else if(t=="m"){rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}else{rx1=iso(new Date(n.getFullYear(),0,1));rx2=iso(n)}R.rpt()},apply(){rx1=$("#x1").value;rx2=$("#x2").value;R.rpt()},print(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2>${esc(db.settings.name)}</h2><h3>${NAME[rk]}</h3>${rx1} - ${rx2}</div>${h}</div>`;setTimeout(()=>print(),100)},pdf(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2>${esc(db.settings.name)}</h2><h3>${NAME[rk]}</h3>${rx1} - ${rx2}</div>${h}</div>`;window.__hsRepPdfGo&&window.__hsRepPdfGo(NAME[rk],rx1,rx2)}};
+window.XR.note=function(key){if(!Object.hasOwn(FSNOTES,key)||!fsNoteAccess())return;XR.set('nts');setTimeout(function(){if(rk!=='nts'||!fsNoteAccess())return;const target=document.getElementById('hs-note-'+key);if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start'})}},160)};
 R.rpt=()=>{if(!rx1){const n=new Date();rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}
 if(!window.__hsRepPerm(rk)||!window.__hsRepOk(rk)){let f=null;GR.forEach(g=>g[1].forEach(r=>{if(!f&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]))f=r[0]}));if(!f&&window.__hsRepOk("ex")&&window.__hsRepPerm("ex"))f="ex";if(!f){$("#main").innerHTML='<div class="card"><h3>التقارير</h3><p>لا توجد تقارير مسموحة لهذا المستخدم.</p></div>';return}rk=f;ro=""}
 $("#main").innerHTML=`<div class="card"><h3>التقارير</h3><div class="row"><label>من<input id="x1" type="date" value="${rx1}"></label><label>إلى<input id="x2" type="date" value="${rx2}"></label><button class="btn" onclick="XR.apply()">عرض</button><button class="btn s" onclick="XR.rng('d')">اليوم</button><button class="btn s" onclick="XR.rng('m')">هذا الشهر</button><button class="btn s" onclick="XR.rng('y')">هذه السنة</button></div><style>#rcard{scroll-margin-top:72px}.rtb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rtb button,.rsb button{border:0!important;background:#e8eef7!important;color:#022047!important;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:14.5px;font-weight:800!important;cursor:pointer}.rtb button.on,.rsb button.on{background:#01ace9!important;color:#fff!important}.rtb button.ex{background:linear-gradient(135deg,#022047,#0a6fb8)!important;color:#fff!important}.rtb button.ex.on{box-shadow:0 0 0 2px #01ace9}.rsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px 12px;background:#f3f6fb;border-radius:12px}.rsb button{background:#fff!important;border:1px solid #cfd9e8!important;font-size:14px}.rsb button.on{border-color:#01ace9!important}</style><div class="rtb">${window.__hsRepOk("ex")&&window.__hsRepPerm("ex")?`<button class="ex ${rk=="ex"?"on":""}" onclick="XR.set('ex')">${HSL("الملخص التنفيذي","Executive summary")}</button>`:""}${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return`<button class="${op?"on":""}" onclick="XR.tg(${gi})">${g[0]}</button>`}).join("")}</div>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return op?`<div class="rsb">${rs.map(r=>`<button class="${r[0]==rk?"on":""}" onclick="XR.set('${r[0]}')">${r[1]}</button>`).join("")}</div>`:""}).join("")}</div><div class="card" id="rcard" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${NAME[rk]}</h3><button class="btn" onclick="XR.print()">طباعة / حفظ PDF</button><button class="btn s" onclick="XR.pdf()">تحميل PDF</button></div><div class="rn">${SRC[rk]}</div><div id="rout">${X[rk](rx1,rx2)}</div></div>`};
@@ -1531,29 +1565,21 @@ X.cc=function(a,b){
 
 NAME.eqs=HSL18('قائمة التغيرات في حقوق الملكية','Statement of changes in equity');
 SRC.eqs=HSL18('حركة حقوق الملكية خلال الفترة: الرصيد الافتتاحي، إضافات رأس المال، مسحوبات المالك، تسويات المخزون المحمّلة على حقوق الملكية، صافي ربح أو خسارة الفترة، وأي حركات أخرى، وصولاً لرصيد آخر الفترة ومطابقته مع قائمة المركز المالي.','Movement in equity during the period: opening balance, capital additions, owner drawings, inventory adjustments charged to equity, net profit or loss for the period, and any other movements, through to the closing balance reconciled with the balance sheet.');
-X.eqs=function(a,b){
- function prevDay(d){var x=new Date(d+"T12:00:00");x.setDate(x.getDate()-1);return x.toLocaleDateString("en-CA")}
- var L=LG(),p0=prevDay(a);
- var B0=BS(L,p0),B1=BS(L,b);
- var mv=bals(L,b,a);
- var capAdd=r2(-net(mv,"3100"));
- var draws=r2(net(mv,"3200"));
- var adjq=r2(-net(mv,"3300"));
- var pl=PL(L,a,b),np=pl.np;
- var otherQ=r2(sm(COA.filter(function(x){return x[2]=="Q"&&x[0]!="3100"&&x[0]!="3200"&&x[0]!="3300"}),function(x){return -net(mv,x[0])}));
- var open=r2(B0.te),close=r2(open+capAdd-draws+adjq+np+otherQ);
- var recon=Math.abs(close-r2(B1.te))<0.05;
- function row(l,v,bold){return [(bold?'<b>':'')+l+(bold?'</b>':''),'<span class="'+(v>=0?'':'bad')+'">'+(bold?'<b>':'')+m(v)+(bold?'</b>':'')+'</span>']}
- var rows=[row(HSL18('رصيد حقوق الملكية في أول الفترة (كما في '+p0+')','Equity at the start of the period (as of '+p0+')'),open),
- row(HSL18('إضافات رأس المال خلال الفترة','Capital additions during the period'),capAdd),
- row(HSL18('مسحوبات المالك خلال الفترة','Owner drawings during the period'),-draws)];
- if(Math.abs(adjq)>0.004)rows.push(row(HSL18('تسويات مخزون محمّلة على حقوق الملكية','Inventory adjustments charged to equity'),adjq));
- rows.push(row(HSL18('صافي ربح (خسارة) الفترة','Net profit (loss) for the period'),np));
- if(Math.abs(otherQ)>0.004)rows.push(row(HSL18('حركات أخرى على حسابات حقوق الملكية','Other movements on equity accounts'),otherQ));
- var foot=[('<b>'+HSL18('رصيد حقوق الملكية في آخر الفترة (كما في '+b+')','Equity at the end of the period (as of '+b+')')+'</b>'),'<b><span class="'+(close>=0?'':'bad')+'">'+m(close)+'</span></b>'];
- var h=kp([[HSL18('أول الفترة','Opening'),m(open)],[HSL18('صافي التغير','Net change'),(close-open>=0?'+':'')+m(close-open)],[HSL18('آخر الفترة','Closing'),m(close)]]);
- h+=tbl([HSL18('البند','Item'),HSL18('المبلغ','Amount')],rows,foot,[1]);
- h+='<p class="'+(recon?'ok':'bad')+'" style="font-size:12px">'+(recon?HSL18('✓ مطابق لإجمالي حقوق الملكية في قائمة المركز المالي بتاريخ '+b+' ('+m(r2(B1.te))+').','✓ Matches total equity in the balance sheet as of '+b+' ('+m(r2(B1.te))+').'):HSL18('⚠ لا يطابق إجمالي حقوق الملكية في المركز المالي ('+m(r2(B1.te))+') - راجع القيود اليدوية.','⚠ Does not match total equity in the balance sheet ('+m(r2(B1.te))+') - review manual entries.'))+'</p>';
+function fsEquityData(L,a,b,o){const B0=BS(L,o),B1=BS(L,b),mv=bals(L,b,a),cap=r2(-net(mv,'3100')),draw=r2(net(mv,'3200')),adj=r2(-net(mv,'3300')),p=PL(L,a,b).np;
+  const extra=COA.filter(([k,n,t])=>t==='Q'&&!['3100','3200','3300'].includes(k)).map(([k,n])=>[k,n,-net(mv,k)]),other=r2(sm(extra,x=>x[2]));
+  const open=r2(B0.te),close=r2(open+cap-draw+adj+p+other);return {open,close,cap,draw,adj,p,extra,other,ok:Math.abs(close-r2(B1.te))<0.05};}
+function fsEquityDisplay(L,C,links){
+ const p=fsEquityData(L,C.a,C.b,C.o),q=fsEquityData(L,C.p,C.q,C.u),b=C.b,tie=(links&&p.ok&&(!C.prev||q.ok))?'equity':null;
+ const rows=[[HSL18('رصيد حقوق الملكية أول الفترة','Opening equity'),p.open,q.open,tie,[C.open,C.popen]],[HSL18('إضافات رأس المال خلال الفترة','Capital additions during the period'),p.cap,q.cap,tie],[HSL18('مسحوبات المالك خلال الفترة','Owner drawings during the period'),-p.draw,-q.draw,tie],[HSL18('صافي ربح (خسارة) الفترة','Period net profit (loss)'),p.p,q.p,tie]];
+ if(Math.abs(p.adj)>0.004||Math.abs(q.adj)>0.004)rows.push([HSL18('تسويات مخزون محمّلة على حقوق الملكية','Inventory adjustments charged to equity'),p.adj,q.adj,tie]);
+ const otherRows=fsAccountRows(p.extra,q.extra,null,()=>tie).filter(r=>r[1]||r[2]);rows.push(...otherRows);
+ const extra=[fsBold('رصيد حقوق الملكية آخر الفترة','Closing equity'),p.close,q.close,tie,[C.now,C.prev]];
+ const badges=[[p,b,C.now],[q,C.q,C.prev]].filter(x=>x[2]).map(([v,d])=>'<p class="'+(v.ok?'ok':'bad')+'"><bdi>'+d+'</bdi>: '+(v.ok?HSL18('رصيد آخر الفترة مطابق لقائمة المركز المالي.','Closing balance matches the statement of financial position.'):HSL18('رصيد آخر الفترة لا يطابق قائمة المركز المالي. راجع القيود.','Closing balance does not match the statement of financial position. Review the entries.'))+'</p>').join('');
+ return fsDisplay(C,true,rows,extra)+badges;
+}
+X.eqs=function(a,b){if(!fsDatesOK(a,b))return fsDateError();
+ const L=LG(),C=fsContext(L,a,b);
+ let h=fsEquityDisplay(L,C,true);
  var eqs=(db.eq||[]).filter(function(q){var x=D(q.date);return x>=a&&x<=b});
  if(eqs.length)h+='<h3>'+HSL18('تفصيل حركات رأس المال والمسحوبات المسجلة','Recorded capital and drawing transactions')+'</h3>'+tbl([HSL18('التاريخ','Date'),HSL18('النوع','Type'),HSL18('الملاحظة','Note'),HSL18('المبلغ','Amount')],eqs.map(function(q){return [D(q.date),q.kind=="capital"?HSL18('إضافة رأس مال','Capital addition'):HSL18('مسحوبات المالك','Owner drawing'),esc(q.note||'-'),m(q.amount)]}),['','','<b>'+HSL18('الإجمالي','Total')+'</b>',m(sm(eqs,function(q){return q.kind=="capital"?q.amount:-q.amount}))],[3]);
  return h;
@@ -1565,8 +1591,7 @@ X.nts=function(a,b){
  var L=LG(),st=db.settings||{};
  var prior=prevDay(a),o0=bals(L,prior),oB=bals(L,b),oP=bals(L,b,a);
  var B=BS(L,b),pl=PL(L,a,b);
- function previousYearDate(date){var p=date.split("-").map(Number),y=p[0]-1,last=new Date(Date.UTC(y,p[1],0)).getUTCDate();return [String(y).padStart(4,"0"),String(p[1]).padStart(2,"0"),String(Math.min(p[2],last)).padStart(2,"0")].join("-")}
- var ref=previousYearDate(b),refStart=previousYearDate(a),plRef=PL(L,refStart,ref),oRef=bals(L,ref),hasCurrent=false,hasRef=false,hasPeriod=false,hasRefPeriod=false;
+ var ref=fsPriorDate(b),refStart=fsPriorDate(a),plRef=PL(L,refStart,ref),oRef=bals(L,ref),hasCurrent=false,hasRef=false,hasPeriod=false,hasRefPeriod=false;
  var partiesNow=new Map(),partiesRef=new Map(),directNRV=0;
  for(const e of L.J){var d=D(e.d);if(!d||d>b||!e.lines.length)continue;
   hasCurrent=true;if(d<=ref)hasRef=true;if(d>=a)hasPeriod=true;if(d>=refStart&&d<=ref)hasRefPeriod=true;
@@ -1578,7 +1603,7 @@ X.nts=function(a,b){
   return tbl([HSL18('البند','Item'),'<bdi>'+(flow?a+' / ':'')+b+'</bdi>','<bdi>'+(flow?refStart+' / ':'')+ref+'</bdi>'],rows.map(values),foot?values(foot):null,[1,2])}
  function balanceRow(name,key){return [name,r2(net(oB,key)),r2(net(oRef,key))]}
  function badge(ok,txt){return '<p class="'+(ok?'ok':'bad')+'" style="font-size:12px">'+(ok?'✓ ':'⚠ ')+txt+'</p>'}
- function nt(n,t){return '<h3>'+HSL18('إيضاح ('+n+') ','Note ('+n+') ')+t+'</h3>'}
+ function nt(n,t,key){return '<h3'+(key?' class="fs-note-target" id="hs-note-'+key+'" tabindex="-1" style="scroll-margin-top:86px"':'')+'>'+HSL18('إيضاح ('+n+') ','Note ('+n+') ')+t+'</h3>'}
  function empty(t){return '<p style="font-size:12px;color:#667">'+t+'</p>'}
  var n=0,h='';
  h+=kp([[HSL18('إجمالي الأصول','Total assets'),m(B.ta)],[HSL18('إجمالي الالتزامات','Total liabilities'),m(B.tl)],[HSL18('إجمالي حقوق الملكية','Total equity'),m(B.te)]]);
@@ -1594,7 +1619,7 @@ X.nts=function(a,b){
   [HSL18('الأطراف','Parties'),HSL18('أرصدة العملاء والموردين مسجلة في دفاتر أستاذ مساعدة ومطابقة مع الحسابات الرئيسية في إيضاحيهما.','Customer and supplier balances are kept in subsidiary ledgers and reconciled to their main accounts in their notes.')]
  ],null,[]);
  h+=empty(HSL18('تعرض جداول المقارنة الرصيد في التاريخ المحدد والتاريخ المقابل من السنة السابقة، من القيود المتاحة. «غير متاح» تعني عدم وجود قيود في الدفتر حتى ذلك التاريخ أو خلال الفترة المعروضة.','Comparative tables show balances at the selected date and the corresponding date in the previous year, from available entries. “Not available” means the ledger has no entries through that date or within the period shown.'));
- n++;h+=nt(n,HSL18('النقد وما في حكمه','Cash and cash equivalents'));
+ n++;h+=nt(n,HSL18('النقد وما في حكمه','Cash and cash equivalents'),'cash');
  var cashRows=[],otherA=[];
  var tc=r2(sm(CASHA,function(k){return net(oB,k)})),tcRef=r2(sm(CASHA,function(k){return net(oRef,k)}));
  COA.filter(function(x){return x[2]==="A"}).forEach(function(x){
@@ -1607,7 +1632,7 @@ X.nts=function(a,b){
  if(otherA.length){h+='<h4>'+HSL18('أرصدة أصول أخرى خارج إجمالي النقدية','Other asset balances outside the cash total')+'</h4>';
  h+=comparative(otherA,[HSL18('إجمالي الأرصدة المعروضة','Total balances shown'),r2(sm(otherA,function(r){return r[1]})),r2(sm(otherA,function(r){return r[2]}))]);
  h+=empty(HSL18('التفصيل حسب الحسابات الموجودة في الدليل، دون إعادة تصنيفها.','Shown by existing ledger account, without reclassifying balances.'))}
- n++;h+=nt(n,HSL18('العملاء (المدينون)','Customers (receivables)'));
+ n++;h+=nt(n,HSL18('العملاء (المدينون)','Customers (receivables)'),'customers');
  var arT=r2(net(oB,"1210")),arRef=r2(net(oRef,"1210")),arRows=[];
  for(const key of new Set([...partiesNow.keys(),...partiesRef.keys()])){
   var v=r2(partiesNow.get(key)||0),p=r2(partiesRef.get(key)||0);if(Math.abs(v)+Math.abs(p)<0.004)continue;
@@ -1620,7 +1645,7 @@ X.nts=function(a,b){
  if(Math.abs(arU)+Math.abs(arURef)>0.004)arShow.push([HSL18('أرصدة غير موسومة باسم عميل','Balances not tagged to a customer'),arU,arURef]);
  h+=comparative(arShow,[HSL18('صافي رصيد حساب العملاء في الدفتر','Net customer account balance in the ledger'),arT,arRef]);
  h+=empty(HSL18('الأرصدة السالبة أرصدة دائنة. هذا البيان يعرض الرصيد المسجل ولا يفترض وجود مخصص اضمحلال أو يقدّره.','Negative balances are credit balances. This note shows recorded balances and does not assume or estimate an impairment allowance.'));
- n++;h+=nt(n,HSL18('المخزون','Inventory'));
+ n++;h+=nt(n,HSL18('المخزون','Inventory'),'inventory');
  var invL=r2(net(oB,"1310"));
  h+=comparative([], [HSL18('رصيد المخزون المسجل في الدفتر','Recorded inventory balance in the ledger'),invL,r2(net(oRef,"1310"))]);
  h+=empty(HSL18('التفصيل حسب نوع المخزون في كل تاريخ غير متاح من رصيد الحساب المجمع.','Inventory by type at each date is not available from the aggregate account balance.'));
@@ -1642,7 +1667,7 @@ X.nts=function(a,b){
   [HSL18('قيمة المخزون الحالية ببطاقات الأصناف','Current inventory value per item cards'),m(invCards)]
  ],null,[1]);
  h+=empty(HSL18('بطاقات الأصناف تعرض الوضع الحالي، ولا تمثل بالضرورة قيمة المخزون في نهاية الفترة المختارة.','Item cards show the current position and do not necessarily reflect inventory at the selected period end.'));
- n++;h+=nt(n,HSL18('الأصول الثابتة','Fixed assets'));
+ n++;h+=nt(n,HSL18('الأصول الثابتة','Fixed assets'),'fixed');
  var fa=r2(net(oB,"1510")),ad=-r2(net(oB,"1590")),depP=r2(net(oP,"5300"));
  if(hasCurrent||hasRef)h+=comparative([[HSL18('التكلفة المسجلة','Recorded cost'),fa,r2(net(oRef,"1510"))],[HSL18('مجمع الإهلاك (يُخصم)','Less: accumulated depreciation'),-ad,r2(net(oRef,"1590"))]],[HSL18('صافي القيمة الدفترية','Net book value'),r2(fa-ad),r2(net(oRef,"1510")+net(oRef,"1590"))]);
  h+=empty(HSL18('سجل الأصول الحالي لا يحفظ فئة الأصل، والقيود لا تحدد الاستبعاد بشكل منفصل. لذلك يظهر الإجمالي فقط، ولا تُسمى تخفيضات الحساب استبعادات.','The current asset register does not store asset classes, and entries do not separately identify disposals. Totals are shown; account decreases are not labeled as disposals.'));
@@ -1667,7 +1692,7 @@ X.nts=function(a,b){
   [HSL18('ضريبة المدخلات على المشتريات خلال الفترة','Input VAT on purchases during the period'),m(vInP)],
   [HSL18('صافي ضريبة الفترة','Net VAT for the period'),m(r2(vOutP-vInP))]
  ],['<b>'+HSL18('صافي رصيد الضريبة في '+b+' (موجب = مستحق للهيئة / سالب = قابل للاسترداد)','Net VAT balance at '+b+' (positive = payable / negative = refundable)')+'</b>','<b>'+m(vNetB)+'</b>'],[1]);
- n++;h+=nt(n,HSL18('الموردون (الدائنون)','Suppliers (payables)'));
+ n++;h+=nt(n,HSL18('الموردون (الدائنون)','Suppliers (payables)'),'suppliers');
  var apT=r2(-net(oB,"2110"));
  h+=comparative([], [HSL18('رصيد حساب الموردين','Suppliers account balance'),apT,r2(-net(oRef,"2110"))]);
  if(Math.abs(apT)>0.004){
@@ -1682,37 +1707,24 @@ X.nts=function(a,b){
   h+=tbl([HSL18('المورد','Supplier'),HSL18('الرصيد (له)','Balance (credit)')],srows,['<b>'+HSL18('إجمالي الدائنون','Total payables')+'</b>','<b>'+m(apT)+'</b>'],[1]);
   h+=badge(Math.abs(r2(ssum+suntagged)-apT)<0.05,HSL18('مجموع أرصدة الموردين يطابق حساب الموردين الرئيسي ('+m(apT)+').','Sum of supplier balances matches the main suppliers account ('+m(apT)+').'));
  }else h+=empty(HSL18('لا توجد أرصدة دائنة للموردين في نهاية الفترة.','No supplier payable balances at the end of the period.'));
- n++;h+=nt(n,HSL18('الالتزامات الأخرى','Other liabilities'));
+ n++;h+=nt(n,HSL18('الالتزامات الأخرى','Other liabilities'),'liabilities');
  var ol=COA.filter(function(x){return x[2]==="L"&&x[0]!=="2110"&&x[0]!=="2210"}).map(function(x){return [esc(x[1]),r2(-net(oB,x[0])),r2(-net(oRef,x[0]))]}).filter(function(r){return Math.abs(r[1])+Math.abs(r[2])>0.004});
  h+=comparative(ol,[HSL18('إجمالي الالتزامات الأخرى المسجلة','Total other recorded liabilities'),r2(sm(ol,function(r){return r[1]})),r2(sm(ol,function(r){return r[2]}))]);
  h+=empty(HSL18('الشيكات تحت الدفع تظهر في حسابها، ولا تُعرض على أنها أوراق دفع. أي مصروفات مستحقة أو دائنون آخرون يظهرون حسب حساباتهم المسجلة.','Checks under payment stay in their own account and are not presented as notes payable. Accruals and other creditors appear by recorded account.'));
- n++;h+=nt(n,HSL18('حركة حقوق الملكية','Equity movement'));
+ n++;h+=nt(n,HSL18('حركة حقوق الملكية','Equity movement'),'equity');
  if(hasCurrent||hasRef)h+=comparative([],[HSL18('رصيد حساب رأس المال (3100)','Capital account balance (3100)'),r2(-net(oB,"3100")),r2(-net(oRef,"3100"))]);
  h+=empty(HSL18('القيود الحالية لا توزّع رأس المال حسب الشريك؛ لا يمكن استخراج أرصدة الشركاء أو نسب ملكيتهم من الإجمالي.','Current entries do not allocate capital by partner; individual balances and ownership percentages cannot be derived from the total.'));
- var capAdd=r2(-net(oP,"3100")),draws=r2(net(oP,"3200")),adjq=r2(-net(oP,"3300"));
- var eqOther=COA.filter(function(x){return x[2]==="Q"&&!/^(3100|3200|3300)$/.test(x[0])}).map(function(x){return [x[1],r2(-net(oP,x[0]))]}).filter(function(x){return Math.abs(x[1])>0.004});
- var otherQ=r2(sm(eqOther,function(x){return x[1]})),eOpen=r2(BS(L,prior).te),eClose=r2(eOpen+capAdd-draws+adjq+pl.np+otherQ);
- var eqRows=[
-  [HSL18('رصيد أول الفترة (كما في '+prior+')','Opening balance (as of '+prior+')'),m(eOpen)],
-  [HSL18('إضافات رأس المال','Capital additions'),m(capAdd)],
-  [HSL18('مسحوبات المالك','Owner drawings'),m(-draws)],
-  [HSL18('صافي ربح (خسارة) الفترة','Net profit (loss) for the period'),m(pl.np)]
- ];
- if(Math.abs(adjq)>0.004)eqRows.push([HSL18('حركة تسويات المخزون المسجلة ضمن حقوق الملكية (3300)','Movement in inventory adjustments recorded in equity (3300)'),m(adjq)]);
- eqOther.forEach(function(r){eqRows.push([esc(r[0]),m(r[1])])});
- h+=tbl([HSL18('البند','Item'),HSL18('المبلغ','Amount')],eqRows,[HSL18('رصيد آخر الفترة (كما في '+b+')','Closing balance (as of '+b+')'),m(eClose)],[1]);
- var eqMatch=Math.abs(eClose-r2(B.te))<0.05;
- h+=badge(eqMatch,eqMatch?HSL18('مطابق لإجمالي حقوق الملكية في قائمة المركز المالي ('+m(r2(B.te))+').','Matches total equity in the balance sheet ('+m(r2(B.te))+').'):HSL18('لا يطابق إجمالي حقوق الملكية في قائمة المركز المالي ('+m(r2(B.te))+'). راجع القيود.','Does not match total equity in the balance sheet ('+m(r2(B.te))+'). Review the entries.'));
- n++;h+=nt(n,HSL18('صافي المبيعات','Net sales'));
- h+=tbl([HSL18('البند','Item'),HSL18('المبلغ','Amount')],[
-  [HSL18('إيرادات المبيعات','Sales revenue'),m(pl.rev)],
-  [HSL18('الخصم المسموح به','Allowed discount'),m(-pl.disc)],
-  [HSL18('مردودات المبيعات','Sales returns'),m(-pl.ret)]
- ],['<b>'+HSL18('صافي المبيعات','Net sales')+'</b>','<b>'+m(pl.netS)+'</b>'],[1]);
- n++;h+=nt(n,HSL18('تكلفة المبيعات ومجمل الربح','Cost of sales and gross profit'));
+ h+=fsEquityDisplay(L,fsContext(L,a,b),false);
+ n++;h+=nt(n,HSL18('صافي المبيعات','Net sales'),'sales');
+ h+=comparative([
+  [HSL18('إيرادات المبيعات','Sales revenue'),pl.rev,plRef.rev],
+  [HSL18('الخصم المسموح به','Allowed discount'),-pl.disc,-plRef.disc],
+  [HSL18('مردودات المبيعات','Sales returns'),-pl.ret,-plRef.ret]
+ ],[HSL18('صافي المبيعات','Net sales'),pl.netS,plRef.netS],true);
+ n++;h+=nt(n,HSL18('تكلفة المبيعات ومجمل الربح','Cost of sales and gross profit'),'cost');
  h+=empty(HSL18('مقارنة حركة الفترة '+a+' إلى '+b+' مع '+refStart+' إلى '+ref+'.','Period comparison: '+a+' to '+b+' versus '+refStart+' to '+ref+'.'));
  h+=comparative([[HSL18('تكلفة البضاعة المباعة','Cost of goods sold'),pl.cogs,plRef.cogs]], [HSL18('مجمل الربح','Gross profit'),pl.gp,plRef.gp],true);
- n++;h+=nt(n,HSL18('المصروفات التشغيلية','Operating expenses'));
+ n++;h+=nt(n,HSL18('المصروفات التشغيلية','Operating expenses'),'expenses');
  var exNow=new Map(pl.ex.map(function(x){return [x[0],x]})),exPrev=new Map(plRef.ex.map(function(x){return [x[0],x]})),exRows=[];
  for(const code of new Set([...exNow.keys(),...exPrev.keys()])){var en=exNow.get(code),ep=exPrev.get(code);exRows.push([esc((en||ep)[1]),en?en[2]:0,ep?ep[2]:0])}
  h+=comparative(exRows,[HSL18('إجمالي المصروفات','Total expenses'),pl.te,plRef.te],true);
@@ -1720,14 +1732,11 @@ X.nts=function(a,b){
  if(pl.ex.length){
   if(pl.invLoss>0.004)h+=empty(HSL18('تشمل المصروفات عجز وتالف وتسويات مخزون بمبلغ '+m(pl.invLoss)+'.','Expenses include inventory shortage, damage and adjustments of '+m(pl.invLoss)+'.'));
  }
- n++;h+=nt(n,HSL18('الإيرادات الأخرى','Other income'));
- var othEx=r2(pl.oth-pl.invGain);
- if(Math.abs(pl.oth)>0.004){
-  var orows=[];
-  if(Math.abs(pl.invGain)>0.004)orows.push([HSL18('فروقات وتسويات مخزون (زيادة)','Inventory count and cost adjustments (gain)'),m(pl.invGain)]);
-  if(Math.abs(othEx)>0.004)orows.push([HSL18('إيرادات أخرى','Other income'),m(othEx)]);
-  h+=tbl([HSL18('البند','Item'),HSL18('المبلغ','Amount')],orows,['<b>'+HSL18('الإجمالي','Total')+'</b>','<b>'+m(pl.oth)+'</b>'],[1]);
- }else h+=empty(HSL18('لا توجد إيرادات أخرى خلال الفترة.','No other income during the period.'));
+ n++;h+=nt(n,HSL18('الإيرادات الأخرى','Other income'),'other');
+ var otherRows=[],otherNow=r2(pl.oth-pl.invGain),otherPrev=r2(plRef.oth-plRef.invGain);
+ if(Math.abs(pl.invGain)+Math.abs(plRef.invGain)>0.004)otherRows.push([HSL18('فروقات وتسويات مخزون (زيادة)','Inventory count and cost adjustments (gain)'),pl.invGain,plRef.invGain]);
+ if(Math.abs(otherNow)+Math.abs(otherPrev)>0.004)otherRows.push([HSL18('إيرادات أخرى','Other income'),otherNow,otherPrev]);
+ h+=comparative(otherRows,[HSL18('إجمالي الإيرادات الأخرى','Total other income'),pl.oth,plRef.oth],true);
  h+=badge(true,HSL18('صافي ربح (خسارة) الفترة '+m(pl.np)+' - مطابق لقائمة الدخل ومنقول في إيضاح حركة حقوق الملكية.','Net profit (loss) for the period '+m(pl.np)+' - matches the income statement and carried into the equity movement note.'));
  return h;
 };
