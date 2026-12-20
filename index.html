@@ -814,6 +814,77 @@ X.bs=(a,b)=>{if(!fsDatesOK(a,b))return fsDateError();const L=LG(),C=fsContext(L,
  const rows=[...groups.rows,[fsBold('إجمالي الأصول','Total assets'),p.ta,q.ta],[fsBold('الخصوم','Liabilities')],...fsAccountRows(p.Li,q.Li,null,liab),[fsBold('إجمالي الخصوم','Total liabilities'),p.tl,q.tl],[fsBold('حقوق الملكية','Equity')],[HSL18('رأس المال والأرصدة الافتتاحية','Capital and opening balances'),p.cap,q.cap,'equity'],[HSL18('جاري المالك (مسحوبات)','Owner drawings'),-p.dr,-q.dr],[HSL18('تسويات مخزون (فروق تكلفة)','Inventory adjustments (cost differences)'),p.adjq,q.adjq],...eq,[HSL18('أرباح (خسائر) الفترة والسابقة','Current and prior accumulated earnings (losses)'),p.earn,q.earn],[fsBold('إجمالي حقوق الملكية','Total equity'),p.te,q.te,'equity']];
  const badges=[[p,b,C.now],[q,C.q,C.prev]].filter(x=>x[2]).map(([z,t])=>{const ok=Math.abs(z.ta-z.tl-z.te)<0.005;return '<p class="'+(ok?'ok':'bad')+'"><bdi>'+t+'</bdi>: '+(ok?HSL18('الأصول = الخصوم + حقوق الملكية','Assets = liabilities + equity'):HSL18('عدم تطابق إجمالي المركز المالي','Financial position totals do not match'))+'</p>'}).join('');
  return fsDisplay(C,false,rows,[fsBold('إجمالي الخصوم وحقوق الملكية','Total liabilities and equity'),p.tl+p.te,q.tl+q.te])+badges+(groups.pending?'<p class="fs-hint">'+HSL18('الأصول التي تحتاج إلى تصنيف مبيّنة على حدة ضمن إجمالي الأصول. لا تُفترض مدة الاستحقاق أو قيود الاستخدام من اسم الحساب.','Assets pending classification stay in total assets. Account names do not establish maturities or restrictions on use.')+'</p>':'')};
+const FS_LAYOUT_PL=[["صافى إيراد النشاط","Net operating revenue",false,false],["يخصم : تكاليف النشاط","Less: operating costs",false,false],["اهلاك الاصول الصناعية","Industrial asset depreciation",false,false],["مجمل الربح","Gross profit",false,true],["يضاف / يخصم :","Add / deduct:",true,true],["ايرادات أخرى","Other income",false,false],["ارباح رأسمالية","Capital gains",false,false],["فروق عملة","Exchange differences",false,false],["فوائد دائنة","Interest income",false,false],["يخصم","Deduct",true,true],["مصروفات تسويقية","Marketing expenses",false,false],["مصروفات عمومية","General expenses",false,false],["مصروف الاهلاك الاصول الادارية","Administrative asset depreciation",false,false],["خسائر رأسمالية","Capital losses",false,false],["خسائر انخفاض قيمة","Losses from loss of value",false,false],["خسائر اضمحلال","Impairment losses",false,false],["مخصصات بخلاف الاهلاك","Provisions other than depreciation",false,false],["فوائد مدينة","Interest expense",false,false],["حصة الشركة فى التأمينات","Company share of insurance contributions",false,false],["صافى ربح المدة","Net profit for the period",false,false]];
+const FS_LAYOUT_BS=[["الأصول طويلة الأجل","Long-term assets",true,true],["الأصول الثابتة بالصافي","Net fixed assets",false,true],["مشروعات تحت التنفيذ","Projects under construction",false,false],["استثمارات فى شركات شقيقة وتابعة","Investments in affiliates and subsidiaries",false,false],["أصول غير ملموسة","Intangible assets",false,true],["أصول أخرى","Other assets",false,true],["إجمالى الأصول طويلة الأجل","Total long-term assets",false,true],["الأصول المتداولة","Current assets",true,false],["أعمال تحت التنفيذ","Work in progress",false,false],["المخزون","Inventory",false,false],["اعتمادات مستندية لشراء بضائع","Letters of credit for purchases",false,false],["العملاء بعد خصم مخصص ديون مشكوك فى تحصيله","Trade receivables net of doubtful debt allowance",false,false],["أوراق القبض","Notes receivable",false,false],["جارى شركات شقيقة وتابعة","Balances with affiliates and subsidiaries",false,false],["استثمارات بغرض المتاجرة","Trading investments",false,false],["موردون أرصدة مدينة","Supplier debit balances",false,false],["مدينون وحسابات مدينة أخرى","Other debtors and debit balances",false,false],["نقدية بالبنوك والصندوق","Cash in banks and on hand",false,false],["إجمالى الأصول المتداولة","Total current assets",false,true],["إجمالى الأصول","Total assets",false,true],["التزامات غير متداولة وحقوق المساهمين","Non-current liabilities and shareholders’ equity",true,true],["حقوق المساهمين","Shareholders’ equity",true,true],["رأس المال المصدر والمكتتب فيه والمدفوع بالكامل","Issued, subscribed and fully paid capital",false,false],["احتياطيات","Reserves",false,false],["ارباح / خسائر مرحلة","Retained profits / losses",false,false],["صافى ربح المدة","Net profit for the period",false,false],["جارى المساهمين","Shareholder current accounts",false,false],["إجمالى حقوق المساهمين","Total shareholders’ equity",false,false],["التزامات غير متداولة","Non-current liabilities",true,false],["قروض","Loans",false,false],["سندات","Bonds",false,false],["التزامات ضريبية مؤجلة","Deferred tax liabilities",false,true],["إجمالى التزامات غير متداولة","Total non-current liabilities",false,true],["الإلتزامات المتداولة","Current liabilities",true,false],["مخصصات","Provisions",false,false],["بنوك دائنة","Bank overdrafts",false,false],["بنوك تسهيلات ائتمانية","Bank credit facilities",false,false],["الجزء المستحق خلال سنة من القروض طويلة الأجل","Current portion of long-term loans",false,false],["موردون","Suppliers",false,false],["عملاء أرصدة دائنة","Customer credit balances",false,false],["دائنون أصول ثابتة","Fixed-asset creditors",false,false],["دائنون وحسابات دائنة أخرى","Other creditors and credit balances",false,false],["مصروفات مستحقة","Accrued expenses",false,false],["أوراق دفع","Notes payable",false,false],["جارى شركات شقيقة وتابعة","Balances with affiliates and subsidiaries",false,false],["إجمالى التزامات متداولة","Total current liabilities",false,false],["إجمالى الإلتزامات وحقوق الملكية","Total liabilities and equity",false,false]];
+// The faces use the supplied statement layout; the reconciliation keeps ledger categories separate.
+const fsPreviousPLLayout=X.pl, fsPreviousBSLayout=X.bs;
+const fsTemplateLabel=(ar,en)=>HSL18(ar,en);
+const fsTemplatePair=(x,y)=>[x,y];
+const fsTemplateNA=()=>[FS_NOT_TRACKED,FS_NOT_TRACKED];
+function fsTemplateRows(spec, cells){return spec.map(([ar,en,section,bold],i)=>{
+ const pair=cells[i]||(section?[null,null]:fsTemplateNA());
+ return [bold||section?fsBold(ar,en):fsTemplateLabel(ar,en),...pair];
+})}
+function fsUnallocatedRows(rows){return rows.filter(r=>Math.abs(r[1])>0.004||Math.abs(r[2])>0.004)}
+function fsUnallocatedTotals(rows){return [1,2].map(i=>r2(sm(rows,r=>r[i])))}
+function fsUnallocatedGroup(rows,heading,empty){return [[heading],...(rows.length?rows:[[empty]])]}
+function fsUnallocatedReport(C,flow,rows){return '<section class="fs-unallocated" style="background:#f4f7fb;border:1px solid #e1e8f2;border-radius:10px;padding:12px;margin-top:16px"><h4>'+HSL18('أرصدة غير موزعة','Unallocated balances')+'</h4><p class="fs-hint">'+HSL18('خارج بنود النموذج. الأرصدة التالية محتسبة بالفعل في إجماليات القائمة، ولا تُضاف إليها مرة أخرى.','Outside the template lines. These balances are already included in the statement totals; do not add them again.')+'</p>'+fsDisplay(C,flow,rows)+'</section>'}
+function fsTemplateCheck(ar,en){return '<p class="fs-hint">'+HSL18(ar,en)+'</p>'}
+function fsTemplateFallback(html){return '<p class="bad">'+HSL18('لم تتطابق المطابقة التفصيلية مع الإجماليات. تم عرض القائمة الأصلية حتى تظل الأرصدة ظاهرة.','The detailed reconciliation did not tie to the totals. The original statement is shown so balances remain visible.')+'</p>'+html}
+function fsTemplateSupplier(L,t,history){
+ if(!history)return FS_NOT_TRACKED;
+ const tags=new Map();
+ for(const e of L.J){const d=D(e.d);if(!d||d>t)continue;
+  for(const l of e.lines){if(l.a!=='2110')continue;
+   if(!/^(purchase|spay)$/.test(e.type||'')||!/^s:.+/.test(l.p||''))return FS_NOT_TRACKED;
+   tags.set(l.p,(tags.get(l.p)||0)+l.cr-l.dr);
+  }
+ }
+ if([...tags.values()].some(n=>n< -0.004))return FS_NOT_TRACKED;
+ return r2(sm([...tags.values()],x=>x));
+}
+X.pl=(a,b)=>{
+ if(!fsDatesOK(a,b))return fsDateError();
+ const L=LG(),C=fsContext(L,a,b),p=PL(L,a,b),q=PL(L,C.p,C.q),o=bals(L,b,a),z=bals(L,C.q,C.p);
+ const rows=fsTemplateRows(FS_LAYOUT_PL,{0:[p.netS,q.netS,'sales']});
+ const profit=[fsBold('صافى ربح المدة','Net profit for the period'),p.np,q.np,'equity'];rows.pop();
+ const names=COA.filter(([k,n,t])=>k==='4900'||(t==='I'&&k!=='4100'));
+ const income=names.map(([k,n])=>[esc(n),-net(o,k),-net(z,k)]);
+ const dep=HSL18('الإهلاك المسجل بالحساب العام (غير مصنّف)','Depreciation in the general account (unclassified)');
+ const depreciationRow=fsAccountRows(p.ex,q.ex,k=>k==='5300');
+ const raw=fsUnallocatedRows([[HSL18('تكلفة البضاعة المباعة حسب الدفتر','Cost of goods sold per ledger'),-p.cogs,-q.cogs],...income,...fsAccountRows(p.ex,q.ex,k=>k!=='5300').map(([nm,v,w])=>[nm,-v,-w]),...depreciationRow.map(([,v,w])=>[dep,-v,-w])]);
+ const t=fsUnallocatedTotals(raw);
+ if(r2(p.netS+t[0]-p.np)!==0||r2(q.netS+t[1]-q.np)!==0)return fsTemplateFallback(fsPreviousPLLayout(a,b));
+ const bridge=[...fsUnallocatedGroup(raw,fsBold('بنود الدفتر خارج بنود النموذج','Ledger items outside the template'),HSL18('لا توجد أرصدة غير موزعة في الفترات المتاحة.','No unallocated balances in the available periods.')),[fsBold('صافي البنود غير الموزعة','Net unallocated items'),...t]];
+ return fsDisplay(C,true,rows,profit)+fsTemplateCheck('«غير مُفصّل» لا يعني صفرًا. لم يُوزَّع الإهلاك العام بين الإداري والصناعي.','“Not tracked separately” does not mean zero. General depreciation has not been split between administrative and industrial use.')+fsUnallocatedReport(C,true,bridge);
+};
+X.bs=(a,b)=>{
+ if(!fsDatesOK(a,b))return fsDateError();
+ const L=LG(),C=fsContext(L,a,b),p=BS(L,b),q=BS(L,C.q),g=PL(L,a,b),h=PL(L,C.p,C.q);
+ const cost=(k)=>fsTemplatePair(net(p.o,k),net(q.o,k));
+ const fixed=fsTemplatePair(net(p.o,'1510')+net(p.o,'1590'),net(q.o,'1510')+net(q.o,'1590'));
+ const inv=cost('1310'), ptotal=p.tl+p.te, qtotal=q.tl+q.te;
+ const sp=fsTemplateSupplier(L,b,C.now),sq=fsTemplateSupplier(L,C.q,C.prev);
+ const same=(v,x)=>v!==FS_NOT_TRACKED&&r2(v-x)===0;
+ const showp=same(sp,-net(p.o,'2110')),showq=same(sq,-net(q.o,'2110'));
+ const supplierNote=((C.now||C.prev)&&(!C.now||showp)&&(!C.prev||showq))?'suppliers':null;
+ const supplier=[showp?sp:FS_NOT_TRACKED,showq?sq:FS_NOT_TRACKED,supplierNote];
+ const rows=fsTemplateRows(FS_LAYOUT_BS,{1:[...fixed,'fixed'],9:[...inv,'inventory'],19:[p.ta,q.ta],25:[g.np,h.np,'equity',[C.mov,C.pmov]],38:supplier});
+ rows.pop();
+ const assets=fsUnallocatedRows(fsAccountRows(p.A,q.A,k=>!['1510','1590','1310'].includes(k)));
+ const liabilities=fsAccountRows(p.Li,q.Li,k=>k!=='2110');
+ const unassignedSupplier=[HSL18('رصيد حساب الموردين غير الموزع','Unallocated suppliers account balance'),showp?0:-net(p.o,'2110'),showq?0:-net(q.o,'2110')];
+ const eq=COA.filter(([,n,t])=>t==='Q').map(([k,n])=>[esc(n),-net(p.o,k),-net(q.o,k)]);
+ const earnings=[HSL18('باقي الرصيد الدفتري للأرباح والخسائر','Remaining ledger earnings balance'),p.earn-g.np,q.earn-h.np];
+ const liabilitiesEquity=fsUnallocatedRows([...liabilities,unassignedSupplier,...eq,earnings]);
+ const at=fsUnallocatedTotals(assets),et=fsUnallocatedTotals(liabilitiesEquity);
+ if([[p.ta,fixed[0],inv[0],at[0]],[q.ta,fixed[1],inv[1],at[1]],[ptotal,showp?sp:0,g.np,et[0]],[qtotal,showq?sq:0,h.np,et[1]]].some(([total,...items])=>r2(total-sm(items,x=>x))!==0))return fsTemplateFallback(fsPreviousBSLayout(a,b));
+ const empty=HSL18('لا توجد أرصدة غير موزعة في التواريخ المتاحة.','No unallocated balances on the available dates.');
+ const bridge=[...fsUnallocatedGroup(assets,fsBold('أصول غير موزعة','Unallocated assets'),empty),[fsBold('صافي الأصول غير الموزعة','Net unallocated assets'),...at],...fsUnallocatedGroup(liabilitiesEquity,fsBold('التزامات وحقوق ملكية غير موزعة','Unallocated liabilities and equity'),empty),[fsBold('صافي الالتزامات وحقوق الملكية غير الموزعة','Net unallocated liabilities and equity'),...et]];
+ const badges=[[p,b,C.now],[q,C.q,C.prev]].filter(x=>x[2]).map(([v,t])=>{const ok=Math.abs(v.ta-v.tl-v.te)<0.005;return '<p class="'+(ok?'ok':'bad')+'"><bdi>'+t+'</bdi>: '+(ok?HSL18('الأصول = الالتزامات + حقوق الملكية','Assets = liabilities + equity'):HSL18('عدم تطابق إجمالي المركز المالي','Financial position totals do not match'))+'</p>'}).join('');
+ return fsDisplay(C,false,rows,[fsBold('إجمالى الإلتزامات وحقوق الملكية','Total liabilities and equity'),ptotal,qtotal])+fsTemplateCheck('«غير مُفصّل» لا يعني صفرًا. يعرض القسم التالي الأرصدة التي لا يكفي الدفتر لتصنيفها تحت بنود النموذج.','“Not tracked separately” does not mean zero. The section below shows balances that cannot be classified under the template lines from the ledger alone.')+fsUnallocatedReport(C,false,bridge)+badges;
+};
+
 X.cf=(a,b)=>{const c=CF(LG(),a,b);const nm={o:"الأنشطة التشغيلية",i:"الأنشطة الاستثمارية",f:"الأنشطة التمويلية"},rw=[["رصيد النقدية أول الفترة",mm(c.open)]];for(const sc of ["o","i","f"]){const g=c.S[sc]||{};rw.push(["<b>"+nm[sc]+"</b>",""]);for(const [k,v] of Object.entries(g))rw.push(["&nbsp;&nbsp;"+k,m(v)]);rw.push(["صافي "+nm[sc],m(sm(Object.values(g),x=>x))])}rw.push(["صافي حركة النقدية",m(c.net)]);return tbl(["البند","المبلغ"],rw,["رصيد النقدية آخر الفترة",mm(c.close)],[1])+`<p class="${Math.abs(c.open+c.net-c.close)<0.005?"ok":"bad"}">أول الفترة + الصافي = آخر الفترة</p>`};
 X.tb=(a,b)=>{const o=bals(LG(),b);let d=0,c=0;const rows=COA.map(x=>{const n=net(o,x[0]);if(Math.abs(n)<0.005&&!o[x[0]])return null;const dr=n>0?n:0,cr=n<0?-n:0;d+=dr;c+=cr;return[x[0],x[1],m(dr),m(cr)]}).filter(Boolean);return `<p>كما في ${b}</p>`+tbl(["الكود","الحساب","مدين","دائن"],rows,["","الإجمالي",m(d),m(c)],[2,3])+`<p class="${Math.abs(d-c)<0.005?"ok":"bad"}">${Math.abs(d-c)<0.005?"المدين = الدائن":"الميزان غير متوازن!"}</p>`};
 X.gl=(a,b)=>{const L=LG();let out="";for(const A of COA){const lines=[];for(const e of L.J)for(const l of e.lines)if(l.a==A[0])lines.push({e,l});const op=sm(lines.filter(x=>D(x.e.d)<a),x=>x.l.dr-x.l.cr),pr=lines.filter(x=>D(x.e.d)>=a&&D(x.e.d)<=b);if(!pr.length&&Math.abs(op)<0.005)continue;let run=op;out+=`<h4 style="margin:16px 0 6px">${A[0]} - ${A[1]}</h4>`+tbl(["التاريخ","المرجع","البيان","مدين","دائن","الرصيد"],[["","","رصيد افتتاحي","","",mm(run)],...pr.map(x=>{run+=x.l.dr-x.l.cr;return[D(x.e.d),x.e.ref,esc(x.e.memo||""),x.l.dr?m(x.l.dr):"",x.l.cr?m(x.l.cr):"",mm(run)]})],["","","الإجمالي والرصيد الختامي",m(sm(pr,x=>x.l.dr)),m(sm(pr,x=>x.l.cr)),mm(run)],[3,4,5])}return out||"<p>لا توجد قيود في الفترة</p>"};
