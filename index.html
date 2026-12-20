@@ -886,6 +886,98 @@ X.bs=(a,b)=>{
 };
 
 X.cf=(a,b)=>{const c=CF(LG(),a,b);const nm={o:"الأنشطة التشغيلية",i:"الأنشطة الاستثمارية",f:"الأنشطة التمويلية"},rw=[["رصيد النقدية أول الفترة",mm(c.open)]];for(const sc of ["o","i","f"]){const g=c.S[sc]||{};rw.push(["<b>"+nm[sc]+"</b>",""]);for(const [k,v] of Object.entries(g))rw.push(["&nbsp;&nbsp;"+k,m(v)]);rw.push(["صافي "+nm[sc],m(sm(Object.values(g),x=>x))])}rw.push(["صافي حركة النقدية",m(c.net)]);return tbl(["البند","المبلغ"],rw,["رصيد النقدية آخر الفترة",mm(c.close)],[1])+`<p class="${Math.abs(c.open+c.net-c.close)<0.005?"ok":"bad"}">أول الفترة + الصافي = آخر الفترة</p>`};
+// Optional, read-only cash-flow reconciliation. Unknown journal movements remain outside the three categories.
+const CF_WORKING=['1210','1310','1410','2110','2210'];
+const CF_CLEAN_OP=Object.freeze({sale:['4100','4190','2210','5100','1310','1210'],return:['4200','2210','1210','1310','5100'],cpay:['1210'],purchase:['1310','1410','2110','4900','5290'],spay:['2110'],exp:['5210','5220','5230','5240','5250','1410']});
+const CF_INV_PROFIT=['4900','4910','5290','5291'];
+const cfCents=x=>Math.round(x*100);
+function cfIndirectData(L,a,b){
+ const cashCodes=new Set(CASHA), knownCodes=new Set(COA.map(([k])=>String(k))), profitCodes=new Map();
+ const addProfit=k=>profitCodes.set(k,(profitCodes.get(k)||0)+1);
+ ['4100','4190','4200','4900','5100'].forEach(addProfit);
+ for(const [c,n,t] of COA){const k=String(c);if((t==='I'&&k!=='4100'&&k!=='4900')||(t==='X'&&k!=='5100'))addProfit(k)}
+ const s={start:false,end:false,open:0,close:0,dep:0,wd:0,ia:0,wc:{},op:0,investment:0,capital:0,draw:0,fin:0,unCash:0,unIn:0,unOut:0,unProfit:0,unCount:0,groups:new Map(),matched:false,whole:false,bankFlag:false};
+ const byCashAccount=new Map(), byStartAccount=new Map(); let plSum=0;
+ for(const e of L.J){
+  const date=D(e.d);if(!date||date>b||!e.lines.length)continue;
+  s.end=true;
+  const lines=e.lines.map(l=>[String(l.a),cfCents(l.dr)-cfCents(l.cr)]).filter(([,v])=>v);
+  const cash=sm(lines,l=>cashCodes.has(l[0])?l[1]:0);
+  s.close+=cash;
+  for(const [k,v] of lines)if(cashCodes.has(k))byCashAccount.set(k,(byCashAccount.get(k)||0)+v);
+  if(date<a){s.start=true;s.open+=cash;for(const [k,v] of lines)if(cashCodes.has(k))byStartAccount.set(k,(byStartAccount.get(k)||0)+v);continue}
+  if(!lines.length)continue;
+  const nn=lines.filter(l=>!cashCodes.has(l[0])), p=sm(lines,([k,v])=>-(profitCodes.get(k)||0)*v);plSum+=p;
+  const has=k=>nn.some(([a])=>a===k), only=(...keys)=>nn.every(([k])=>keys.includes(k)), val=k=>sm(nn,([a,v])=>a===k?v:0);
+  const type=String(e.type||'');
+  const unknown=()=>{
+   const typeGroup=['jrn','chq','open','obal','cnt','vpay'].includes(type)?type:'mixed';
+   const g=s.groups.get(typeGroup)||{n:0,in:0,out:0,profit:0};g.n++;g.in+=Math.max(0,cash);g.out+=Math.min(0,cash);g.profit+=p;s.groups.set(typeGroup,g);
+   s.unCount++;s.unCash+=cash;s.unIn+=Math.max(0,cash);s.unOut+=Math.min(0,cash);s.unProfit+=p;
+  };
+  if(sm(lines,l=>l[1])!==0||lines.some(([k])=>!knownCodes.has(k))){unknown();continue}
+  if(type==='xfer'&&cash===0&&!nn.length&&!p)continue;
+  if(type==='fa'&&has('1510')&&only('1510')&&val('1510')>0&&cash<0&&!p){s.investment+=cash;continue}
+  if(type==='eq'&&only('3100','3200')&&nn.length===1&&!p){if(has('3100')&&cash>0){s.capital+=cash;s.fin+=cash;continue}if(has('3200')&&cash<0){s.draw+=cash;s.fin+=cash;continue}}
+  if(type==='fad'&&cash===0&&only('1590','5300')&&val('5300')>0&&p===-val('5300')&&val('1590')===p){s.dep-=p;continue}
+  if(type==='adj'&&cash===0&&only('5292','1310')&&val('5292')>0&&p===-val('5292')&&val('1310')===p){s.wd-=p;continue}
+  if(type==='adj'&&cash===0&&only('1310',...CF_INV_PROFIT)&&has('1310')&&val('1310')===p){s.ia-=p;continue}
+  if(type==='adj'&&cash===0&&!p&&only('1310','3300')&&has('1310')&&has('3300'))continue;
+  if(Object.hasOwn(CF_CLEAN_OP,type)&&nn.length&&only(...CF_CLEAN_OP[type])){
+   const work=nn.filter(([k])=>CF_WORKING.includes(k));
+   if(sm(work,([k,v])=>-v)===cash-p){for(const [k,v] of work)s.wc[k]=(s.wc[k]||0)-v;s.op+=cash;continue}
+  }
+  unknown();
+ }
+ s.profit=cfCents(PL(L,a,b).np);
+ s.opBridge=s.profit-s.unProfit+s.dep+s.wd+s.ia+sm(Object.values(s.wc),v=>v);
+ s.cashNet=s.close-s.open;
+ s.bankFlag=[...byCashAccount.values(),...byStartAccount.values()].some(v=>v<0);
+ s.cashTie=s.cashNet===s.op+s.investment+s.fin+s.unCash;
+ s.matched=s.cashTie&&s.profit===plSum&&s.opBridge===s.op;
+ s.whole=s.start&&s.end&&s.matched&&!s.unCount&&!s.bankFlag;
+ return s;
+}
+function cfIndirectReport(a,b){
+ if(!fsDatesOK(a,b))return fsDateError();
+ const L=LG(),C=fsContext(L,a,b),p=cfIndirectData(L,a,b),q=cfIndirectData(L,C.p,C.q), data=[p,q];
+ const H=(ar,en)=>HSL18(ar,en), heading=(ar,en)=>[fsBold(ar,en)], cashFlags=data.map(z=>z.end), startFlags=data.map(z=>z.start), classFlags=data.map(z=>z.end&&z.matched);
+ const row=(ar,en,fn,flags=classFlags,bold=false)=>[bold?fsBold(ar,en):H(ar,en),fn(p)/100,fn(q)/100,null,flags];
+ const periods=statusHtml();
+ function statusHtml(){return [[C.a,C.b],[C.p,C.q]].map(([x,y],i)=>{const d=data[i],state=!d.end?H('غير متاح: لا توجد قيود حتى نهاية الفترة.','Unavailable: no ledger entries through period end.'):!d.matched?H('تحتاج مراجعة: لم تتطابق التسوية مع الدفتر، لذلك لم تُعرض مجاميع التصنيف.','Needs review: the bridge did not tie to the ledger. Classified subtotals are withheld.'):d.whole?H('مكتمل للحركات المثبتة في الدفتر.','Complete for the recorded movements.'):H('غير مكتمل: المجاميع التشغيلية والاستثمارية والتمويلية تخص الحركات المصنّفة فقط.','Incomplete: the operating, investing and financing totals cover classified movements only.');
+ const opening=d.end&&!d.start?H(' لا توجد قيود أقدم لتأكيد رصيد أول الفترة.',' There are no earlier entries to confirm opening cash.'):'';
+ const tie=d.end&&d.start&&d.cashTie?H(' رصيد أول الفترة + صافي الحركة = رصيد آخر الفترة في الدفتر.',' Opening cash plus net change ties to ledger closing cash.') :'';
+ const negative=d.end&&d.bankFlag?H(' يوجد رصيد نقدي سالب يستلزم مراجعة نطاق النقدية أو السحب على المكشوف.',' A negative cash-account balance needs cash-scope or overdraft review.'):'';
+ return '<p class="'+(d.whole?'ok':d.end?'bad':'fs-hint')+'"'+(d.end&&!d.whole?' style="background:#fff5e4;border-inline-start:3px solid #9c570a;padding:8px 10px;border-radius:6px;color:#563914"':'')+'><bdi>'+x+'</bdi> '+H('إلى','to')+' <bdi>'+y+'</bdi>: <strong>'+state+'</strong>'+opening+negative+tie+'</p>'}).join('')}
+ const working=[['1210','العملاء','Customers'],['1310','المخزون','Inventory'],['1410','ضريبة القيمة المضافة على المشتريات والمصروفات','Input VAT on purchases and expenses'],['2110','الموردون','Suppliers'],['2210','ضريبة القيمة المضافة على المبيعات','Output VAT on sales']];
+ const rows=[heading('التدفقات النقدية من أنشطة التشغيل','Cash flows from operating activities'),row('صافي ربح الفترة حسب قائمة الدخل','Net profit per income statement',z=>z.profit,cashFlags)];
+ if(data.some(z=>z.unProfit!==0))rows.push(row('يطرح أثر القيود غير المصنفة على الربح من الجزء المصنّف','Less: profit effect of unclassified entries, excluded from the classified bridge',z=>-z.unProfit));
+ rows.push(heading('تسويات غير نقدية','Noncash adjustments'),row('يضاف: الإهلاك المسجّل','Add: recorded depreciation',z=>z.dep),row('يضاف: تخفيض قيمة المخزون المسجّل','Add: recorded inventory write-down',z=>z.wd));
+ if(data.some(z=>z.ia!==0))rows.push(row('أثر تسويات المخزون غير النقدية الأخرى','Other noncash inventory adjustments',z=>z.ia));
+ const lbl=(ar,en,arPart,enPart)=>data.some(z=>z.end&&!z.whole)?[arPart,enPart]:[ar,en];
+ rows.push(heading('التغيرات التشغيلية في رأس المال العامل','Operating changes in working capital'),...working.map(([k,ar,en])=>row(ar,en,z=>z.wc[k]||0)),row(...lbl('صافي النقدية من أنشطة التشغيل','Net cash from operating activities','صافي التدفقات التشغيلية المصنّفة فقط','Net classified operating cash flows'),z=>z.op,classFlags,true),heading('التدفقات النقدية من أنشطة الاستثمار','Cash flows from investing activities'),row('مدفوعات شراء أصول ثابتة','Cash paid to buy fixed assets',z=>z.investment),row(...lbl('صافي النقدية من أنشطة الاستثمار','Net cash from investing activities','صافي التدفقات الاستثمارية المصنّفة فقط','Net classified investing cash flows'),z=>z.investment,classFlags,true),heading('التدفقات النقدية من أنشطة التمويل','Cash flows from financing activities'),row('مساهمات نقدية من المالك','Cash contributed by the owner',z=>z.capital),row('مسحوبات نقدية للمالك','Cash withdrawn by the owner',z=>z.draw),row(...lbl('صافي النقدية من أنشطة التمويل','Net cash from financing activities','صافي التدفقات التمويلية المصنّفة فقط','Net classified financing cash flows'),z=>z.fin,classFlags,true));
+ if(data.some(z=>z.unCount))rows.push(row('صافي النقدية من القيود غير المصنفة','Net cash from unclassified entries',z=>z.unCash,cashFlags,true));
+ rows.push(row('صافي التغير في النقدية حسب الدفتر','Net change in cash per ledger',z=>z.cashNet,startFlags,true),row('رصيد النقدية أول الفترة','Opening cash',z=>z.open,startFlags));
+ let bridge='';
+ if(data.some(z=>z.unCount)){
+  const names={jrn:['قيود يومية يدوية','Manual journals'],chq:['تسويات شيكات','Cheque settlements'],open:['ترحيل رصيد افتتاحي','Opening migration'],obal:['أرصدة افتتاحية لأطراف','Opening party balances'],cnt:['فروق جرد الصندوق','Cash count differences'],vpay:['تسويات ضريبة القيمة المضافة','VAT settlements'],mixed:['قيود أخرى غير واضحة التصنيف','Other entries without a confirmed classification']};
+  const u=[];
+  for(const [k,[ar,en]] of Object.entries(names)){
+   if(data.every(z=>!z.groups.has(k)))continue;
+   u.push(heading(ar,en),row('عدد القيود','Entry count',z=>(z.groups.get(k)?.n||0)*100,cashFlags),row('المقبوضات غير المصنّفة','Unclassified receipts',z=>z.groups.get(k)?.in||0,cashFlags),row('المدفوعات غير المصنّفة','Unclassified payments',z=>z.groups.get(k)?.out||0,cashFlags),row('أثر القيود على الربح حسب الدفتر','Profit effect per ledger',z=>z.groups.get(k)?.profit||0,cashFlags));
+  }
+  bridge='<section style="background:#f4f7fb;border:1px solid #e1e8f2;border-radius:10px;padding:12px;margin-top:14px"><h4>'+H('حركات غير مصنفة','Unclassified movements')+'</h4><p class="fs-hint">'+H('لا تدخل هذه الحركات في مجاميع التشغيل أو الاستثمار أو التمويل. قد يتساوى صافيها مع صفر رغم وجود قيود غير مصنفة.','These movements are excluded from operating, investing and financing totals. Their net may be zero even when unclassified entries exist.')+'</p>'+fsDisplay(C,true,u)+'</section>';
+ }
+ return '<h4>'+H('الطريقة غير المباشرة','Indirect method')+'</h4>'+periods+fsDisplay(C,true,rows,row('رصيد النقدية آخر الفترة حسب الدفتر','Closing cash per ledger',z=>z.close,cashFlags,true))+bridge+'<p class="fs-hint">'+H('تبدأ التسوية من صافي الربح المسجل، وليس الربح قبل ضريبة الدخل. الحسابات المعروضة هي حسابات النقدية المعرّفة في الدفتر. لا يُعتبر تطابق رصيد النقدية وحده تأكيدًا لصحة التصنيف.','The bridge starts with recorded net profit, not profit before income tax. Cash refers to the ledger’s configured cash accounts. Matching cash balances alone does not validate classification.')+'</p>';
+}
+const cfDirectReport=X.cf;
+let cfMethod='direct';
+X.cf=(a,b)=>{
+ const picker='<select id="hs-cf-method" aria-label="'+HSL18('طريقة عرض التدفقات النقدية','Cash-flow presentation method')+'" onchange="XR.cfmode(this.value)" style="margin:4px 0 10px">'+['direct','indirect'].map(k=>'<option value="'+k+'"'+(k===cfMethod?' selected':'')+'>'+ (k==='direct'?HSL18('الطريقة المباشرة','Direct method'):HSL18('الطريقة غير المباشرة','Indirect method'))+'</option>').join('')+'</select>';
+ return picker+(cfMethod==='indirect'?cfIndirectReport(a,b):'<h4>'+HSL18('الطريقة المباشرة','Direct method')+'</h4>'+cfDirectReport(a,b));
+};
+SRC.cf=HSL18('حركة النقدية من القيود المسجلة. اختر العرض بالطريقة المباشرة أو غير المباشرة.','Cash movements from recorded journal entries. Choose the direct or indirect presentation.');
+
 X.tb=(a,b)=>{const o=bals(LG(),b);let d=0,c=0;const rows=COA.map(x=>{const n=net(o,x[0]);if(Math.abs(n)<0.005&&!o[x[0]])return null;const dr=n>0?n:0,cr=n<0?-n:0;d+=dr;c+=cr;return[x[0],x[1],m(dr),m(cr)]}).filter(Boolean);return `<p>كما في ${b}</p>`+tbl(["الكود","الحساب","مدين","دائن"],rows,["","الإجمالي",m(d),m(c)],[2,3])+`<p class="${Math.abs(d-c)<0.005?"ok":"bad"}">${Math.abs(d-c)<0.005?"المدين = الدائن":"الميزان غير متوازن!"}</p>`};
 X.gl=(a,b)=>{const L=LG();let out="";for(const A of COA){const lines=[];for(const e of L.J)for(const l of e.lines)if(l.a==A[0])lines.push({e,l});const op=sm(lines.filter(x=>D(x.e.d)<a),x=>x.l.dr-x.l.cr),pr=lines.filter(x=>D(x.e.d)>=a&&D(x.e.d)<=b);if(!pr.length&&Math.abs(op)<0.005)continue;let run=op;out+=`<h4 style="margin:16px 0 6px">${A[0]} - ${A[1]}</h4>`+tbl(["التاريخ","المرجع","البيان","مدين","دائن","الرصيد"],[["","","رصيد افتتاحي","","",mm(run)],...pr.map(x=>{run+=x.l.dr-x.l.cr;return[D(x.e.d),x.e.ref,esc(x.e.memo||""),x.l.dr?m(x.l.dr):"",x.l.cr?m(x.l.cr):"",mm(run)]})],["","","الإجمالي والرصيد الختامي",m(sm(pr,x=>x.l.dr)),m(sm(pr,x=>x.l.cr)),mm(run)],[3,4,5])}return out||"<p>لا توجد قيود في الفترة</p>"};
 X.pg=(a,b)=>{const L=LG(),sup=partnerList();let o=`<div class="row" style="margin-bottom:10px"><label>الشريك<select onchange="XR.par(this.value)"><option value="">ملخص الكل</option>${db.customers.map(c=>`<option value="c:${c.id}" ${rpar=="c:"+c.id?"selected":""}>عميل: ${esc(c.name)}</option>`).join("")}${sup.map(n=>`<option value="s:${esc(n)}" ${rpar=="s:"+n?"selected":""}>مورد: ${esc(n)}</option>`).join("")}</select></label></div>`;
@@ -976,6 +1068,7 @@ queueMicrotask(()=>{const old=R.acc;R.acc=()=>{old();if(!window.reviewShopScope?
 })();
 
 window.XR={tg(i){ro=ro===i?-1:i;R.rpt()},par(v){rpar=v;R.rpt()},set(k){if(!window.__hsRepOk(k))return;rk=k;rpar="";R.rpt();setTimeout(()=>{const e=document.getElementById("rcard");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},80)},rng(t){const n=new Date();if(t=="d")rx1=rx2=iso(n);else if(t=="m"){rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}else{rx1=iso(new Date(n.getFullYear(),0,1));rx2=iso(n)}R.rpt()},apply(){rx1=$("#x1").value;rx2=$("#x2").value;R.rpt()},print(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2>${esc(db.settings.name)}</h2><h3>${NAME[rk]}</h3>${rx1} - ${rx2}</div>${h}</div>`;setTimeout(()=>print(),100)},pdf(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2>${esc(db.settings.name)}</h2><h3>${NAME[rk]}</h3>${rx1} - ${rx2}</div>${h}</div>`;window.__hsRepPdfGo&&window.__hsRepPdfGo(NAME[rk],rx1,rx2)}};
+window.XR.cfmode=function(v){if(rk!=='cf'||!window.__hsRepOk('cf')||!window.__hsRepPerm('cf')||(v!=='direct'&&v!=='indirect'))return;cfMethod=v;R.rpt();document.getElementById('hs-cf-method')?.focus({preventScroll:true})};
 window.XR.note=function(key){if(!Object.hasOwn(FSNOTES,key)||!fsNoteAccess())return;XR.set('nts');setTimeout(function(){if(rk!=='nts'||!fsNoteAccess())return;const target=document.getElementById('hs-note-'+key);if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start'})}},160)};
 R.rpt=()=>{if(!rx1){const n=new Date();rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}
 if(!window.__hsRepPerm(rk)||!window.__hsRepOk(rk)){let f=null;GR.forEach(g=>g[1].forEach(r=>{if(!f&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]))f=r[0]}));if(!f&&window.__hsRepOk("ex")&&window.__hsRepPerm("ex"))f="ex";if(!f){$("#main").innerHTML='<div class="card"><h3>التقارير</h3><p>لا توجد تقارير مسموحة لهذا المستخدم.</p></div>';return}rk=f;ro=""}
