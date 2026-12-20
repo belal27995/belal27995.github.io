@@ -858,6 +858,7 @@ X.pl=(a,b)=>{
  const bridge=[...fsUnallocatedGroup(raw,fsBold('بنود الدفتر خارج بنود النموذج','Ledger items outside the template'),HSL18('لا توجد أرصدة غير موزعة في الفترات المتاحة.','No unallocated balances in the available periods.')),[fsBold('صافي البنود غير الموزعة','Net unallocated items'),...t]];
  return fsDisplay(C,true,rows,profit)+fsTemplateCheck('«غير مُفصّل» لا يعني صفرًا. لم يُوزَّع الإهلاك العام بين الإداري والصناعي.','“Not tracked separately” does not mean zero. General depreciation has not been split between administrative and industrial use.')+fsUnallocatedReport(C,true,bridge);
 };
+let bsDetails=false;
 X.bs=(a,b)=>{
  if(!fsDatesOK(a,b))return fsDateError();
  const L=LG(),C=fsContext(L,a,b),p=BS(L,b),q=BS(L,C.q),g=PL(L,a,b),h=PL(L,C.p,C.q);
@@ -881,12 +882,16 @@ X.bs=(a,b)=>{
  const earnings=[HSL18('باقي الرصيد الدفتري للأرباح والخسائر','Remaining ledger earnings balance'),p.earn-g.np,q.earn-h.np];
  const liabilitiesEquity=fsUnallocatedRows([...liabilities,unassignedSupplier,...eq,earnings]);
  const at=fsUnallocatedTotals(assets),et=fsUnallocatedTotals(liabilitiesEquity);
- if([[p.ta,fixed[0],inv[0],at[0]],[q.ta,fixed[1],inv[1],at[1]],[ptotal,showp?sp:0,g.np,et[0]],[qtotal,showq?sq:0,h.np,et[1]]].some(([total,...items])=>r2(total-sm(items,x=>x))!==0))return fsTemplateFallback(fsPreviousBSLayout(a,b));
+ const unmatched=[[p.ta,fixed[0],inv[0],at[0]],[q.ta,fixed[1],inv[1],at[1]],[ptotal,showp?sp:0,g.np,et[0]],[qtotal,showq?sq:0,h.np,et[1]]].some(([total,...items])=>r2(total-sm(items,x=>x))!==0);
+ const switcher=(to,ar,en)=>'<style>@media print{.fs-bs-switch{display:none!important}}</style><button type="button" class="btn s o fs-bs-switch" id="fs-bs-switch" data-bs-view="'+to+'" onclick="XR.bsview(this.dataset.bsView)">'+HSL18(ar,en)+'</button>';
+ if(unmatched)return bsDetails?switcher('face','الرجوع إلى قائمة المركز المالي','Back to the statement of financial position')+fsTemplateFallback(fsPreviousBSLayout(a,b)):switcher('detail','عرض الأرصدة الأصلية','View original balances')+'<p class="bad">'+HSL18('لم تتطابق التفاصيل مع الإجماليات. راجع الأرصدة الأصلية قبل الاعتماد على القائمة.','Detail did not tie to the totals. Review the original balances before relying on this statement.')+'</p>';
  const empty=HSL18('لا توجد أرصدة غير موزعة في التواريخ المتاحة.','No unallocated balances on the available dates.');
  const bridge=[...fsUnallocatedGroup(assets,fsBold('أصول غير موزعة','Unallocated assets'),empty),[fsBold('صافي الأصول غير الموزعة','Net unallocated assets'),...at],...fsUnallocatedGroup(liabilitiesEquity,fsBold('التزامات وحقوق ملكية غير موزعة','Unallocated liabilities and equity'),empty),[fsBold('صافي الالتزامات وحقوق الملكية غير الموزعة','Net unallocated liabilities and equity'),...et]];
  const badges=[[p,b,C.now],[q,C.q,C.prev]].filter(x=>x[2]).map(([v,t])=>{const ok=Math.abs(v.ta-v.tl-v.te)<0.005;return '<p class="'+(ok?'ok':'bad')+'"><bdi>'+t+'</bdi>: '+(ok?HSL18('الأصول = الالتزامات + حقوق الملكية','Assets = liabilities + equity'):HSL18('عدم تطابق إجمالي المركز المالي','Financial position totals do not match'))+'</p>'}).join('');
  const chequeHint=(incoming.length||outgoing.length)?fsTemplateCheck('تظهر الشيكات في حساباتها بالدفتر. الشيكات تحت التحصيل خارج إجمالي النقدية، ولا تُعرض هذه الشيكات كأوراق قبض أو أوراق دفع.','Checks are shown in their own ledger accounts. Checks under collection are outside total cash; these checks are not presented as notes receivable or notes payable.') : '';
- return fsDisplay(C,false,rows,[fsBold('إجمالى الإلتزامات وحقوق الملكية','Total liabilities and equity'),ptotal,qtotal])+fsTemplateCheck('«غير مُفصّل» لا يعني صفرًا. يعرض القسم التالي الأرصدة التي لا يكفي الدفتر لتصنيفها تحت بنود النموذج.','“Not tracked separately” does not mean zero. The section below shows balances that cannot be classified under the template lines from the ledger alone.')+fsUnallocatedReport(C,false,bridge,chequeHint)+badges;
+ if(bsDetails)return switcher('face','الرجوع إلى قائمة المركز المالي','Back to the statement of financial position')+fsUnallocatedReport(C,false,bridge,chequeHint)+badges;
+ const context=fsTemplateCheck('«غير مُفصّل» لا يعني صفرًا. الأرصدة غير الموزعة محتسبة بالفعل في إجماليات القائمة، وتفاصيلها في عرض منفصل.','“Not tracked separately” does not mean zero. Unallocated balances are already included in the totals; their details are in a separate view.');
+ return switcher('detail','تفاصيل الأرصدة غير الموزعة','Unallocated balance details')+context+fsDisplay(C,false,rows,[fsBold('إجمالى الإلتزامات وحقوق الملكية','Total liabilities and equity'),ptotal,qtotal]);
 };
 
 X.cf=(a,b)=>{const c=CF(LG(),a,b);const nm={o:"الأنشطة التشغيلية",i:"الأنشطة الاستثمارية",f:"الأنشطة التمويلية"},rw=[["رصيد النقدية أول الفترة",mm(c.open)]];for(const sc of ["o","i","f"]){const g=c.S[sc]||{};rw.push(["<b>"+nm[sc]+"</b>",""]);for(const [k,v] of Object.entries(g))rw.push(["&nbsp;&nbsp;"+k,m(v)]);rw.push(["صافي "+nm[sc],m(sm(Object.values(g),x=>x))])}rw.push(["صافي حركة النقدية",m(c.net)]);return tbl(["البند","المبلغ"],rw,["رصيد النقدية آخر الفترة",mm(c.close)],[1])+`<p class="${Math.abs(c.open+c.net-c.close)<0.005?"ok":"bad"}">أول الفترة + الصافي = آخر الفترة</p>`};
@@ -1075,6 +1080,7 @@ queueMicrotask(()=>{const old=R.acc;R.acc=()=>{old();if(!window.reviewShopScope?
 })();
 
 window.XR={tg(i){ro=ro===i?-1:i;R.rpt()},par(v){rpar=v;R.rpt()},set(k){if(!window.__hsRepOk(k))return;rk=k;rpar="";R.rpt();setTimeout(()=>{const e=document.getElementById("rcard");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},80)},rng(t){const n=new Date();if(t=="d")rx1=rx2=iso(n);else if(t=="m"){rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}else{rx1=iso(new Date(n.getFullYear(),0,1));rx2=iso(n)}R.rpt()},apply(){rx1=$("#x1").value;rx2=$("#x2").value;R.rpt()},print(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2>${esc(db.settings.name)}</h2><h3>${NAME[rk]}</h3>${rx1} - ${rx2}</div>${h}</div>`;setTimeout(()=>print(),100)},pdf(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2>${esc(db.settings.name)}</h2><h3>${NAME[rk]}</h3>${rx1} - ${rx2}</div>${h}</div>`;window.__hsRepPdfGo&&window.__hsRepPdfGo(NAME[rk],rx1,rx2)}};
+window.XR.bsview=function(v){if(rk!=='bs'||!window.__hsRepOk('bs')||!window.__hsRepPerm('bs')||(v!=='face'&&v!=='detail'))return;bsDetails=v==='detail';R.rpt();const target=document.getElementById('fs-bs-switch');target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'})};
 window.XR.cfmode=function(v){if(rk!=='cf'||!window.__hsRepOk('cf')||!window.__hsRepPerm('cf')||(v!=='direct'&&v!=='indirect'))return;cfMethod=v;R.rpt();document.getElementById('hs-cf-method')?.focus({preventScroll:true})};
 window.XR.note=function(key){if(!Object.hasOwn(FSNOTES,key)||!fsNoteAccess())return;XR.set('nts');setTimeout(function(){if(rk!=='nts'||!fsNoteAccess())return;const target=document.getElementById('hs-note-'+key);if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start'})}},160)};
 R.rpt=()=>{if(!rx1){const n=new Date();rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}
@@ -1287,6 +1293,7 @@ var _xset18=window.XR.set;
 window.XR.set=function(k){
  if(k==='act'){go('act');return}
  if(!window.__hsRepPerm||!window.__hsRepPerm(k))return;
+ if(k==='bs')bsDetails=false;
  if(k==='sli'){
   _xset18('sl');
   setTimeout(function(){var r=document.getElementById('rout');if(!r)return;var hs=r.querySelectorAll('h3,h4');for(var i=0;i<hs.length;i++){if(hs[i].textContent.indexOf(HSL18('حسب الصنف','By item'))>-1){hs[i].scrollIntoView({block:'start'});break}}},60);
