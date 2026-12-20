@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797774539";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797774910";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -1563,7 +1563,7 @@ SRC.nts=HSL18('إيضاحات مرقمة تشرح أرقام قائمتي الد
 X.nts=function(a,b){
  function prevDay(d){var x=new Date(d+"T12:00:00");x.setDate(x.getDate()-1);return x.toLocaleDateString("en-CA")}
  var L=LG(),st=db.settings||{};
- var oB=bals(L,b),oP=bals(L,b,a);
+ var prior=prevDay(a),o0=bals(L,prior),oB=bals(L,b),oP=bals(L,b,a);
  var B=BS(L,b),pl=PL(L,a,b);
  function pMap(acc){var mp={};for(const e of L.J){const d=D(e.d);if(d>b)continue;for(const l of e.lines){if(l.a!=acc||!l.p)continue;mp[l.p]=r2((mp[l.p]||0)+l.dr-l.cr)}}return mp}
  function badge(ok,txt){return '<p class="'+(ok?'ok':'bad')+'" style="font-size:12px">'+(ok?'✓ ':'⚠ ')+txt+'</p>'}
@@ -1583,13 +1583,16 @@ X.nts=function(a,b){
   [HSL18('الأطراف','Parties'),HSL18('أرصدة العملاء والموردين مسجلة في دفاتر أستاذ مساعدة ومطابقة مع الحسابات الرئيسية في إيضاحيهما.','Customer and supplier balances are kept in subsidiary ledgers and reconciled to their main accounts in their notes.')]
  ],null,[]);
  n++;h+=nt(n,HSL18('النقد وما في حكمه','Cash and cash equivalents'));
- var cashRows=[],otherA=[],tc=0;
- COA.filter(function(x){return x[2]=="A"}).forEach(function(x){var v=r2(net(oB,x[0]));if(Math.abs(v)<0.004)return;
-  if(CASHA.includes(x[0])){cashRows.push([esc(x[1]),m(v)]);tc=r2(tc+v)}
-  else if(!/^(1210|1310|1410|1510|1590)$/.test(x[0]))otherA.push([esc(x[1])+(x[0]=="1150"?HSL18(' (شيكات تحت التحصيل)',' (checks under collection)'):''),m(v)])});
- var allC=cashRows.concat(otherA),totC=r2(tc+r2(sm(otherA,function(r){return 0})));
- if(allC.length)h+=tbl([HSL18('الحساب','Account'),HSL18('الرصيد في '+b,'Balance at '+b)],allC,['<b>'+HSL18('الإجمالي','Total')+'</b>','<b>'+m(r2(sm(allC,function(r){return +String(r[1]).replace(/[^\d.-]/g,'')})))+'</b>'],[1]);
- else h+=empty(HSL18('لا توجد أرصدة نقدية في نهاية الفترة.','No cash balances at the end of the period.'));
+ var cashRows=[],otherA=[];
+ var tc=r2(sm(CASHA,function(k){return net(oB,k)}));
+ COA.filter(function(x){return x[2]==="A"}).forEach(function(x){var v=r2(net(oB,x[0]));if(Math.abs(v)<0.004)return;
+  if(CASHA.includes(x[0]))cashRows.push([esc(x[1]),m(v)]);
+  else if(!/^(1210|1310|1410|1510|1590)$/.test(x[0]))otherA.push([esc(x[1])+(x[0]==="1150"?HSL18(' (شيكات تحت التحصيل)',' (checks under collection)'):''),v])});
+ if(cashRows.length)h+=tbl([HSL18('الحساب','Account'),HSL18('الرصيد في '+b,'Balance at '+b)],cashRows,[HSL18('إجمالي حسابات النقدية','Total cash accounts'),m(tc)],[1]);
+ else h+=empty(HSL18('لا توجد أرصدة في حسابات النقدية في نهاية الفترة.','No balances in cash accounts at the end of the period.'));
+ h+=empty(HSL18('يشمل الإجمالي حسابات الصندوق والبنوك والمحافظ المستخدمة في قائمة التدفقات النقدية، بعملة التقرير.','The total includes the cash, bank and wallet accounts used in the cash flow statement, in the reporting currency.'));
+ if(otherA.length){h+='<h4>'+HSL18('أصول أخرى خارج إجمالي النقدية','Other assets outside the cash total')+'</h4>';
+ h+=tbl([HSL18('الحساب','Account'),HSL18('الرصيد في '+b,'Balance at '+b)],otherA.map(function(r){return [r[0],m(r[1])]}),null,[1])}
  n++;h+=nt(n,HSL18('العملاء (المدينون)','Customers (receivables)'));
  var arT=r2(net(oB,"1210"));
  if(Math.abs(arT)>0.004){
@@ -1605,22 +1608,37 @@ X.nts=function(a,b){
   h+=badge(Math.abs(r2(csum+untagged)-arT)<0.05,HSL18('مجموع أرصدة العملاء يطابق حساب العملاء الرئيسي ('+m(arT)+').','Sum of customer balances matches the main customers account ('+m(arT)+').'));
  }else h+=empty(HSL18('لا توجد أرصدة مدينة للعملاء في نهاية الفترة.','No customer receivable balances at the end of the period.'));
  n++;h+=nt(n,HSL18('المخزون','Inventory'));
- var invL=r2(net(oB,"1310")),invCards=r2(sm(db.products,function(p){return (+p.stock||0)*(+p.cost||0)}));
+ var invL=r2(net(oB,"1310")),invOpen=r2(net(o0,"1310")),invP=oP["1310"]||{dr:0,cr:0};
+ h+=tbl([HSL18('حركة حساب المخزون','Inventory account movement'),HSL18('القيمة','Value')],[
+  [HSL18('رصيد أول الفترة','Opening balance'),m(invOpen)],
+  [HSL18('الحركات المدينة خلال الفترة','Debit movements during the period'),m(invP.dr)],
+  [HSL18('الحركات الدائنة خلال الفترة','Credit movements during the period'),m(-invP.cr)]
+ ],[HSL18('رصيد حساب المخزون في '+b,'Inventory account balance at '+b),m(invL)],[1]);
+ var invMatch=Math.abs(r2(invOpen+invP.dr-invP.cr)-invL)<0.011;
+ h+=badge(invMatch,invMatch?HSL18('مطابقة حركة الحساب مع رصيد آخر الفترة.','Account movements reconcile to the closing balance.'):HSL18('حركة الحساب لا تطابق رصيد آخر الفترة.','Account movements do not reconcile to the closing balance.'));
+ var invCards=r2(sm(db.products,function(p){return (+p.stock||0)*(+p.cost||0)}));
+ h+='<h4>'+HSL18('لقطة حالية من بطاقات الأصناف','Current snapshot of item cards')+'</h4>';
  h+=tbl([HSL18('البند','Item'),HSL18('القيمة','Value')],[
-  [HSL18('رصيد حساب المخزون في '+b,'Inventory account balance at '+b),m(invL)],
-  [HSL18('عدد الأصناف المسجلة','Registered items'),String(db.products.length)],
-  [HSL18('قيمة المخزون ببطاقات الأصناف','Inventory value per item cards'),m(invCards)]
+  [HSL18('عدد الأصناف المسجلة حالياً','Items currently registered'),String(db.products.length)],
+  [HSL18('قيمة المخزون الحالية ببطاقات الأصناف','Current inventory value per item cards'),m(invCards)]
  ],null,[1]);
- h+=badge(Math.abs(invL-invCards)<0.05,HSL18('رصيد حساب المخزون يطابق بطاقات الأصناف ('+m(invCards)+').','Inventory account balance matches item cards ('+m(invCards)+').')+(Math.abs(invL-invCards)>=0.05?HSL18(' الفرق '+m(r2(invL-invCards))+' - راجع تسويات الجرد.',' Difference '+m(r2(invL-invCards))+' - review count adjustments.'):''));
+ h+=empty(HSL18('بطاقات الأصناف تعرض الوضع الحالي، ولا تمثل بالضرورة قيمة المخزون في نهاية الفترة المختارة.','Item cards show the current position and do not necessarily reflect inventory at the selected period end.'));
  n++;h+=nt(n,HSL18('الأصول الثابتة','Fixed assets'));
  var fa=r2(net(oB,"1510")),ad=-r2(net(oB,"1590")),depP=r2(net(oP,"5300"));
- if(Math.abs(fa)>0.004||Math.abs(ad)>0.004){
-  h+=tbl([HSL18('البند','Item'),HSL18('المبلغ','Amount')],[
-   [HSL18('الأصول الثابتة بالتكلفة','Fixed assets at cost'),m(fa)],
-   [HSL18('مجمع الإهلاك','Accumulated depreciation'),m(-ad)],
-   [HSL18('مصروف إهلاك الفترة','Depreciation for the period'),m(depP)]
-  ],['<b>'+HSL18('صافي القيمة الدفترية','Net book value')+'</b>','<b>'+m(r2(fa-ad))+'</b>'],[1]);
- }else h+=empty(HSL18('لا توجد أصول ثابتة مسجلة في نهاية الفترة.','No fixed assets recorded at the end of the period.'));
+ var fa0=r2(net(o0,"1510")),ad0=-r2(net(o0,"1590")),faP=oP["1510"]||{dr:0,cr:0},adP=oP["1590"]||{dr:0,cr:0};
+ if([fa,ad,fa0,ad0,faP.dr,faP.cr,adP.dr,adP.cr,depP].some(function(v){return Math.abs(v)>0.004})){
+  h+=tbl([HSL18('التكلفة ومجمع الإهلاك','Cost and accumulated depreciation'),HSL18('المبلغ','Amount')],[
+   [HSL18('التكلفة أول الفترة','Opening cost'),m(fa0)],
+   [HSL18('زيادات التكلفة المسجلة خلال الفترة','Recorded increases in cost'),m(faP.dr)],
+   [HSL18('تخفيضات التكلفة المسجلة خلال الفترة','Recorded decreases in cost'),m(-faP.cr)],
+   [HSL18('التكلفة آخر الفترة','Closing cost'),m(fa)],
+   [HSL18('مجمع الإهلاك أول الفترة','Opening accumulated depreciation'),m(ad0)],
+   [HSL18('صافي حركة مجمع الإهلاك خلال الفترة','Net movement in accumulated depreciation'),m(adP.cr-adP.dr)],
+   [HSL18('مجمع الإهلاك آخر الفترة (يُخصم من التكلفة)','Closing accumulated depreciation (deducted from cost)'),m(-ad)],
+   [HSL18('مصروف إهلاك الفترة (للإيضاح)','Depreciation expense for the period (for reference)'),m(depP)]
+  ],[HSL18('صافي القيمة الدفترية آخر الفترة','Closing net book value'),m(r2(fa-ad))],[1]);
+  h+=empty(HSL18('يحسب البرنامج الإهلاك الآلي شهرياً بطريقة القسط الثابت على العمر الإنتاجي بعد خصم القيمة المتبقية. جدول الحركة أعلاه من القيود المسجلة.','Automatic depreciation uses the monthly straight-line method over the useful life, after deducting residual value. The movement table reflects recorded entries.'));
+ }else h+=empty(HSL18('لا توجد أرصدة أو حركات أصول ثابتة مسجلة لهذه الفترة.','No fixed asset balances or movements are recorded for this period.'));
  n++;h+=nt(n,HSL18('ضريبة القيمة المضافة','Value added tax'));
  var vOutP=r2(-net(oP,"2210")),vInP=r2(net(oP,"1410")),vNetB=r2(-net(oB,"2210")-net(oB,"1410"));
  h+=tbl([HSL18('البند','Item'),HSL18('المبلغ','Amount')],[
@@ -1648,15 +1666,19 @@ X.nts=function(a,b){
  else h+=empty(HSL18('لا توجد التزامات أخرى في نهاية الفترة.','No other liabilities at the end of the period.'));
  n++;h+=nt(n,HSL18('حركة حقوق الملكية','Equity movement'));
  var capAdd=r2(-net(oP,"3100")),draws=r2(net(oP,"3200")),adjq=r2(-net(oP,"3300"));
- var otherQ=r2(sm(COA.filter(function(x){return x[2]=="Q"&&x[0]!="3100"&&x[0]!="3200"&&x[0]!="3300"}),function(x){return -net(oP,x[0])}));
- var eOpen=r2(BS(L,prevDay(a)).te),eClose=r2(eOpen+capAdd-draws+adjq+pl.np+otherQ);
- h+=tbl([HSL18('البند','Item'),HSL18('المبلغ','Amount')],[
-  [HSL18('رصيد أول الفترة (كما في '+prevDay(a)+')','Opening balance (as of '+prevDay(a)+')'),m(eOpen)],
+ var eqOther=COA.filter(function(x){return x[2]==="Q"&&!/^(3100|3200|3300)$/.test(x[0])}).map(function(x){return [x[1],r2(-net(oP,x[0]))]}).filter(function(x){return Math.abs(x[1])>0.004});
+ var otherQ=r2(sm(eqOther,function(x){return x[1]})),eOpen=r2(BS(L,prior).te),eClose=r2(eOpen+capAdd-draws+adjq+pl.np+otherQ);
+ var eqRows=[
+  [HSL18('رصيد أول الفترة (كما في '+prior+')','Opening balance (as of '+prior+')'),m(eOpen)],
   [HSL18('إضافات رأس المال','Capital additions'),m(capAdd)],
   [HSL18('مسحوبات المالك','Owner drawings'),m(-draws)],
   [HSL18('صافي ربح (خسارة) الفترة','Net profit (loss) for the period'),m(pl.np)]
- ],['<b>'+HSL18('رصيد آخر الفترة (كما في '+b+')','Closing balance (as of '+b+')')+'</b>','<b>'+m(eClose)+'</b>'],[1]);
- h+=badge(Math.abs(eClose-r2(B.te))<0.05,HSL18('مطابق لإجمالي حقوق الملكية في قائمة المركز المالي ('+m(r2(B.te))+').','Matches total equity in the balance sheet ('+m(r2(B.te))+').'));
+ ];
+ if(Math.abs(adjq)>0.004)eqRows.push([HSL18('حركة تسويات المخزون المسجلة ضمن حقوق الملكية (3300)','Movement in inventory adjustments recorded in equity (3300)'),m(adjq)]);
+ eqOther.forEach(function(r){eqRows.push([esc(r[0]),m(r[1])])});
+ h+=tbl([HSL18('البند','Item'),HSL18('المبلغ','Amount')],eqRows,[HSL18('رصيد آخر الفترة (كما في '+b+')','Closing balance (as of '+b+')'),m(eClose)],[1]);
+ var eqMatch=Math.abs(eClose-r2(B.te))<0.05;
+ h+=badge(eqMatch,eqMatch?HSL18('مطابق لإجمالي حقوق الملكية في قائمة المركز المالي ('+m(r2(B.te))+').','Matches total equity in the balance sheet ('+m(r2(B.te))+').'):HSL18('لا يطابق إجمالي حقوق الملكية في قائمة المركز المالي ('+m(r2(B.te))+'). راجع القيود.','Does not match total equity in the balance sheet ('+m(r2(B.te))+'). Review the entries.'));
  n++;h+=nt(n,HSL18('صافي المبيعات','Net sales'));
  h+=tbl([HSL18('البند','Item'),HSL18('المبلغ','Amount')],[
   [HSL18('إيرادات المبيعات','Sales revenue'),m(pl.rev)],
