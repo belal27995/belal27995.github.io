@@ -1141,6 +1141,39 @@ function walOpts(cur){return db.wallets.map(w=>`<option value="b:${w.code}" ${cu
 initCOA();
 var EXC=[["5210","إيجار"],["5220","رواتب وأجور"],["5230","كهرباء ومياه وإنترنت"],["5240","دعاية وتسويق"],["5250","مصروفات نقل وشحن"],["5260","رسوم بنكية وعمولات"],["5270","مصروفات متنوعة"]];
 const defBank=()=>(db.acct&&db.acct.defBank)||"1120";
+function hsValidAccountingDay(day){
+ if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;
+ const parsed=new Date(day+'T12:00:00Z');return Number.isFinite(+parsed)&&parsed.toISOString().slice(0,10)===day;
+}
+function hsLocalPostingDay(value){
+ if(typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value))return hsValidAccountingDay(value)?value:'';
+ if(value==null||value==='')return '';
+ try{const day=dk(value);return hsValidAccountingDay(day)?day:'';}catch{return '';}
+}
+function hsPostingDateState(value){
+ const day=hsLocalPostingDay(value),closed=db.settings?.lockTo||'';
+ if(!day||(closed&&!hsValidAccountingDay(closed)))return 'unverified';
+ return closed&&day<=closed?'closed':'open';
+}
+function hsPermitAccountingDate(value){
+ const state=hsPostingDateState(value);if(state==='open')return true;
+ alert(state==='closed'?HSL('الفترة مقفولة لحد '+db.settings.lockTo+'. مفيش ترحيل بتاريخ جوّه الفترة.','The period is locked through '+db.settings.lockTo+'. No posting is allowed on a date in the closed period.'):HSL('راجع تاريخ الحركة وإقفال الفترة قبل الترحيل.','Check the entry date and period lock before posting.'));
+ return false;
+}
+function hsReadAccountOpening(amountSelector,dateSelector){
+ const raw=$(amountSelector)?.value.trim()||'',amount=raw?Number(raw):0,amt=r2(amount);
+ if(!Number.isFinite(amount)||amount<0||!Number.isSafeInteger(Math.round(amount*100))||Math.abs(amount-amt)>1e-8){alert(HSL('ادخل رصيد افتتاحي غير سالب بمنزلتين عشريتين على الأكثر.','Enter a nonnegative opening balance with at most two decimal places.'));return null;}
+ if(!amt)return {amount:0};
+ const input=$(dateSelector);if(input?.validity.badInput){alert(HSL('راجع تاريخ الرصيد الافتتاحي.','Check the opening balance date.'));return null;}
+ const date=input?.value||td();if(!hsPermitAccountingDate(date))return null;
+ return {amount:amt,date:new Date(date+'T12:00:00').toISOString()};
+}
+function hsAddCashAccount(container,account,opening){
+ const id=Date.now();const entry=opening.amount?{id:id+1,date:opening.date,kind:'capital',amount:opening.amount,method:'b:'+account.code,note:'رصيد افتتاحي - '+account.name}:null;
+ account.id=id;db[container].push(account);if(entry)db.eq.push(entry);
+ try{if(save()===false)throw new Error('not saved');}catch{db[container]=db[container].filter(x=>x!==account);if(entry)db.eq=db.eq.filter(x=>x!==entry);alert(HSL('الحساب ما اتحفظش. راجع الاتصال وحاول تاني.','The account was not saved. Check the connection and try again.'));return false;}
+ return true;
+}
 function hsDefaultBankHistory(){
  const follows=k=>k==='bank'||k==='visa'||k==='instapay';
  return [...(db.sales||[]),...(db.vsales||[])].some(x=>follows(x.pm))||(db.purchases||[]).some(x=>follows(x.pay))||['payments','spay','exp','eq','vpay','fa'].some(k=>(db[k]||[]).some(x=>follows(x.method)));
@@ -1889,10 +1922,16 @@ window.AC={exp(){const a=+$("#ea").value;if(!(a>0))return alert("اكتب مبل
 eqd(){const a=+$("#qa").value;if(!(a>0))return alert("اكتب مبلغاً");db.eq.push({id:Date.now(),date:window.LKD($("#qd").value+"T12:00:00"),kind:$("#qk").value,amount:r2(a),method:$("#qm").value,note:$("#qn").value});save();R.acc()},
 sp(){const a=+$("#sa").value,s=$("#ss").value.trim();if(!s||!(a>0))return alert("اختر المورد واكتب المبلغ");const o=supplierOpen();if(a>(o[s]||0)+0.005&&!confirm("المبلغ أكبر من المستحق للمورد. متابعة؟"))return;db.spay.push({id:Date.now(),date:window.LKD($("#sd").value+"T12:00:00"),sup:s,amount:r2(a),method:$("#sm").value});save();R.acc()},
 xf(){const a=+$("#xa").value,f=$("#xfr").value,t=$("#xto").value;if(!(a>0)||f==t)return alert("اختر حسابين مختلفين ومبلغاً");db.xfer.push({id:Date.now(),date:window.LKD($("#xd").value+"T12:00:00"),from:f,to:t,amount:r2(a),note:$("#xn").value});save();R.acc()},
-bank(){const n=$("#bn").value.trim();if(!n)return alert("اكتب اسم البنك");if(db.banks.some(b=>b.name.trim()==n)||db.wallets.some(b=>b.name.trim()==n)||n=="البنك الرئيسي (افتراضي)")return alert("هذا الاسم مستخدم بالفعل");const code=String(1121+db.banks.length);const no=($("#bno")||{}).value||"";db.banks.push({id:Date.now(),code,name:n,no:no.trim()});const o=+$("#bo").value||0;const dd=($("#bd")||{}).value;if(o>0)db.eq.push({id:Date.now()+1,date:new Date((dd||td())+"T12:00:00").toISOString(),kind:"capital",amount:r2(o),method:"b:"+code,note:"رصيد افتتاحي - "+n});save();alert("تم فتح الحساب البنكي: "+n);R.bnk()},
+bank(){const n=$("#bn").value.trim();if(!n)return alert("اكتب اسم البنك");if(db.banks.some(b=>b.name.trim()==n)||db.wallets.some(b=>b.name.trim()==n)||n=="البنك الرئيسي (افتراضي)")return alert("هذا الاسم مستخدم بالفعل");
+ const opening=hsReadAccountOpening('#bo','#bd');if(!opening)return;
+ const code=String(1121+db.banks.length),no=($("#bno")||{}).value||"";
+ if(hsAddCashAccount('banks',{code,name:n,no:no.trim()},opening)){alert("تم فتح الحساب البنكي: "+n);R.bnk();}},
 bshow(a,w){accTab=w=="st"?"st":w=="rec"?"rec":"bnk";if(w=="st"){stK=a}else if(w=="rec"){recBank=a;recSel=null;recDate=td()}go("acc");setTimeout(()=>{const e=document.getElementById(w=="st"?"stcard":w=="rec"?"reccard":"cntcard");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},50)},
 brn(code){initCOA();const w=isW(code);const b=code=="1120"?{name:AN["1120"],d:1}:code=="1130"?{name:AN["1130"],d:2}:(db.banks.find(x=>x.code==code)||db.wallets.find(x=>x.code==code));if(!b)return;const n=prompt(w?"اسم المحفظة الجديد":"اسم البنك الجديد",b.name);if(n&&n.trim()){const t=n.trim();if(AT&&Object.keys(AN).some(k=>k!=code&&String(AN[k]).trim()==t))return alert("هذا الاسم مستخدم بالفعل");if(b.d==1){db.acct=db.acct||{};db.acct.n1120=t}else if(b.d==2){db.acct=db.acct||{};db.acct.n1130=t}else b.name=t;save();initCOA();R.bnk()}},
-wal(){const n=$("#wn").value.trim();if(!n)return alert("اكتب اسم المحفظة");initCOA();if(Object.values(AN).some(v=>String(v).trim()==n))return alert("هذا الاسم مستخدم بالفعل");let c=1131+db.wallets.length;while(AN[String(c)])c++;const code=String(c);const no=($("#wno")||{}).value||"";db.wallets.push({id:Date.now(),code,name:n,no:no.trim()});const o=+$("#wo").value||0;const dd=($("#wd")||{}).value;if(o>0)db.eq.push({id:Date.now()+1,date:new Date((dd||td())+"T12:00:00").toISOString(),kind:"capital",amount:r2(o),method:"b:"+code,note:"رصيد افتتاحي - "+n});save();initCOA();alert("تم فتح المحفظة: "+n);R.bnk()},
+wal(){const n=$("#wn").value.trim();if(!n)return alert("اكتب اسم المحفظة");initCOA();if(Object.values(AN).some(v=>String(v).trim()==n))return alert("هذا الاسم مستخدم بالفعل");
+ const opening=hsReadAccountOpening('#wo','#wd');if(!opening)return;
+ let c=1131+db.wallets.length;while(AN[String(c)])c++;const code=String(c),no=($("#wno")||{}).value||"";
+ if(hsAddCashAccount('wallets',{code,name:n,no:no.trim()},opening)){initCOA();alert("تم فتح المحفظة: "+n);R.bnk();}},
 tab(k){accTab=k=="exp"?"vpy":k=="cash"?"bnk":k;if(window.__hsAccPerm&&!window.__hsAccPerm(accTab))return;R.acc()},
 ctog(c){coaClosed.has(c)?coaClosed.delete(c):coaClosed.add(c);R.acc()},
 cexp(b){coaClosed=new Set();if(!b){initCOA();const ps=new Set(db.coax.map(a=>a.parent).filter(x=>x));COA.forEach(a=>{if(ps.has(a[0]))coaClosed.add(a[0])})}R.acc()},
@@ -1917,7 +1956,10 @@ defb(v){initCOA();const original=defBank();if(v===original)return;
  if(hsDefaultBankHistory())return alert(hsDefaultBankNotice());
  db.acct.defBank=v;try{if(save()===false)throw new Error('not saved');}catch{db.acct.defBank=original;alert(HSL('الإعداد ما اتحفظش.','The setting was not saved.'));}R[cur]()},
 cnt(){const dn=[200,100,50,20,10,5,1,0.5,0.25];let t=0;dn.forEach(d=>{t+=d*(+($("#dn"+String(d).replace(".","_"))||{}).value||0)});const man=$("#cm").value;const counted=man!==""?+man:t;const L=LG(),exp=net(bals(L,iso(new Date())),"1110");const diff=r2(counted-exp);db.cnt.push({id:Date.now(),date:new Date().toISOString(),counted:r2(counted),expected:r2(exp),diff,post:false});save();R.acc()},
-cpost(id){const c=db.cnt.find(x=>x.id==id);if(!c)return;if(!confirm("تسجيل فرق الجرد "+m(c.diff)+" في حساب عجز وزيادة الصندوق؟"))return;c.post=true;save();R.acc()},
+cpost(id){const c=db.cnt.find(x=>x.id==id);if(!c||c.post||!Number.isFinite(c.diff)||Math.abs(c.diff)<0.005)return;
+ if(!hsPermitAccountingDate(c.date))return;
+ if(!confirm("تسجيل فرق الجرد "+m(c.diff)+" في حساب عجز وزيادة الصندوق؟"))return;
+ c.post=true;try{if(save()===false)throw new Error('not saved');}catch{c.post=false;return alert(HSL('الفرق ما اتحفظش. راجع الاتصال وحاول تاني.','The variance was not saved. Check the connection and try again.'));}R.acc()},
 fix(){const c=checks(),gi=net(c.o,"1310"),v=r2(inventoryV()-gi);if(Math.abs(v)<0.005)return alert("لا يوجد فرق");if(!confirm("تسجيل قيد تسوية مخزون بقيمة "+m(v)+" ليطابق الدفتر قيمة المخزون الفعلية؟"))return;db.adj.push({id:Date.now(),date:new Date().toISOString(),kind:"reval",val:v,name:"تسوية قيمة المخزون مع الجرد الفعلي"});save();R.acc()},
 nrv(){const nd=db.products.filter(p=>p.stock>0.0001&&+p.price<+p.cost-0.004);const wd=r2(sm(nd,p=>(p.cost-p.price)*p.stock));const posted=sm(db.adj.filter(q=>q.kind=="nrv"),q=>+q.val||0);const v=r2(wd-posted);if(Math.abs(v)<0.01)return alert("لا يوجد تخفيض مطلوب");if(v<0)return alert("المرحّل أكبر من المطلوب، راجع قيود التخفيض السابقة");if(!confirm("ترحيل قيد تخفيض قيمة المخزون إلى صافي القيمة البيعية بقيمة "+m(v)+"؟ (مدين: خسائر تخفيض قيمة المخزون / دائن: المخزون)"))return;db.adj.push({id:Date.now(),date:new Date().toISOString(),kind:"nrv",val:v,name:"تخفيض قيمة المخزون لصافي القيمة البيعية: "+nd.map(p=>p.name).join("، ")});save();R.acc()},
 del(k,id){{const r0=(db[k]||[]).find(x=>x.id==id);if(r0&&r0.date&&window.LKC(r0.date))return}if(!confirm("حذف هذا السجل؟ سيتغير الدفتر."))return;db[k]=db[k].filter(x=>x.id!=id);save();R.acc()},
@@ -1998,7 +2040,7 @@ $("#main").innerHTML=`<div class="card"><h3>فحوصات المحاسبة <span 
 <div class="row" style="margin-top:10px"><button class="btn" onclick="go('bnk')">+ إضافة حساب بنكي</button> <button class="btn" onclick="go('bnk')">+ إضافة محفظة</button>${hsDefaultBankPicker()}</div>
 <h4 style="margin:14px 0 6px">تحويل بين الحسابات (إيداع/سحب)</h4><div class="row"><label>التاريخ<input id="xd" type="date" value="${td()}"></label><label>من<select id="xfr">${CASHA.map(x=>`<option value="${x}">${esc(AN[x])}</option>`).join("")}</select></label><label>إلى<select id="xto">${CASHA.map((x,i)=>`<option value="${x}" ${i==1?"selected":""}>${esc(AN[x])}</option>`).join("")}</select></label><label>المبلغ<input id="xa" type="number" step="0.01"></label><label>ملاحظة<input id="xn"></label><button class="btn g" onclick="AC.xf()">تحويل</button></div>${lst("xfer",x=>esc(AN[x.from]+" ← "+AN[x.to]))}</div>
 <div class="card" style="margin-top:14px"><h3 id="reccard">مطابقة كشف البنك <button class="btn s" style="margin-inline-start:auto" onclick="go('bnk')">+ إضافة حساب بنكي</button></h3><div class="row"><label>البنك<select id="rbk">${CASHA.filter(x=>x!="1110").map(x=>`<option value="${x}" ${recBank==x?"selected":""}>${esc(AN[x])}</option>`).join("")}</select></label><label>تاريخ كشف البنك<input id="rdt" type="date" value="${recDate}"></label><label>الرصيد الختامي في كشف البنك<input id="rbl" type="number" step="0.01" value="${recBal}"></label><button class="btn" onclick="AC.rb()">عرض الحركات</button></div>${recHTML()}${db.recon.length?`<p>آخر مطابقات: ${db.recon.slice(-3).map(r=>esc(AN[r.bank]||"")+" "+r.date+" فرق "+m(r.diff)).join(" | ")}</p>`:""}</div>
-<div class="card" style="margin-top:14px"><h3 id="cntcard">جرد الصندوق</h3><p>الرصيد حسب الدفتر الآن: <b>${mm(net(o,"1110"))}</b></p><div class="row">${[200,100,50,20,10,5,1,0.5,0.25].map(d=>`<label>${d}<input id="dn${String(d).replace(".","_")}" type="number" min="0" style="width:6ch"></label>`).join("")}<label>أو الإجمالي يدوياً<input id="cm" type="number" step="0.01"></label><button class="btn g" onclick="AC.cnt()">تسجيل الجرد</button></div>${db.cnt.length?tbl(["التاريخ","المعدود","حسب الدفتر","الفرق",""],db.cnt.slice().reverse().slice(0,8).map(x=>[D(x.date),m(x.counted),m(x.expected),`<span class="${Math.abs(x.diff)<0.005?"ok":"bad"}">${m(x.diff)}</span>`,x.post?"مُسجَّل":(Math.abs(x.diff)<0.005?"مطابق":`<button class="btn s" onclick="AC.cpost(${x.id})">تسجيل الفرق</button>`)]),null,[1,2,3]):""}</div>
+<div class="card" style="margin-top:14px"><h3 id="cntcard">جرد الصندوق</h3><p>الرصيد حسب الدفتر الآن: <b>${mm(net(o,"1110"))}</b></p><div class="row">${[200,100,50,20,10,5,1,0.5,0.25].map(d=>`<label>${d}<input id="dn${String(d).replace(".","_")}" type="number" min="0" style="width:6ch"></label>`).join("")}<label>أو الإجمالي يدوياً<input id="cm" type="number" step="0.01"></label><button class="btn g" onclick="AC.cnt()">تسجيل الجرد</button></div>${db.cnt.length?tbl(["التاريخ","المعدود","حسب الدفتر","الفرق",""],db.cnt.slice().reverse().slice(0,8).map(x=>[hsLocalPostingDay(x.date)||HSL("غير مؤكد","Unknown"),m(x.counted),m(x.expected),`<span class="${Math.abs(x.diff)<0.005?"ok":"bad"}">${m(x.diff)}</span>`,x.post?"مُسجَّل":(Math.abs(x.diff)<0.005?"مطابق":hsPostingDateState(x.date)==='closed'?HSL('فترة مقفولة، الفرق غير مرحّل','Period closed, variance not posted'):hsPostingDateState(x.date)==='unverified'?HSL('راجع تاريخ الجرد','Review count date'):`<button class="btn s" onclick="AC.cpost(${x.id})">تسجيل الفرق</button>`)]),null,[1,2,3]):""}</div>
 <div class="card" style="margin-top:14px"><h3>تسجيل مصروف</h3><div class="row"><label>التاريخ<input id="ed" type="date" value="${td()}"></label><label>البند<select id="ec">${EXC.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select></label><label>المبلغ${TX()?" (بدون ضريبة)":""}<input id="ea" type="number" step="0.01"></label>${TX()?`<label>ضريبة مدخلات<input id="ev" type="number" step="0.01" value="0"></label>`:""}<label>الدفع من${sel("em")}</label>${__ccLabel("ecc")}<label>ملاحظة<input id="en"></label><button class="btn g" onclick="AC.exp()">حفظ</button></div>${lst("exp",x=>esc((AN[x.acc]||"")+" "+(x.note||"")))}</div>
 <div class="card" style="margin-top:14px"><h3>رأس المال والمسحوبات</h3><div class="row"><label>التاريخ<input id="qd" type="date" value="${td()}"></label><label>النوع<select id="qk"><option value="capital">إضافة رأس مال</option><option value="draw">مسحوبات المالك</option></select></label><label>المبلغ<input id="qa" type="number" step="0.01"></label><label>الحساب${sel("qm")}</label><label>ملاحظة<input id="qn"></label><button class="btn g" onclick="AC.eqd()">حفظ</button></div>${lst("eq",x=>(x.kind=="capital"?"رأس مال ":"مسحوبات ")+esc(x.note||""))}</div>
 <div class="card" style="margin-top:14px"><h3>دفعة لمورد</h3><div class="row"><label>المورد<select id="ss">${sup.map(n=>`<option value="${esc(n)}">${esc(n)} (${window.hsSLs?window.hsSLs(so[n]||0):"مستحق "+m(so[n]||0)})</option>`).join("")}</select></label><label>التاريخ<input id="sd" type="date" value="${td()}"></label><label>المبلغ<input id="sa" type="number" step="0.01"></label><label>من${sel("sm")}</label><button class="btn g" onclick="AC.sp()">حفظ</button></div>${lst("spay",x=>esc(x.sup))}</div>
