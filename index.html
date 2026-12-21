@@ -1828,10 +1828,43 @@ orig(){if(db.liveOpeningAdjustment?.native?.legacyAssets||db.liveOpeningAdjustme
 stv(){stK=$("#stk").value;stA=$("#sta").value;stB=$("#stb").value;R.acc()},
 stp(){const h=stmtHTML(stK,stA,stB);$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2>${esc(db.settings.name)}</h2>${db.settings.phone?"هاتف: "+esc(db.settings.phone)+"<br>":""}${db.settings.tax&&TX()?"الرقم الضريبي: "+esc(db.settings.tax):""}</div>${h}<p style="margin-top:30px">تاريخ الإصدار: ${td()}</p></div>`;setTimeout(()=>print(),100)},
 rb(){recBank=$("#rbk").value;recDate=$("#rdt").value;recBal=$("#rbl").value;recSel=null;R.acc()},
-rtog(k){recSel[k]=!recSel[k];R.acc()},
-rsave(){const o=recData();if(Math.abs(o.diff)>0.005&&!confirm("الفرق لم يصبح صفراً. حفظ الحالة على أي حال؟"))return;o.lines.forEach(x=>{if(recSel[x.k])db.cleared[x.k]=recDate;else delete db.cleared[x.k]});db.recon.push({id:Date.now(),bank:recBank,date:recDate,statement:r2(+recBal),diff:r2(o.diff)});save();recSel=null;R.acc()}};
-function recData(){const L=LG(),ls=[];for(const e of L.J)for(const l of e.lines)if(l.a==recBank&&D(e.d)<=recDate)ls.push({e,l,k:l.k});if(!recSel){recSel={};ls.forEach(x=>{if(db.cleared[x.k])recSel[x.k]=true})}const cl=ls.filter(x=>recSel[x.k]),un=ls.filter(x=>!recSel[x.k]);const glb=sm(ls,x=>x.l.dr-x.l.cr),clb=sm(cl,x=>x.l.dr-x.l.cr);return{lines:ls,glb,clb,dep:sm(un,x=>x.l.dr),wd:sm(un,x=>x.l.cr),diff:r2((+recBal||0)-clb)}}
-function recHTML(){if(!recBank)return "";const o=recData();return `<h4 style="margin:12px 0 6px">حركات ${esc(AN[recBank])} حتى ${recDate} (علّم الحركات الظاهرة في كشف البنك)</h4>`+tbl(["مطابق","التاريخ","المرجع","البيان","إيداع (مدين)","سحب (دائن)"],o.lines.map(x=>[`<input type="checkbox" ${recSel[x.k]?"checked":""} onchange="AC.rtog('${x.k}')">`,D(x.e.d),x.e.ref,esc(x.e.memo||""),x.l.dr?m(x.l.dr):"",x.l.cr?m(x.l.cr):""]),null,[4,5])+`<div class="kpi" style="margin-top:10px"><div>رصيد الدفتر<b>${mm(o.glb)}</b></div><div>إيداعات غير ظاهرة بالبنك<b>${m(o.dep)}</b></div><div>سحوبات غير ظاهرة بالبنك<b>${m(o.wd)}</b></div><div>رصيد كشف البنك المُدخل<b>${m(+recBal||0)}</b></div><div>الفرق (كشف البنك − الحركات المطابقة)<b class="${Math.abs(o.diff)<0.005?"ok":"bad"}">${m(o.diff)}</b></div></div><p class="${Math.abs(o.diff)<0.005?"ok":"bad"}">${Math.abs(o.diff)<0.005?"المطابقة سليمة: رصيد البنك = الحركات المعلَّمة":"يوجد فرق: راجع الحركات أو سجّل رسوماً بنكية/إيداعاً غير مسجل"}</p><button class="btn g" onclick="AC.rsave()">حفظ المطابقة</button>`}
+rtog(k){const o=recData(),x=o.lines.find(z=>z.k===k);if(!x||o.readOnly||x.pinned)return;recSel[k]=!recSel[k];R.acc()},
+rsave(){if(!window.__hsAccPerm?.('rec'))return;const o=recData();if(o.readOnly||!Number.isFinite(Number(recBal))||recBal==='')return;
+ if(Math.abs(o.diff)>0.005&&!confirm("الفرق لم يصبح صفراً. حفظ الحالة على أي حال؟"))return;
+ const now=recData();if(now.readOnly||o.context!==now.context)return;
+ const next={...(db.cleared||{})};
+ for(const x of now.lines){if(x.pinned)continue;if(recSel[x.k]){if(!x.matched)next[x.k]=recDate;}else if(x.matched===recDate)delete next[x.k];}
+ db.cleared=next;db.recon.push({id:Date.now(),bank:recBank,date:recDate,statement:r2(+recBal),diff:r2(now.diff)});save();recSel=null;R.acc()}};
+function reportValidIsoDay(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const n=reportDayNumber(value);return Number.isFinite(n)&&new Date(n*86400000).toISOString().slice(0,10)===value;
+}
+function recData(){
+ const today=D(new Date()),valid=reportValidIsoDay(recDate)&&recDate<=today&&CASHA.includes(recBank)&&recBank!=='1110';
+ if(!valid)return {lines:[],readOnly:true,invalid:true};
+ const L=LG(),bank=[],stored=db.cleared||{};
+ for(const e of L.J)for(const l of e.lines)if(l.a===recBank)bank.push({e,l,k:l.k,day:D(e.d)});
+ const keys=new Set(),dupes=new Set();for(const x of bank){if(keys.has(x.k))dupes.add(x.k);keys.add(x.k);}
+ const reportAfter=(db.recon||[]).some(r=>String(r.bank)===recBank&&reportValidIsoDay(r.date)&&r.date>recDate);
+ const laterMatch=bank.some(x=>reportValidIsoDay(stored[x.k])&&stored[x.k]>=x.day&&stored[x.k]>recDate);
+ const closed=!!db.settings?.lockTo&&recDate<=db.settings.lockTo,readOnly=reportAfter||laterMatch||closed||dupes.size>0;
+ const lines=bank.filter(x=>x.day<=recDate).map(x=>{const key=x.k,val=stored[key],known=reportValidIsoDay(val)&&val>=x.day&&!dupes.has(key);return {...x,matched:known&&val<=recDate?val:'',pinned:known&&val<recDate,unknown:!!val&&!known};});
+ if(!recSel){recSel=Object.create(null);lines.forEach(x=>{recSel[x.k]=!!x.matched;});}
+ const isChecked=x=>x.pinned||(readOnly?!!x.matched:!!recSel[x.k]);
+ const cl=lines.filter(isChecked),un=lines.filter(x=>!isChecked(x));
+ const glb=sm(lines,x=>x.l.dr-x.l.cr),clb=sm(cl,x=>x.l.dr-x.l.cr);
+ return {lines,isChecked,glb,clb,dep:sm(un,x=>x.l.dr),wd:sm(un,x=>x.l.cr),diff:r2((+recBal||0)-clb),readOnly,closed,dupes:dupes.size,context:JSON.stringify([recBank,recDate,recBal,lines.map(x=>[x.k,x.matched,x.unknown,isChecked(x)])])};
+}
+function recHTML(){
+ if(!recBank)return "";
+ const o=recData(),H=HSL18;
+ if(o.invalid)return '<p class="bad">'+H('اختار حساب وتاريخ كشف صحيح لا يتجاوز النهارده.','Choose an account and a valid statement date no later than today.')+'</p>';
+ let warn='';
+ if(o.readOnly)warn+='<p class="low" id="hs-rec-read-only">'+(o.closed?H('التاريخ في فترة مقفولة؛ المطابقة للعرض فقط.','This date is in a locked period; reconciliation is read-only.'):o.dupes?H('فيه مراجع حركات متكررة؛ العرض فقط لحين مراجعتها.','Duplicate movement identifiers; view only until reviewed.'):H('فيه مطابقة محفوظة بتاريخ أحدث. التاريخ ده للعرض فقط عشان ما نغيّرش سجل المطابقات.','A later reconciliation exists. This historical view is read-only to preserve the reconciliation record.'))+'</p>';
+ if(o.lines.some(x=>x.unknown))warn+='<p class="low">'+H('فيه مطابقات قديمة بلا تاريخ موثوق. مش محسوبة كمطابقة هنا لحد ما تراجعها مع كشف البنك.','Some older matches lack a reliable date. They are excluded from matched amounts until reviewed against the bank statement.')+'</p>';
+ const checked=o.lines.map(x=>{const state=o.isChecked(x),lock=o.readOnly||x.pinned,ev=(!lock?' data-rec-key="'+esc(x.k)+'" onchange="AC.rtog(this.dataset.recKey)"':' disabled');return ['<input type="checkbox"'+(state?' checked':'')+ev+'>',x.day,esc(x.e.ref),esc(x.e.memo||''),x.l.dr?m(x.l.dr):'',x.l.cr?m(x.l.cr):''];});
+ return `<h4 style="margin:12px 0 6px">${H('حركات','Movements for')} ${esc(AN[recBank])} ${H('حتى','through')} <bdi dir="ltr" style="white-space:nowrap">${recDate}</bdi></h4>`+warn+tbl([H('مطابق','Matched'),H('التاريخ','Date'),H('المرجع','Reference'),H('البيان','Description'),H('إيداع (مدين)','Deposit (debit)'),H('سحب (دائن)','Withdrawal (credit)')],checked,null,[4,5])+kp([[H('رصيد الدفتر','Book balance'),mm(o.glb)],[H('إيداعات غير ظاهرة بالبنك','Deposits in transit'),m(o.dep)],[H('سحوبات غير ظاهرة بالبنك','Withdrawals not on statement'),m(o.wd)],[H('رصيد كشف البنك المُدخل','Entered statement balance'),m(+recBal||0)],[H('الفرق (كشف البنك − الحركات المطابقة)','Difference (statement − matched items)'),m(o.diff)]])+`<p class="${Math.abs(o.diff)<0.005?'ok':'bad'}">${Math.abs(o.diff)<0.005?H('لا يوجد فرق بعد المطابقة.','No difference after reconciliation.'):H('يوجد فرق. راجع الحركات وكشف البنك قبل تسجيل أي تسوية.','A difference remains. Compare the entries and bank statement before posting any adjustment.')}</p>`+(o.readOnly?'':'<button class="btn g" onclick="AC.rsave()">'+H('حفظ المطابقة','Save reconciliation')+'</button>');
+}
 function journalCenterPicker(v=''){
  const add=window.__hsAccPerm?.('costcenters')?`<details class="jv-more"><summary>${HSL('إضافة مركز تكلفة من هنا','Add a cost center here')}</summary><div class="jv-add"><label class="jv-field">${HSL('اسم المركز','Center name')}<input id="jccn" maxlength="80" autocomplete="off"></label><button type="button" class="btn s" onclick="AC.jrnCenterAdd()">${HSL('إضافة واختيار','Add and select')}</button></div><p id="jccstate" role="status" class="jv-status"></p></details>`:'';
  return `<section class="jv-panel jv-centre" aria-labelledby="jv-centre-title"><h4 class="jv-title" id="jv-centre-title">${HSL('مركز التكلفة (اختياري)','Cost center (optional)')}</h4><div class="jv-centre-grid"><label class="jv-field">${HSL('اختيار المركز','Choose center')}<select id="jcc">${journalCenterOptions(v)}</select></label><p class="jv-help">${HSL('مركز واحد للقيد كله. الاختيار لا يغيّر المدين أو الدائن.','One center for the whole entry. Debit and credit are unchanged.')}</p></div>${add}</section>`;
@@ -2128,71 +2161,104 @@ NAME.im=HSL18('حركة الأصناف (كارت صنف)','Item movement (item c
 SRC.im=HSL18('حركة كل صنف في الفترة: توريد ومشتريات، مبيعات، مرتجعات، إلغاءات فواتير وتسويات الجرد، مع الرصيد الافتتاحي والختامي المستخلصين من الرصيد الحالي.','Movement of each item in the period: receipts, sales, returns, voids and count adjustments, with opening and closing balances derived from current stock.');
 var imSel='';
 window.XR.imsel=function(v){imSel=v;R.rpt()};
-function imMoves(code,name){
+// Historical quantity depends on assignable source movements. Do not duplicate a name-only movement across SKUs.
+function imSourceEvidence(prods){
+ const named=new Map(),skus=new Set(prods.map(p=>String(p.code))),bySku=new Map(),unknown=[],reversal=db.openingStockReversal;
+ for(const p of prods){const label=String(p.name||'').trim(),set=named.get(label)||new Set();set.add(String(p.code));named.set(label,set);}
+ const oldLabel=(name,prefixes)=>{const text=String(name||'').trim();for(const p of prefixes)if(text.startsWith(p))return text.slice(p.length).trim();return '';};
+ const day=d=>reportValidIsoDay(d)?d:D(d);
+ function add(row,name,type,q,adjustment=false){
+  if(!Number.isFinite(q)||Math.abs(q)<1e-9)return;
+  const d=day(row.date),given=row.code??row.sku??row.itemCode,key=given==null?'':String(given).trim(),candidates=named.get(String(name||'').trim())||new Set();
+  const movement={d,t:type,ref:pbEsc(row.sup||''),qin:Math.max(0,q),qout:Math.max(0,-q),adjustment,ts:Date.parse(row.date)||0,legacy:!key};
+  if(key&&!skus.has(key))return; // Known archived SKU cannot belong to a different live SKU.
+  if(!reportValidIsoDay(d)||!key&&candidates.size!==1){unknown.push({...movement,candidates:key?new Set([key]):candidates});return;}
+  const k=key||[...candidates][0],list=bySku.get(k)||[];list.push(movement);bySku.set(k,list);
+ }
+ for(const row of db.purchases||[]){const q=Number(row.qty);add(row,row.name,q<0?HSL18('مرتجع مشتريات','Purchase return'):HSL18('توريد / شراء','Receipt / purchase'),q);}
+ for(const g of db.adj||[]){
+  const q=Number(g.qty);if(!Number.isFinite(q)||!q)continue;
+  if(g.kind==='open'){
+   const matched=(reversal?.items||[]).filter(it=>String(it.sourceId)===String(g.id)&&it.sourceDate===g.date&&Number(it.qty)===q&&it.name&&g.name==='رصيد افتتاحي: '+it.name);
+   if(matched.length===1)continue; // The signed reversal renders both its exact paired legs.
+   const review=String(g.id).startsWith('live-opening-');
+   add(g,oldLabel(g.name,['رصيد افتتاحي:','Opening inventory:','Opening stock:']),review?HSL18('فرق افتتاحي مراجع','Reviewed opening adjustment'):HSL18('رصيد مخزون افتتاحي','Opening inventory'),q,review);
+  }else if(g.kind==='count'){
+   add(g,oldLabel(g.name,['تعديل رصيد:','Stock adjustment:','حذف صنف:','Delete item:']),HSL18('تسوية جرد','Count adjustment'),q,true);
+  }
+ }
+ return {bySku,unknown};
+}
+function imMoves(code,name,evidence){
  var mv=[];
- (db.purchases||[]).forEach(function(r){if(r.name!=name)return;var q=+r.qty||0;if(!q)return;mv.push({d:pbDk(r.date),t:q>0?HSL18('توريد / شراء','Receipt / purchase'):HSL18('مرتجع مشتريات','Purchase return'),ref:pbEsc(r.sup||''),qin:q>0?q:0,qout:q<0?-q:0,ts:new Date(r.date).getTime()||0})});
+ for(const x of evidence.bySku.get(String(code))||[])mv.push(x);
  (db.sales||[]).forEach(function(s){(s.lines||[]).forEach(function(l){if(String(l.code)!=String(code))return;var q=+l.qty||0;if(!q)return;mv.push({d:pbDk(s.date),t:HSL18('بيع','Sale'),ref:HSL18('فاتورة ','Invoice ')+(s.no||''),qin:0,qout:q,ts:new Date(s.date).getTime()||0})})});
  (db.vsales||[]).forEach(function(s){(s.lines||[]).forEach(function(l){if(String(l.code)!=String(code))return;var q=+l.qty||0;if(!q)return;mv.push({d:pbDk(s.date),t:HSL18('بيع (فاتورة ألغيت)','Sale (voided invoice)'),ref:HSL18('فاتورة ','Invoice ')+(s.no||''),qin:0,qout:q,ts:new Date(s.date).getTime()||0});mv.push({d:pbDk(s.vd),t:HSL18('إلغاء فاتورة','Invoice void'),ref:HSL18('فاتورة ','Invoice ')+(s.no||''),qin:q,qout:0,ts:new Date(s.vd).getTime()||0})})});
  (db.returns||[]).forEach(function(r){(r.lines||[]).forEach(function(l){if(String(l.code)!=String(code))return;var q=+l.qty||0;if(!q)return;mv.push({d:pbDk(r.date),t:HSL18('مرتجع بيع','Sales return'),ref:HSL18('مرتجع ','Return ')+(r.no||''),qin:q,qout:0,ts:new Date(r.date).getTime()||0})})});
- (db.adj||[]).forEach(function(g){if(g.kind!="count")return;if(g.name!=(HSL18('تعديل رصيد: ','Stock adjustment: ')+name))return;var q=+g.qty||0;if(!q)return;mv.push({d:pbDk(g.date),t:HSL18('تسوية جرد','Count adjustment'),ref:'',qin:q>0?q:0,qout:q<0?-q:0,ts:new Date(g.date).getTime()||0})});
- (db.adj||[]).forEach(function(g){if(g.kind!=='open'||!String(g.id).startsWith('live-opening-')||String(g.code)!==String(code))return;var q=+g.qty||0,v=+g.val||0;if(!q&&!v)return;mv.push({d:g.date,t:HSL18('فرق افتتاحي مراجع','Reviewed opening adjustment'),ref:'',qin:q>0?q:0,qout:q<0?-q:0,adjustment:true,ts:new Date(g.date+'T12:00:00Z').getTime()||0})});
- const sr=db.openingStockReversal, item=sr?.items?.find(r=>String(r.sku)===String(code));
- if(item){mv.push({d:pbDk(item.sourceDate),t:HSL18('رصيد مخزون افتتاحي','Opening inventory'),ref:'',qin:item.qty,qout:0,ts:new Date(item.sourceDate).getTime()||0});mv.push({d:sr.asOf,t:HSL18('عكس مخزون افتتاحي','Opening inventory reversal'),ref:'',qin:0,qout:item.qty,adjustment:true,ts:new Date(sr.asOf+'T12:00:00Z').getTime()||0});}
+ const sr=db.openingStockReversal;
+ for(const item of sr?.items||[]){if(String(item.sku)!==String(code))continue;
+  mv.push({d:D(item.sourceDate),t:HSL18('رصيد مخزون افتتاحي','Opening inventory'),ref:'',qin:item.qty,qout:0,ts:new Date(item.sourceDate).getTime()||0});
+  mv.push({d:D(sr.asOf),t:HSL18('عكس مخزون افتتاحي','Opening inventory reversal'),ref:'',qin:0,qout:item.qty,adjustment:true,ts:new Date(sr.asOf+'T12:00:00Z').getTime()||0});
+ }
  return mv;
 }
-function imAgg(code,name,a,b){
- var mv=imMoves(code,name),open=0,after=0,per={qin:0,qout:0,adj:0},lines=[];
+function imAgg(code,name,a,b,evidence){
+ var mv=imMoves(code,name,evidence),after=0,per={qin:0,qout:0,adj:0},lines=[];
+ const relevant=x=>!reportValidIsoDay(x.d)||x.d>=a, affected=x=>!x.candidates.size||x.candidates.has(String(code));
+ const uncertain=evidence.unknown.some(x=>affected(x)&&relevant(x)),estimated=mv.some(x=>x.legacy&&x.d>=a);
  mv.forEach(function(x){
   if(x.d>b){after+=x.qin-x.qout}
   else if(x.d>=a){per.qin+=x.qin;per.qout+=x.qout;if(x.adjustment||x.t==HSL18('تسوية جرد','Count adjustment'))per.adj+=x.qin-x.qout;lines.push(x)}
  });
- return{lines:lines,after:after,per:per};
+ return{lines:lines,after:after,per:per,uncertain,estimated};
 }
 X.im=function(a,b){
- var prods=db.products||[];
+ var prods=db.products||[],evidence=imSourceEvidence(prods),na=HSL18('غير متاح','Unavailable');
+ const unassigned=evidence.unknown.filter(x=>!reportValidIsoDay(x.d)||x.d>=a),fmt=n=>String(Math.round(n*1000)/1000);
+ const unassignedIn=unassigned.filter(x=>reportValidIsoDay(x.d)&&x.d>=a&&x.d<=b);
+ const warn=unassigned.length?'<p class="low" id="hs-im-unassigned">'+HSL18('حركات مخزون بدون كود يمكن تأكيده أو بتاريخ غير صالح: ','Stock movements without a verifiable SKU or valid date: ')+unassigned.length+'. '+HSL18('الحركات دي غير موزّعة، والأرصدة التاريخية المتأثرة مش متاحة بدل التخمين. الرصيد الحالي ثابت.','These movements are unassigned. Affected historical balances are withheld rather than guessed. Current stock is unchanged.')+(unassignedIn.length?' '+HSL18('في الفترة: وارد غير موزع ','In period: unassigned receipts ')+fmt(sm(unassignedIn,x=>x.qin))+HSL18('، منصرف غير موزع ','; unassigned issues ')+fmt(sm(unassignedIn,x=>x.qout))+'.':'')+'</p>':'';
  var sel='<div class="row" style="margin-bottom:10px"><label>'+HSL18('الصنف','Item')+'<select onchange="XR.imsel(this.value)"><option value="">'+HSL18('كل الأصناف - ملخص','All items - summary')+'</option>'
   +prods.map(function(p){return '<option value="'+pbEsc(String(p.code))+'"'+(imSel==String(p.code)?' selected':'')+'>'+pbEsc(p.name)+' ('+pbEsc(String(p.code))+')</option>'}).join('')+'</select></label></div>';
- var foot='<p style="font-size:12px;color:#5c6b7d">'+HSL18('الرصيد الافتتاحي والختامي مستخلصان من الرصيد الحالي والحركات الموثقة (فواتير، مرتجعات، إلغاءات، تسويات جرد). إعادة تسمية صنف تفصل حركات الشراء والتسويات المسجلة باسمه القديم، والأصناف المحذوفة لا تظهر.','Opening and closing balances are derived from current stock and documented movements (invoices, returns, voids, count adjustments). Renaming an item splits purchases and adjustments recorded under its old name; deleted items are not shown.')+'</p>';
+ var foot='<p style="font-size:12px;color:#5c6b7d">'+HSL18('الأرصدة التاريخية محسوبة من الرصيد الحالي والحركات الموثقة. السجلات القديمة من غير كود بتتربط تقديريًا لو الاسم مطابق لصنف واحد بس، وبيتوضح ده. تغيير الاسم أو حذف الأصناف ممكن يخلي التاريخ غير قابل لإعادة الحساب.','Historical balances are derived from current stock and recorded movements. Older entries without a code are estimated only when exactly one current item matches the name, and are identified as such. Renamed or deleted items can make history unrecoverable.')+'</p>';
+
  if(imSel){
   var p=null;prods.forEach(function(x){if(String(x.code)==imSel)p=x});
   if(!p){imSel='';return sel+'<p class="low">'+HSL18('الصنف غير موجود','Item not found')+'</p>'}
-  var g=imAgg(p.code,p.name,a,b),open=(+p.stock||0)-g.after-g.per.qin+g.per.qout;
-  var bal=open,rows=g.lines.sort(function(x,y){return x.d.localeCompare(y.d)||Number(!!x.adjustment)-Number(!!y.adjustment)||x.ts-y.ts}).map(function(x){bal+=x.qin-x.qout;return [x.d,x.t,x.ref,x.qin?String(x.qin):'-',x.qout?String(x.qout):'-',String(Math.round(bal*1000)/1000)]});
-  var k=[[HSL18('رصيد أول الفترة','Opening balance'),String(Math.round(open*1000)/1000)],[HSL18('إجمالي الوارد','Total in'),String(g.per.qin)],[HSL18('إجمالي المنصرف','Total out'),String(g.per.qout)],[HSL18('رصيد آخر الفترة','Closing balance'),String(Math.round((open+g.per.qin-g.per.qout)*1000)/1000)],[HSL18('الرصيد الحالي','Current stock'),String(p.stock)]];
+  var g=imAgg(p.code,p.name,a,b,evidence),open=(+p.stock||0)-g.after-g.per.qin+g.per.qout;
+  var bal=open,rows=g.lines.sort(function(x,y){return x.d.localeCompare(y.d)||Number(!!x.adjustment)-Number(!!y.adjustment)||x.ts-y.ts}).map(function(x){bal+=x.qin-x.qout;return [x.d,x.t,x.ref,x.qin?String(x.qin):'-',x.qout?String(x.qout):'-',g.uncertain?na:fmt(bal)]});
+  var k=[[HSL18('رصيد أول الفترة','Opening balance'),g.uncertain?na:fmt(open)],[HSL18('إجمالي الوارد','Total in'),String(g.per.qin)],[HSL18('إجمالي المنصرف','Total out'),String(g.per.qout)],[HSL18('رصيد آخر الفترة','Closing balance'),g.uncertain?na:fmt(open+g.per.qin-g.per.qout)],[HSL18('الرصيد الحالي','Current stock'),String(p.stock)]];
   var h='<h3 style="margin:6px 0">'+pbEsc(p.name)+' ('+pbEsc(String(p.code))+')</h3>';
   h+='<p>'+HSL18('الفترة من','Period')+' '+a+' '+HSL18('إلى','to')+' '+b+'</p>';
   h+=kp(k);
   if(!rows.length)h+='<p class="low">'+HSL18('لا توجد حركات للصنف في الفترة المختارة','No movements for this item in the selected period')+'</p>';
   else h+='<div style="overflow-x:auto">'+tbl([HSL18('التاريخ','Date'),HSL18('النوع','Type'),HSL18('المستند','Document'),HSL18('وارد','In'),HSL18('منصرف','Out'),HSL18('الرصيد','Balance')],rows)+'</div>';
-  return sel+h+foot;
+  return sel+warn+h+(g.estimated?imLegacyNote():'')+foot;
  }
  var data=prods.map(function(p){
-  var g=imAgg(p.code,p.name,a,b);
+  var g=imAgg(p.code,p.name,a,b,evidence);
   var open=(+p.stock||0)-g.after-g.per.qin+g.per.qout;
   var close=open+g.per.qin-g.per.qout;
-  return{p:p,open:open,per:g.per,close:close,moved:g.lines.length>0};
- }).filter(function(x){return x.moved||Math.abs(x.open)>0.0001||(+x.p.stock||0)!=0});
+  return{p:p,open:open,per:g.per,close:close,moved:g.lines.length>0,uncertain:g.uncertain,estimated:g.estimated};
+ }).filter(function(x){return x.uncertain||x.moved||Math.abs(x.open)>0.0001||(+x.p.stock||0)!=0});
  var tIn=0,tOut=0,tAdj=0;data.forEach(function(x){tIn+=x.per.qin;tOut+=x.per.qout;tAdj+=x.per.adj});
  var h=kp([[HSL18('أصناف لها حركة','Items with movement'),String(data.filter(function(x){return x.moved}).length)],[HSL18('إجمالي الوارد','Total in'),String(Math.round(tIn*1000)/1000)],[HSL18('إجمالي المنصرف','Total out'),String(Math.round(tOut*1000)/1000)],[HSL18('صافي تسويات الجرد','Net count adjustments'),String(Math.round(tAdj*1000)/1000)]]);
- if(!data.length)return sel+h+'<p class="low">'+HSL18('لا توجد أصناف أو حركات في الفترة المختارة','No items or movements in the selected period')+'</p>'+foot;
+ if(!data.length)return sel+warn+h+'<p class="low">'+HSL18('لا توجد أصناف أو حركات في الفترة المختارة','No items or movements in the selected period')+'</p>'+foot;
  data.sort(function(x,y){return (y.per.qin+y.per.qout)-(x.per.qin+x.per.qout)});
  h+='<div style="overflow-x:auto">'+tbl([HSL18('الكود','Code'),HSL18('الصنف','Item'),HSL18('رصيد أول','Opening'),HSL18('وارد','In'),HSL18('منصرف','Out'),HSL18('تسويات','Adjustments'),HSL18('رصيد آخر','Closing'),HSL18('قيمة المخزون الحالي','Current stock value')],
-  data.map(function(x){return[pbEsc(String(x.p.code)),pbEsc(x.p.name),String(Math.round(x.open*1000)/1000),x.per.qin?String(x.per.qin):'-',x.per.qout?String(x.per.qout):'-',x.per.adj?String(Math.round(x.per.adj*1000)/1000):'-',String(Math.round(x.close*1000)/1000),m((+x.p.stock||0)*(+x.p.cost||0))]}),
+  data.map(function(x){return[pbEsc(String(x.p.code)),pbEsc(x.p.name),x.uncertain?na:fmt(x.open),x.per.qin?String(x.per.qin):'-',x.per.qout?String(x.per.qout):'-',x.per.adj?String(Math.round(x.per.adj*1000)/1000):'-',x.uncertain?na:fmt(x.close),m((+x.p.stock||0)*(+x.p.cost||0))]}),
   [HSL18('الإجمالي','Total'),'','',String(Math.round(tIn*1000)/1000),String(Math.round(tOut*1000)/1000),String(Math.round(tAdj*1000)/1000),'','']);
  h+='</div>';
- return sel+h+foot;
+ return sel+warn+h+(data.some(x=>x.estimated)?imLegacyNote():'')+foot;
 };
+function imLegacyNote(){return '<p class="low">'+HSL18('بعض الحركات القديمة اتربطت تقديريًا بالاسم المطابق الوحيد، من غير كود محفوظ.','Some older movements were matched provisionally by unique name, without a stored SKU.')+'</p>';}
 NAME.pc=HSL18('مقارنة الفترات','Period comparison');
 SRC.pc=HSL18('مقارنة نتائج الفترة المختارة بالفترة السابقة لها بنفس المدة: المبيعات والمرتجعات والتكلفة والمصروفات والأرباح، من القيود المرحلة.','Compares the selected period with the previous period of equal length: sales, returns, cost, expenses and profit, from posted entries.');
 X.pc=function(a,b){
- var L=LG(),p=PL(L,a,b);
- var n=Math.round((new Date(b)-new Date(a))/864e5)+1;
- var pe=pbDk(new Date(new Date(a)-864e5)),ps=pbDk(new Date(new Date(a)-n*864e5));
- var q=PL(L,ps,pe);
- var nS=(db.sales||[]).filter(function(s){var d=pbDk(s.date);return d>=a&&d<=b}).length;
- var nR=(db.returns||[]).filter(function(s){var d=pbDk(s.date);return d>=a&&d<=b}).length;
- var oS=(db.sales||[]).filter(function(s){var d=pbDk(s.date);return d>=ps&&d<=pe}).length;
- var oR=(db.returns||[]).filter(function(s){var d=pbDk(s.date);return d>=ps&&d<=pe}).length;
+ if(!reportValidIsoDay(a)||!reportValidIsoDay(b)||a>b)return fsDateError();
+ const L=LG(),p=PL(L,a,b),start=reportDayNumber(a),n=reportDayNumber(b)-start+1;
+ const day=i=>new Date(i*86400000).toISOString().slice(0,10),pe=day(start-1),ps=day(start-n),q=PL(L,ps,pe);
+ const nS=hsReportSales(a,b).issues.length,oS=hsReportSales(ps,pe).issues.length;
+ const countReturns=(x,y)=>db.returns.filter(r=>D(r.date)>=x&&D(r.date)<=y).length,nR=countReturns(a,b),oR=countReturns(ps,pe);
  function cell(cur,prv,dir){
   var ch=cur-prv,pct=Math.abs(prv)>0.004?(ch/Math.abs(prv)*100):0;
   var pctS=Math.abs(prv)>0.004?(Math.abs(pct)>=1000?Math.round(pct):Math.round(pct*10)/10)+'%':'—';
@@ -2339,28 +2405,29 @@ X.gp=function(a,b){
 NAME.sf=HSL18('التنبؤ بالمبيعات','Sales forecast');
 SRC.sf=HSL18('توقع صافي المبيعات للأشهر الثلاثة القادمة من الأشهر المكتملة داخل الفترة المختارة: متوسط بين الاتجاه الخطي ومتوسط آخر 3 أشهر. الأشهر الجزئية (ومنها الشهر الجاري) تظهر منفصلة ولا تدخل في الحساب. تقدير إحصائي وليس ضماناً.','Forecast of net sales for the next three months from the complete months inside the selected period: average of the linear trend and the 3-month moving average. Partial months (including the current one) are shown separately and excluded from the computation. A statistical estimate, not a guarantee.');
 X.sf=function(a,b){
- var A=new Date(a+"T12:00:00"),B=new Date(b+"T12:00:00");
- if(isNaN(A)||isNaN(B)||B<A)return "<p class='low'>"+HSL18('اختر فترة صحيحة','Choose a valid period')+"</p>";
- var S=(db.sales||[]).filter(function(s){var d=pbDk(s.date);return d>=a&&d<=b});
- var RT=(db.returns||[]).filter(function(r){var d=pbDk(r.date);return d>=a&&d<=b});
- var bk=[],y=A.getFullYear(),mo=A.getMonth();
- while(new Date(y,mo,1)<=B){
-  var fD=pbDk(new Date(y,mo,1)),lD=pbDk(new Date(y,mo+1,0));
-  bk.push({k:y+"-"+String(mo+1).padStart(2,"0"),v:0,part:(a>fD)||(b<lD)});
-  mo++;if(mo>11){mo=0;y++}
+ const today=D(new Date()),requested=b;
+ if(!reportValidIsoDay(a)||!reportValidIsoDay(b)||a>b||a>today)return '<p class="low">'+HSL18('اختار فترة صحيحة تبدأ في النهارده أو قبله.','Choose a valid period starting no later than today.')+'</p>';
+ if(b>today)b=today;
+ const {issues:S,voids:V}=hsReportSales(a,b),RT=db.returns.filter(r=>D(r.date)>=a&&D(r.date)<=b);
+ const labelMonth=i=>Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0');
+ const monthIndex=k=>Number(k.slice(0,4))*12+Number(k.slice(5,7))-1;
+ const bk=[],endMonth=monthIndex(b);
+ for(let i=monthIndex(a);i<=endMonth;i++){
+  const k=labelMonth(i),year=Math.floor(i/12),month=i%12+1,last=new Date(Date.UTC(year,month,0)).getUTCDate();
+  const first=k+'-01',finish=k+'-'+String(last).padStart(2,'0');
+  bk.push({k,v:0,part:a>first||b<finish||k===today.slice(0,7)});
  }
  bk.forEach(function(u){
-  S.forEach(function(s){if(pbDk(s.date).slice(0,7)==u.k)u.v+=(+s.sub||0)-(+s.disc||0)});
-  RT.forEach(function(r){if(pbDk(r.date).slice(0,7)==u.k)u.v-=(+r.sub||0)});
+  S.forEach(function(s){if(D(s.date).slice(0,7)==u.k)u.v+=(+s.sub||0)-(+s.disc||0)});
+  V.forEach(function(s){if(D(s.vd).slice(0,7)==u.k)u.v-=(+s.sub||0)-(+s.disc||0)});
+  RT.forEach(function(r){if(D(r.date).slice(0,7)==u.k)u.v-=(+r.sub||0)});
  });
  while(bk.length>1&&Math.abs(bk[0].v)<0.004)bk.shift();
  if(!bk.length||bk.every(function(u){return Math.abs(u.v)<0.004}))
   return '<p class="low">'+HSL18('لا توجد مبيعات موثقة في الفترة المختارة - وسّع الفترة لبناء التنبؤ','No documented sales in the selected period - widen the period to build a forecast')+'</p>';
  var cc=bk.filter(function(u){return!u.part});
  var n=cc.length,vals=cc.map(function(u){return u.v});
- const labelMonth=i=>Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0');
- const monthIndex=k=>Number(k.slice(0,4))*12+Number(k.slice(5,7))-1;
- const firstFuture=B.getFullYear()*12+B.getMonth()+1, fMonths=[firstFuture,firstFuture+1,firstFuture+2];
+ const firstFuture=endMonth+1,fMonths=[firstFuture,firstFuture+1,firstFuture+2];
  function fp(v){return (Math.round(v*10)/10).toFixed(1)+'%'}
  var avg=null,slope=0,trLbl=HSL18('غير كافٍ للقياس','not enough data'),f=null;
  if(n>=1){
@@ -2382,7 +2449,7 @@ X.sf=function(a,b){
  var pool=n?cc:bk;
  var best=pool.reduce(function(x,y){return y.v>x.v?y:x});
  var bestLbl=best.k+' ('+m(best.v)+')'+(best.part?' '+HSL18('(جزئي)','(partial)'):'');
- var h=kp([[f?HSL18('التوقع لشهر ','Forecast for ')+labelMonth(fMonths[0]):HSL18('المتوقع للشهر القادم','Next month forecast'),f?m(f[0]):'—'],[HSL18('متوسط المبيعات الشهري (المكتملة)','Average complete-month sales'),avg===null?'—':m(avg)],[HSL18('الاتجاه الشهري','Monthly trend'),trLbl],[HSL18('أفضل شهر','Best month'),bestLbl]]);
+ var h=(requested>b?'<p class="low">'+HSL18('الفعلي محسوب لحد آخر يوم متاح: ','Actuals stop at the last available day: ')+'<bdi dir="ltr">'+b+'</bdi></p>':'')+kp([[f?HSL18('التوقع لشهر ','Forecast for ')+labelMonth(fMonths[0]):HSL18('المتوقع للشهر القادم','Next month forecast'),f?m(f[0]):'—'],[HSL18('متوسط المبيعات الشهري (المكتملة)','Average complete-month sales'),avg===null?'—':m(avg)],[HSL18('الاتجاه الشهري','Monthly trend'),trLbl],[HSL18('أفضل شهر','Best month'),bestLbl]]);
  if(!n)h+='<p class="low">'+HSL18('لا توجد أشهر مكتملة في الفترة المختارة - التنبؤ يحتاج شهراً مكتملاً واحداً على الأقل. الشهر الجاري الجزئي ظاهر في الجدول لكنه لا يدخل في الحساب؛ وسّع الفترة لتشمل أشهراً مكتملة أو انتظر اكتمال الشهر.','There are no complete months in the selected period - the forecast needs at least one complete month. The current partial month is shown in the table but excluded from the computation; widen the period to include complete months or wait for the month to end.')+'</p>';
  else if(n==1)h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('شهر مكتمل واحد فقط في الفترة - لا يمكن قياس الاتجاه، والتنبؤ معروض بقيمة ذلك الشهر.','Only one complete month in the period - no trend can be measured, and the forecast is shown at that month value.')+'</p>';
  var all=bk.map(function(u){return{k:u.k,v:u.v,f:0,part:u.part}});
@@ -2398,7 +2465,7 @@ X.sf=function(a,b){
    if(!u.f&&!u.part){var ai=cc.findIndex(function(x){return x.k==u.k});if(ai>0&&Math.abs(cc[ai-1].v)>0.004)prev=(u.v-cc[ai-1].v)/Math.abs(cc[ai-1].v)*100;prev=prev==='—'?'—':(prev>0?'+':'')+fp(prev)}
    return[u.k,typ,u.f?'<span style="color:#0a6fb8;font-weight:700">'+m(u.v)+'</span>':m(u.v),prev]
   }),null,[2,3])+'</div>';
- h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('التنبؤ = متوسط بين الاتجاه الخطي ومتوسط آخر 3 أشهر، محسوب من الأشهر المكتملة فقط داخل الفترة المختارة (صافي المبيعات الموثق: فواتير البيع ناقص المرتجعات). الأشهر الجزئية - مثل الشهر الجاري - تظهر منفصلة ولا تدخل في الاتجاه أو المتوسط. تقدير إحصائي يساعد في التخطيط وليس ضماناً للمبيعات المستقبلية.','Forecast = average of the linear trend and the last-3-month average, computed from complete months only inside the selected period (documented net sales: invoices minus returns). Partial months - such as the current one - are shown separately and excluded from the trend and average. A statistical estimate to aid planning, not a guarantee of future sales.')+'</p>';
+ h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('التنبؤ = متوسط بين الاتجاه الخطي ومتوسط آخر 3 أشهر، محسوب من الأشهر المكتملة فقط داخل الفترة المختارة (صافي المبيعات الموثّق: الفواتير في تاريخ إصدارها، ناقص المرتجعات والإلغاءات في تواريخها). الأشهر الجزئية - مثل الشهر الجاري - تظهر منفصلة ولا تدخل في الاتجاه أو المتوسط. تقدير إحصائي يساعد في التخطيط وليس ضماناً للمبيعات المستقبلية.','Forecast = average of the linear trend and the last-3-month average, computed from complete months only inside the selected period (documented net sales: invoices at issue, less returns and voids on their own dates). Partial months - such as the current one - are shown separately and excluded from the trend and average. A statistical estimate to aid planning, not a guarantee of future sales.')+'</p>';
  return h;
 };
 NAME.cfp=HSL18('التدفقات النقدية المتوقعة','Projected cash flow');
