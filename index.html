@@ -62,7 +62,7 @@ function legacyAssetValues(plan,through){
 function through(entry, now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:entry.zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(now);}
  window.HSLegacyAssets=Object.freeze({futureAssetCharges,values:legacyAssetValues,through});
 })();</script>
-<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797864958";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797865113";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -349,6 +349,90 @@ window.HSAggregate=Object.freeze({bucket:aggregateBucket,canLock:aggregateLockSa
  @media(max-width:355px){#hbar .hs-av-slot{inline-size:30px;block-size:30px}#hbar .r{gap:4px}#hbar #hsDays{max-inline-size:56px!important;max-width:56px!important}#hbar .out{padding-inline:5px}}
 }
 @media print {#hbar #hsPill{display:none!important}}
+</style>
+<style data-hs-invoice-screen>
+/* On-screen invoice entry only. Archive, print and existing field/action order are unchanged. */
+@media screen{#main .card:has(#sc,#hp-lines) :is(input,select,textarea,button,small,strong){font-family:inherit}}
+@media screen{
+ #main:has(#sc)>.card{padding:clamp(12px,2vw,20px);border-radius:14px;max-inline-size:1260px;margin-inline:auto}
+ #main .card:has(#hp-lines){max-inline-size:1260px;margin-inline:auto}
+ #main .card:has(#sc,#hp-lines)>h3{font-size:clamp(17px,1.4vw,21px);font-weight:800;line-height:1.4;color:#123254;margin-block:0 13px}
+ #main .card:has(#sc,#hp-lines) :is(label,.hp-dim){line-height:1.5;letter-spacing:normal}
+ #main .row:has(#sc){display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:start;gap:8px;padding:12px;background:#f2f7fc;border:1px solid #dae6f1;border-radius:12px;margin-block:0 13px}
+ #main .row:has(#sc)>label:has(#sc){min-width:0;width:100%;grid-column:1;gap:4px;font-size:14px;font-weight:700;color:#294967}
+ #main .row:has(#sc) #sc{width:100%;min-width:0!important;min-height:44px;border-color:#c0d2e6;background:white;font-size:16px}
+ #main .row:has(#sc)>button{align-self:start;min-height:44px;min-width:44px;margin-block-start:25px;box-sizing:border-box}
+ #main .row:has(#sc)>button.g{padding-inline:18px}
+ #main .row:has(#sc)>:not(button,label){grid-column:1/-1}
+ #main .row:has(#sc) #scm:empty{display:none}
+ #main .card:has(#sc) .pos-h3{display:grid!important;grid-template-columns:1.25fr 1fr 1fr;gap:8px!important}
+ #main .card:has(#sc) .pos-h3>label{min-width:0;font-weight:700;color:#294967}
+ #main .card:has(#sc) :is(#cn,#cu,#cph2,#pm2,#pd){width:100%!important;min-width:0!important;min-height:44px;font-size:16px}
+ #main .row:has(#sc) :is(label:has(#cn),label:has(#pd)){min-width:0;color:#294967}
+ #main .row:has(#sc) :is(#scw,#scp){min-width:0}
+ #main #scw #scp{position:static;inset:auto;margin-block-start:3px;max-height:160px;overflow:auto;box-shadow:none;background:white;z-index:auto}
+ #main #scw #scp .pi{min-height:44px;white-space:normal;overflow-wrap:anywhere;gap:8px}
+ #main #cart .hp-one label,#main #hp-lines .hp-one label{font-size:14px;font-weight:700;color:#294967}
+ #main #hp-lines .hp-one :is(input,select,.hp-cchip),#main #cart .hp-one :is(input,.hp-cchip){min-height:42px;font-size:15px;font-variant-numeric:tabular-nums}
+ #main #hp-lines .hp-row,#main #cart .hp-row{margin:0 0 10px;background:#fbfdff;border-color:#d5e2ef}
+ #main #hp-lines .hp-rm,#main #cart .hp-rm{min-height:42px;margin:0;align-self:end;white-space:nowrap}
+ #main .card:has(#hp-lines)>.hp-grid{gap:12px;grid-template-columns:minmax(0,1fr)}
+ #main .card:has(#hp-lines) .hp-grid label{color:#294967;font-size:14px;font-weight:700}
+ #main .card:has(#hp-lines) :is(#hp-sup-choice,#hp-pay,#hp-date,#hp-ext,#hp-notes){min-height:44px;font-size:16px}
+ #main #hp-notes{padding:8px 10px;border:1px solid #c7d6e8;border-radius:9px;background:#f8fbff;resize:vertical;line-height:1.45}
+ #main #hp-lines{margin-block-start:14px}
+ #main #hp-lines .hp-one{grid-template-columns:minmax(140px,1fr) minmax(160px,1.48fr) minmax(66px,.55fr) minmax(82px,.8fr) minmax(70px,.65fr) minmax(55px,.55fr) auto;gap:8px;min-width:0}
+ #main .card:has(#hp-lines) :is(#hp-add,#hp-new-prod,#hp-post),#main #cart>button.g{min-height:44px;margin-block-start:6px}
+ #main #hp-total{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:12px 0;padding:10px;background:#edf5fc;color:#274966;font-variant-numeric:tabular-nums;line-height:1.35}
+ #main .card:has(#hp-lines)>div:has(>#hp-new-prod){display:inline;margin:0 7px 0 0!important}
+ #main .card:has(#hp-lines)>div:has(>#hp-prod-form:not([hidden])){display:block;margin:8px 0!important}
+ #main #hp-total:empty,#main #hp-error:empty{display:none}
+ #main #hp-total .hs-inv-sum{min-width:0;display:grid;gap:3px;padding:8px 10px;background:white;border:1px solid #dae6f1;border-radius:8px;word-break:normal;overflow-wrap:anywhere}
+ #main #hp-total .hs-inv-sum small{font-size:13px;font-weight:700}
+ #main #hp-total .hs-inv-sum strong{font-size:clamp(16px,1.6vw,22px);color:#123254;unicode-bidi:isolate}
+ #main #hp-total .hs-inv-sum:last-child{background:#dfedf9;border-color:#b3cce5}
+ #main #cart >.hp-summary{background:#edf5fc;padding:12px;border-radius:10px;color:#244661;font-size:14px}
+ @media(max-width:1000px){
+  #main #hp-lines .hp-one{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+  #main #hp-lines .hp-one>label:nth-child(1){grid-column:span 2}
+  #main #hp-lines .hp-one>label:nth-child(2){grid-column:span 4}
+  #main #hp-lines .hp-one>label:nth-child(3),#main #hp-lines .hp-one>label:nth-child(5){grid-column:span 1}
+  #main #hp-lines .hp-one>label:nth-child(4){grid-column:span 2}
+  #main #hp-lines .hp-one>label:nth-child(6){grid-column:span 1}
+ }
+ @media(max-width:580px){
+  #main .row:has(#sc){grid-template-columns:repeat(2,minmax(0,1fr));padding:9px}
+  #main .row:has(#sc)>label:has(#sc){grid-column:1/-1}
+  #main .row:has(#sc)>button{margin:0;width:100%}
+  #main .card:has(#sc) .pos-h3{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important}
+  #main .card:has(#sc) .pos-h3>label:has(#cu){grid-column:1/-1}
+  #main .card:has(#hp-lines) .hp-grid3{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #main .card:has(#hp-lines) .hp-grid3>label:has(#hp-sup-choice){grid-column:1/-1}
+  #main #hp-lines .hp-row{padding:9px}
+  #main #hp-lines .hp-one{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+  #main #hp-lines .hp-one>label:nth-child(1){grid-column:1/4;grid-row:1}
+  #main #hp-lines .hp-one>label:nth-child(2){grid-column:4/7;grid-row:1}
+  #main #hp-lines .hp-one>label:nth-child(3){grid-column:1/3;grid-row:2}
+  #main #hp-lines .hp-one>label:nth-child(4){grid-column:3/5;grid-row:2}
+  #main #hp-lines .hp-one>label:nth-child(5){grid-column:5/7;grid-row:2}
+  #main #hp-lines .hp-one>label:nth-child(6){grid-column:1/5;grid-row:3}
+  #main #hp-lines .hp-one>.hp-rm{grid-column:5/7;grid-row:3;justify-self:stretch}
+  #main #hp-lines .hp-one :is(input,select,.hp-cchip),#main #cart .hp-one :is(input,.hp-cchip){min-height:44px;font-size:16px}
+  #main #hp-lines .hp-one button,#main #cart .hp-one .hp-rm{min-height:44px;min-width:44px}
+  #main #cart .hp-one{min-width:0;gap:6px;grid-template-columns:repeat(6,minmax(0,1fr))}
+  #main #cart .hp-one>label:nth-child(1){grid-column:1/3;grid-row:1}
+  #main #cart .hp-one>label:nth-child(2){grid-column:3/7;grid-row:1}
+  #main #cart .hp-one>label:nth-child(3){grid-column:1/3;grid-row:2}
+  #main #cart .hp-one>label:nth-child(4){grid-column:3/5;grid-row:2}
+  #main #cart .hp-one>label:nth-child(5){grid-column:5/7;grid-row:2}
+  #main #cart .hp-one>label:nth-child(6){grid-column:1/5;grid-row:3}
+  #main #cart .hp-one>.hp-rm{grid-column:5/7;grid-row:3}
+  #main #hp-total{gap:5px;padding:7px}
+  #main #hp-total .hs-inv-sum{padding:7px 5px}
+  #main #hp-total .hs-inv-sum small{font-size:12px}
+  #main #cart>button.g,#main .card:has(#hp-lines) #hp-post{width:100%}
+ }
+}
 </style>
 </head><body><style>
 #land{display:none;position:fixed;inset:0;z-index:9000;overflow:auto;background:#f4f7fc;color:#0e1b33;font-family:'Cairo','Montserrat',Tahoma,Arial,sans-serif;direction:rtl;-webkit-overflow-scrolling:touch}
@@ -4002,7 +4086,7 @@ function sum(rows,f){return rows.reduce((a,r)=>a+f(r),0)}
 function main(html){q('#main').innerHTML=html}
 
 const style=document.createElement('style');style.textContent=`.hp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hp-grid label{display:block;min-width:0;margin:0}.hp-grid [hidden]{display:none!important}.hp-grid :is(select,input,textarea){display:block;min-width:0;width:100%}.hp-wide{grid-column:1/-1}.hp-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hp-grid3 label{display:block;min-width:0;margin:0}.hp-grid3 :is(select,input){display:block;min-width:0;width:100%}@media(max-width:380px){.hp-grid3{gap:4px}.hp-grid3 :is(select,input,.scb){padding:8px 3px;font-size:12px}}.hp-tools{display:flex;gap:8px;flex-wrap:wrap}.hp-tools .btn{min-height:42px}.hp-row{border:1px solid #d8e3ef;border-radius:12px;padding:12px;margin:12px 0}.hp-row .btn{margin-top:8px}.hp-summary{background:#eef5fc;padding:12px;border-radius:8px;line-height:1.8}.hp-history{padding:0;list-style:none}.hp-history li{padding:8px 0;border-bottom:1px solid #dee6ee}.hp-history button{width:100%;text-align:start;white-space:normal}.hp-paper{color:#132d4b;background:white;line-height:1.7;overflow-wrap:anywhere}.hp-paper h2,.hp-paper h3{margin:0}.hp-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 0}.hp-table{overflow-x:auto}.hp-paper table{width:100%;min-width:560px;border-collapse:collapse}.hp-paper th{background:#eaf2fa}.hp-paper :is(th,td){text-align:start;padding:8px 6px;border-bottom:1px solid #cedae6}.hp-paper td:not(:first-child){white-space:nowrap}.hp-note{white-space:pre-wrap}.hp-dim{color:#486179}.hp-danger{color:#862529}.hp-row{overflow-x:auto;position:relative}.hp-row.hp-more::after{content:"";position:absolute;top:0;bottom:0;left:0;width:28px;pointer-events:none;background:linear-gradient(to right,rgba(255,255,255,.96),rgba(255,255,255,0))}.hp-one{display:grid;grid-template-columns:1fr 1.5fr .5fr .85fr .65fr .7fr auto;gap:6px;align-items:end;min-width:600px}.hp-one label{display:block;min-width:0;margin:0;font-size:11px;color:#486179}.hp-one :is(select,input){display:block;min-width:0;width:100%;padding:7px 6px;font-size:13px}.hp-one .hp-cchip{display:flex;align-items:center;min-height:34px;padding:7px 6px;border:1px solid #d8e3ef;border-radius:10px;font-size:13px;background:#f7fafd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:480px){.hp-one{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}.hp-one label:nth-child(2){grid-column:1/-1;grid-row:2}.hp-one label:nth-child(1){grid-column:1/-1;grid-row:1}}.hp-row .btn.hp-rm{margin:0 0 1px;padding:8px 10px}@media print{#print .hp-paper{font:12px Cairo,Tahoma,sans-serif;max-width:100%;margin:0;padding:0}#print .hp-table{overflow:visible}#print .hp-paper table{width:100%;min-width:0!important}#print .hp-paper tr{break-inside:avoid}#print .hp-paper thead{display:table-header-group}#print .hp-summary{break-inside:avoid}}`;document.head.append(style);
-function update(){const list=draft.lines.map(cents),cur=db.settings.cur, good=list.every(x=>[x.net,x.tax].every(Number.isSafeInteger));q('#hp-total').textContent=good?`${L('بعد الخصم','After discount')}: ${asMoney(sum(list,x=>x.net),cur)} | ${L('الضريبة','VAT')}: ${asMoney(sum(list,x=>x.tax),cur)} | ${L('الإجمالي','Total')}: ${asMoney(sum(list,x=>x.total),cur)}`:''}
+function update(){const list=draft.lines.map(cents),cur=db.settings.cur, good=list.every(x=>[x.net,x.tax].every(Number.isSafeInteger));const node=q('#hp-total');node.replaceChildren();if(!good)return;for(const [label,value] of [[L('بعد الخصم','After discount'),asMoney(sum(list,x=>x.net),cur)],[L('الضريبة','VAT'),asMoney(sum(list,x=>x.tax),cur)],[L('الإجمالي','Total'),asMoney(sum(list,x=>x.total),cur)]]){const cell=document.createElement('span'),name=document.createElement('small'),amount=document.createElement('strong');cell.className='hs-inv-sum';name.textContent=label;amount.textContent=value;cell.append(name,amount);node.append(cell)}}
 function bind(id,obj,k){q('#'+id).oninput=ev=>{obj[k]=ev.target.value;update()}}
 function lines(){const root=q('#hp-lines');root.innerHTML=draft.lines.map((r,i)=>{const p=r.newProduct||db.products.find(p=>String(p.code)===r.code);const clr=(()=>{if(!p)return'';const s=(p.name||'').split(' - ');if(s.length<3)return'';const m=s[s.length-2].trim(),CL='أبيض|أسود|أحمر|أزرق|أخضر|أصفر|برتقالي|بني|وردي|روز|رمادي|بيج|كحلي|سماوي|موف|بنفسجي|ذهبي|فضي|نبيتي|زيتي|عنابي|تركواز|بمبي|لبني|شفاف|white|black|red|blue|green|yellow|orange|brown|pink|rose|gray|grey|beige|navy|purple|violet|gold|golden|silver|maroon|olive|turquoise';return CL.split('|').includes(m.toLowerCase())?m:''})();return `<div class="hp-row"><div class="hp-one"><label>${L('الكود','Code')}<span style="display:flex;gap:4px;align-items:center"><input id="hp-codex${i}" inputmode="numeric" autocomplete="off" placeholder="—" value="${e(r.code||'')}" ${r.newProduct?'disabled':''} style="flex:1;min-width:0"><button class="btn s" type="button" style="flex:none;padding:7px 9px;margin:0" ${r.newProduct?'disabled':''} title="${L('مسح باركود الصنف بالكاميرا','Scan item barcode with camera')}" onclick="event.preventDefault();event.stopPropagation();window.__hpScanRow=${i};camScan('hpline')">📷</button></span></label><label>${L('الصنف','Item')} ${i+1}<select id="hp-code${i}" ${r.newProduct?'disabled':''}>${r.newProduct?opt(r.code,r.newProduct.name+' · '+L('صنف جديد','New product'),true):opt('',L('اختار الصنف','Select an item'))}${db.products.map(p=>opt(String(p.code),p.name+' · '+p.code,String(p.code)===r.code)).join('')}</select></label><label>${L('الكمية','Quantity')}<input id="hp-qty${i}" type="number" min="0.000001" step="any" value="${e(r.qty)}"></label><label>${L('تكلفة الوحدة','Unit cost')}<input id="hp-cost${i}" type="number" min="0" step="any" value="${e(r.cost)}"></label><label>${L('الخصم','Discount')}<input id="hp-disc${i}" type="number" min="0" step="0.01" value="${e(r.discount)}"></label><label>${L('اللون','Color')}<span class="hp-cchip" id="hp-color${i}">${clr?e(clr):'—'}</span></label><button class="btn s r hp-rm" id="hp-remove${i}" type="button">${L('حذف','Del')}</button></div>${r.newProduct?`<p class="hp-dim" style="margin:8px 0 0;overflow-wrap:anywhere">${e(r.newProduct.name)}</p>`:''}${p?.ser?`<label style="display:block;margin-top:8px">${L('السيريالات (اختياري)، رقم في كل سطر','Serials (optional), one per line')}<small class="hp-dim" style="display:block">${L('السيريال، IMEI، تاريخ الضمان (YYYY-MM-DD)','Serial, IMEI, warranty date (YYYY-MM-DD)')}</small><textarea id="hp-ser${i}" rows="3" style="width:100%">${e(r.serials)}</textarea></label>`:''}</div>`}).join('');draft.lines.forEach((r,i)=>{q('#hp-code'+i).onchange=ev=>{r.code=ev.target.value;r.serials='';const p=db.products.find(p=>String(p.code)===r.code);r.cost=p?String(p.cost):'';lines()};const cx=q('#hp-codex'+i),commit=()=>{const v=cx.value.trim();if(!v){cx.value=r.code||'';return}const p=db.products.find(x=>String(x.code)===v);if(p){r.code=String(p.code);r.serials='';r.cost=String(p.cost);lines()}else{cx.value=r.code||'';alert(HSL("الباركود ده مش مسجل كصنف عندك","No product with this barcode"))}};cx.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();commit()}});cx.onchange=()=>commit();bind('hp-qty'+i,r,'qty');bind('hp-cost'+i,r,'cost');bind('hp-disc'+i,r,'discount');if(q('#hp-ser'+i))bind('hp-ser'+i,r,'serials');call('hp-remove'+i,()=>{draft.lines.splice(i,1);lines()})});root.querySelectorAll('.hp-row').forEach(rw=>{const t=()=>rw.classList.toggle('hp-more',(rw.scrollWidth-rw.clientWidth-Math.abs(rw.scrollLeft))>4);rw.onscroll=t;t()});update()}
 /* sidebar entries under المشتريات, like the Sales family */
