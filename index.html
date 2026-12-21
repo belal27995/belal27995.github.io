@@ -976,22 +976,40 @@ for(const l of lines){const p=db.products.find(x=>x.code==l.code);if(p)backStock
 const st=db.settings;$("#print").innerHTML=`<div class="inv ${st.paper}"><div style="text-align:center"><h2>${esc(st.name)}</h2><h3>إشعار مرتجع رقم ${r.no}</h3></div>على فاتورة رقم ${n}<br>التاريخ: ${new Date(r.date).toLocaleString("ar-EG")}<table style="width:100%"><tr><th>الصنف</th><th>كمية</th><th>سعر</th></tr>${lines.map(l=>`<tr><td>${esc(l.name)}</td><td>${l.qty}</td><td>${m(l.price)}</td></tr>`).join("")}</table><hr>${TX()?`قبل الضريبة: ${m(r.sub)}<br>الضريبة: ${m(r.vat)}<br>`:""}<b>قيمة المرتجع: ${m(r.total)} ${st.cur}</b></div>`;
 alert("تم تسجيل المرتجع");R.ret();setTimeout(()=>print(),100)}
 // ---- reports
+function hsReportSales(a,b){
+ const inPeriod=d=>{const day=dk(d);return day>=a&&day<=b},issues=[],voids=[];
+ for(const s of [...(db.sales||[]),...(db.vsales||[])]){
+  if(inPeriod(s.date))issues.push(s);
+  if(s.vd&&inPeriod(s.vd))voids.push(s);
+ }
+ return {issues,voids};
+}
 let rf="",rt="";
 R.rep=()=>{const t=new Date().toLocaleDateString("en-CA");if(!rf)rf=rt=t;
-const S=db.sales.filter(s=>dk(s.date)>=rf&&dk(s.date)<=rt),RT=db.returns.filter(r=>dk(r.date)>=rf&&dk(r.date)<=rt),PY=db.payments.filter(p=>dk(p.date)>=rf&&dk(p.date)<=rt);
+const {issues:S,voids:V}=hsReportSales(rf,rt),RT=db.returns.filter(r=>dk(r.date)>=rf&&dk(r.date)<=rt),PY=db.payments.filter(p=>dk(p.date)>=rf&&dk(p.date)<=rt);
 const sum=(a,f)=>a.reduce((x,y)=>x+f(y),0);
-const gross=sum(S,s=>s.total),gv=sum(S,s=>s.vat),rtot=sum(RT,r=>r.total),rv=sum(RT,r=>r.vat);
-const pr=sum(S,s=>s.sub-(+s.disc||0)-sum(s.lines,l=>(+l.cost||0)*l.qty))-sum(RT,r=>r.sub-sum(r.lines,l=>(+l.cost||0)*l.qty));
-const cash=sum(S,s=>paidOf(s))+sum(PY,p=>p.amount)-sum(RT.filter(r=>r.mode=="cash"),r=>r.total);
-const days={};S.forEach(s=>{const d=dk(s.date);(days[d]=days[d]||{n:0,t:0,v:0,r:0})&&(days[d].n++,days[d].t+=s.total,days[d].v+=s.vat)});RT.forEach(r=>{const d=dk(r.date);days[d]=days[d]||{n:0,t:0,v:0,r:0};days[d].r+=r.total});
-const items={};S.forEach(s=>s.lines.forEach(l=>{const o=items[l.name]=items[l.name]||{q:0,v:0,rq:0};o.q+=l.qty;o.v+=l.qty*l.price}));RT.forEach(r=>r.lines.forEach(l=>{const o=items[l.name]=items[l.name]||{q:0,v:0,rq:0};o.rq+=l.qty}));
+const gross=sum(S,s=>+s.total||0),canceled=sum(V,s=>+s.total||0),gv=sum(S,s=>+s.vat||0)-sum(V,s=>+s.vat||0),rtot=sum(RT,r=>r.total),rv=sum(RT,r=>r.vat);
+const profit=s=>s.sub-(+s.disc||0)-sum(s.lines,l=>(+l.cost||0)*l.qty);
+const issuedPaid=s=>Math.min(paidOf(s),s.total);
+const pr=sum(S,profit)-sum(V,profit)-sum(RT,r=>r.sub-sum(r.lines,l=>(+l.cost||0)*l.qty));
+const cash=sum(S,issuedPaid)-sum(V,issuedPaid)+sum(PY,p=>p.amount)-sum(RT.filter(r=>r.mode=="cash"),r=>r.total);
+const onAccount=s=>s.total-issuedPaid(s),netCredit=sum(S,onAccount)-sum(V,onAccount);
+const labelVoid=HSL('إلغاءات الفواتير','Invoice cancellations');
+const reportMoney=n=>`<bdi dir="ltr">${m(n)}</bdi>`;
+const days={};const day=d=>days[dk(d)]??=( {n:0,t:0,v:0,r:0,c:0} );
+S.forEach(s=>{const d=day(s.date);d.n++;d.t+=+s.total||0;d.v+=+s.vat||0;});
+V.forEach(s=>{const d=day(s.vd);d.c-=+s.total||0;d.v-=+s.vat||0;});
+RT.forEach(r=>{day(r.date).r+=+r.total||0;});
+const items=Object.create(null);const item=l=>items[l.name]??=({q:0,v:0,rq:0});
+for(const [docs,sign] of [[S,1],[V,-1]])for(const s of docs)for(const l of s.lines){const o=item(l);o.q+=sign*(+l.qty||0);o.v+=sign*l.qty*l.price;}
+RT.forEach(r=>r.lines.forEach(l=>{item(l).rq+=+l.qty||0;}));
 const dl=Object.keys(days).sort();const il=Object.entries(items).sort((a,b)=>b[1].v-a[1].v);
 $("#main").innerHTML=`<div class="card"><h3>تقرير بالتاريخ</h3><div class="row"><label>من<input id="rf" type="date" value="${rf}"></label><label>إلى<input id="rt" type="date" value="${rt}"></label><button class="btn" onclick="rf=$('#rf').value;rt=$('#rt').value;R.rep()">عرض</button><button class="btn s" onclick="rf=rt='${t}';R.rep()">اليوم</button><button class="btn" onclick="print()">طباعة التقرير</button></div></div>
-<div class="kpi"><div>إجمالي المبيعات${TX()?" (بالضريبة)":""}<b>${m(gross)}</b></div><div>المرتجعات<b>${m(rtot)}</b></div><div>صافي المبيعات<b>${m(gross-rtot)}</b></div>${TX()?`<div>ضريبة صافية مستحقة<b>${m(gv-rv)}</b></div>`:""}<div>الربح${TX()?" (قبل الضريبة)":""}<b>${m(pr)}</b></div><div>النقدية المحصلة<b>${m(cash)}</b></div><div>آجل في الفترة<b>${m(sum(S,s=>s.total-paidOf(s)))}</b></div><div>عدد الفواتير<b>${S.length}</b></div></div>
-<div class="card" style="margin-top:14px"><h3>حسب طريقة الدفع</h3><table><tr><th>الطريقة</th><th>الفواتير</th><th>المبلغ المحصل</th></tr>${Object.keys(PMN).map(k=>{const a=S.filter(x=>(x.pm||"cash")==k);return a.length?`<tr><td>${PMN[k]}</td><td>${a.length}</td><td>${m(sum(a,x=>paidOf(x)))}</td></tr>`:""}).join("")||"<tr><td colspan=3>لا توجد حركة</td></tr>"}</table></div>
-<div class="card" style="margin-top:14px"><h3>يومياً</h3><table><tr><th>اليوم</th><th>الفواتير</th><th>المبيعات</th>${TX()?"<th>الضريبة</th>":""}<th>المرتجعات</th></tr>${dl.map(d=>`<tr><td>${d}</td><td>${days[d].n}</td><td>${m(days[d].t)}</td>${TX()?`<td>${m(days[d].v)}</td>`:""}<td>${m(days[d].r)}</td></tr>`).join("")||"<tr><td colspan=5>لا توجد حركة</td></tr>"}</table></div>
-<div class="card"><h3>حسب الصنف</h3><table><tr><th>الصنف</th><th>الكمية المباعة</th><th>القيمة${TX()?" قبل الضريبة":""}</th><th>كمية المرتجع</th></tr>${il.map(([n,o])=>`<tr><td>${esc(n)}</td><td>${o.q}</td><td>${m(o.v)}</td><td>${o.rq}</td></tr>`).join("")||"<tr><td colspan=4>لا توجد حركة</td></tr>"}</table></div>`;
-$("#print").innerHTML=`<div class="inv a4"><h2>${esc(db.settings.name)} - تقرير من ${rf} إلى ${rt}</h2>المبيعات: ${m(gross)} | المرتجعات: ${m(rtot)} | الصافي: ${m(gross-rtot)} ${TX()?` | الضريبة الصافية: ${m(gv-rv)}`:""} | الربح: ${m(pr)}<table style="width:100%"><tr><th>اليوم</th><th>الفواتير</th><th>المبيعات</th><th>مرتجعات</th></tr>${dl.map(d=>`<tr><td>${d}</td><td>${days[d].n}</td><td>${m(days[d].t)}</td><td>${m(days[d].r)}</td></tr>`).join("")}</table><br><table style="width:100%"><tr><th>الصنف</th><th>كمية</th><th>قيمة</th></tr>${il.map(([n,o])=>`<tr><td>${esc(n)}</td><td>${o.q}</td><td>${m(o.v)}</td></tr>`).join("")}</table></div>`};
+<div class="kpi"><div>إجمالي المبيعات${TX()?" (بالضريبة)":""}<b>${reportMoney(gross)}</b></div><div>المرتجعات<b>${reportMoney(rtot)}</b></div>${V.length?`<div>${labelVoid}<b>${reportMoney(-canceled)}</b></div>`:""}<div>صافي المبيعات<b>${reportMoney(gross-rtot-canceled)}</b></div>${TX()?`<div>ضريبة صافية مستحقة<b>${reportMoney(gv-rv)}</b></div>`:""}<div>الربح${TX()?" (قبل الضريبة)":""}<b>${reportMoney(pr)}</b></div><div>النقدية المحصلة<b>${reportMoney(cash)}</b></div><div>آجل في الفترة<b>${reportMoney(netCredit)}</b></div><div>عدد الفواتير<b>${S.length}</b></div></div>
+<div class="card" style="margin-top:14px"><h3>حسب طريقة الدفع</h3><table><tr><th>الطريقة</th><th>الفواتير</th><th>المبلغ المحصل</th></tr>${Object.keys(PMN).map(k=>{const a=S.filter(x=>(x.pm||"cash")==k),v=V.filter(x=>(x.pm||"cash")==k);return a.length||v.length?`<tr><td>${PMN[k]}</td><td>${a.length}</td><td>${reportMoney(sum(a,issuedPaid)-sum(v,issuedPaid))}</td></tr>`:""}).join("")||"<tr><td colspan=3>لا توجد حركة</td></tr>"}</table></div>
+<div class="card" style="margin-top:14px"><h3>يومياً</h3><table><tr><th>اليوم</th><th>الفواتير</th><th>المبيعات</th>${TX()?"<th>الضريبة</th>":""}<th>المرتجعات</th>${V.length?`<th>${labelVoid}</th>`:""}</tr>${dl.map(d=>`<tr><td>${d}</td><td>${days[d].n}</td><td>${reportMoney(days[d].t)}</td>${TX()?`<td>${reportMoney(days[d].v)}</td>`:""}<td>${reportMoney(days[d].r)}</td>${V.length?`<td>${reportMoney(days[d].c)}</td>`:""}</tr>`).join("")||"<tr><td colspan=5>لا توجد حركة</td></tr>"}</table></div>
+<div class="card"><h3>حسب الصنف</h3><table><tr><th>الصنف</th><th>${V.length?HSL("صافي الكمية بعد الإلغاء","Quantity net of cancellations"):"الكمية المباعة"}</th><th>${V.length?HSL("القيمة بعد الإلغاء","Value net of cancellations"):"القيمة"}${TX()?" قبل الضريبة":""}</th><th>كمية المرتجع</th></tr>${il.map(([n,o])=>`<tr><td>${esc(n)}</td><td><bdi dir="ltr">${o.q}</bdi></td><td>${reportMoney(o.v)}</td><td>${o.rq}</td></tr>`).join("")||"<tr><td colspan=4>لا توجد حركة</td></tr>"}</table></div>`;
+$("#print").innerHTML=`<div class="inv a4"><h2>${esc(db.settings.name)} - تقرير من ${rf} إلى ${rt}</h2>المبيعات: ${reportMoney(gross)} | المرتجعات: ${reportMoney(rtot)}${V.length?` | ${labelVoid}: ${reportMoney(-canceled)}`:""} | الصافي: ${reportMoney(gross-rtot-canceled)} ${TX()?` | الضريبة الصافية: ${reportMoney(gv-rv)}`:""} | الربح: ${reportMoney(pr)}<table style="width:100%"><tr><th>اليوم</th><th>الفواتير</th><th>المبيعات</th><th>مرتجعات</th>${V.length?`<th>${labelVoid}</th>`:""}</tr>${dl.map(d=>`<tr><td>${d}</td><td>${days[d].n}</td><td>${reportMoney(days[d].t)}</td><td>${reportMoney(days[d].r)}</td>${V.length?`<td>${reportMoney(days[d].c)}</td>`:""}</tr>`).join("")}</table><br><table style="width:100%"><tr><th>الصنف</th><th>كمية</th><th>قيمة</th></tr>${il.map(([n,o])=>`<tr><td>${esc(n)}</td><td><bdi dir="ltr">${o.q}</bdi></td><td>${reportMoney(o.v)}</td></tr>`).join("")}</table></div>`};
 function hsHomeCurrency(value){const raw=String(value??'').trim(),key=raw.toUpperCase().replace(/[.\s]+/g,'');if(['EGP','E£','£E','جم','جنيهمصري'].includes(key))return 'EGP';if(['SAR','رس','ريالسعودي'].includes(key))return 'SAR';if(['AED','دإ','إد','درهمإماراتي','درهماماراتي'].includes(key))return 'AED';return raw}
 function hsRegionalReference(){const H=HSL,rows=[['مصر','Egypt','EGP',14,'https://portal.eta.gov.eg/sites/default/files/2026-08/law.no_.149.of_.2026.pdf'],['السعودية','Saudi Arabia','SAR',15,'https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx'],['الإمارات (تشمل دبي)','UAE (including Dubai)','AED',5,'https://tax.gov.ae/Datafolder/Files/Legislation/2025/Federal-Decree-Law-No-8-of-2017-and-amendments.pdf']];return '<details id="hs-region-reference" style="margin:6px 0 10px;padding:8px 10px;background:#f3f7fc;border-radius:8px;color:#344e6c;font-size:13px"><summary style="cursor:pointer;font-weight:700">'+H('مرجع نِسَب الضريبة حسب البلد','Standard VAT rates by country')+'</summary><table class="rt" style="width:100%;margin-top:6px"><thead><tr><th>'+H('البلد','Country')+'</th><th>'+H('العملة','Currency')+'</th><th>'+H('النسبة العامة','Standard rate')+'</th></tr></thead><tbody>'+rows.map(([ar,en,code,rate,url])=>'<tr><td>'+H(ar,en)+'</td><td><bdi>'+code+'</bdi></td><td><a target="_blank" rel="noopener noreferrer" href="'+url+'" aria-label="'+H('المصدر الرسمي: ','Official source: ')+H(ar,en)+'"><bdi>'+rate+'%</bdi></a></td></tr>').join('')+'</tbody></table><p style="margin:.4em 0 0">'+H('للمرجع فقط. العملة لا تحدد الضريبة، والنسبة العامة لا تنطبق على كل الحالات. لا تغيّر عملة الدفاتر الموجودة من غير مراجعة الأرصدة والفواتير القديمة.','Reference only. Currency does not set VAT, and the standard rate does not apply to every case. Do not change the currency of existing books without reviewing historic balances and invoices.')+'</p></details>'}
 R.set=()=>{const s=db.settings;$("#main").innerHTML=`<div class="card"><h3>الإعدادات</h3><div class="row"><label>اسم المحل<input id="sn" value="${esc(s.name)}"></label><label>الرقم الضريبي<input id="st" value="${esc(s.tax)}"></label><label>هاتف<input id="sp" value="${esc(s.phone)}"></label><label>العنوان<input id="sa" value="${esc(s.addr)}"></label></div>
@@ -1580,7 +1598,7 @@ function openItems(kind,b){
  const sales=cust?unique([...(db.sales||[]),...(db.vsales||[])],r=>r.no==null?null:'sale:'+r.no):null;
  const returns=cust?unique(db.returns||[],r=>r.no==null?null:'ret:'+r.no):null;
  if(cust)for(const c of db.customers)items.set(prefix+c.id,{n:c.name,iv:[],cr:0,linked:[]});else for(const n of partnerList())items.set(prefix+n,{n,iv:[],cr:0,linked:[]});
- // Net each journal entry per partner before aging it. Known sales returns can target only their original same-customer sale.
+ // Net each journal entry per partner before aging it. Known sales returns and voids can target only their original same-customer sale.
  for(const e of L.J){
   const day=D(e.d);if(day>b)continue;
   const per=new Map();for(const l of e.lines){if(l.a!==code||!items.has(l.p))continue;per.set(l.p,(per.get(l.p)||0)+(cust?l.dr-l.cr:l.cr-l.dr));}
@@ -1588,6 +1606,10 @@ function openItems(kind,b){
    const x=items.get(k),v=r2(n);
    if(v>0.004){x.iv.push({day,u:v,key:e.k,type:e.type});continue;}
    if(v>=-0.004)continue;
+   if(cust&&e.type==='sale'&&e.k?.startsWith('vsale:')){
+    const key=e.k.slice(1),original=sales.get(key);
+    if(original?.vd===e.d&&'c:'+original.cid===k&&D(original.date)<=day){x.linked.push({key,day:D(original.date),v:-v});continue;}
+   }
    const r=cust&&e.type==='return'?returns.get(e.k):null;
    const original=r?.sale!=null?sales.get('sale:'+r.sale):null;
    if(r?.mode==='account'&&'c:'+r.cid===k&&r.date===e.d&&original&&'c:'+original.cid===k&&D(original.date)<=day&&(!original.vd||D(original.vd)>b))x.linked.push({key:'sale:'+r.sale,day:D(original.date),v:-v});
@@ -1613,11 +1635,12 @@ X.ar=(a,b)=>agedHTML("c",b);X.ap=(a,b)=>agedHTML("s",b);
 function vsettleHTML(b){const me=window.__hsMe;if(!(me().admin||me().role=="accountant"))return"";const o=bals(LG(),b),out=-net(o,"2210"),inp=net(o,"1410"),nt=r2(out-inp);return `<div class="card" style="margin-top:12px"><h4>${HSL("تسوية وسداد الضريبة","VAT settlement and payment")}</h4><p>${HSL("مخرجات","Output")} ${m(out)} | ${HSL("مدخلات","Input")} ${m(inp)} | ${nt>=0?HSL("المستحق للسداد","Payable"):HSL("رصيد لصالحك (استرداد)","Refund due")} <b>${m(Math.abs(nt))}</b></p><div class="row"><label>${HSL("طريقة الدفع / القبض","Method")}<select id="vsm">${CASHA.map(c=>`<option value="${c}">${esc(AN[c])}</option>`).join("")}</select></label><label>${HSL("التاريخ","Date")}<input id="vsd" type="date" value="${new Date().toLocaleDateString("en-CA")}"></label><button class="btn" onclick="vsettleDo()">${HSL("تسجيل التسوية","Post settlement")}</button></div><small>${HSL("بيقفل حساب مخرجات ومدخلات الضريبة بالأرصدة المعروضة، ويسجل السداد (أو الاسترداد) من الحساب المختار.","Clears the output and input VAT accounts at the balances shown and records the payment (or refund) from the chosen account.")}</small></div>`}
 window.obalAdd=function(){if(localStorage.getItem('hs_pending_trial_only')==='1')return alert('اختار أولًا ميزان افتتاحي كامل أو ابدأ بدفاتر فاضية.');if(db.trial_opening){const k=$("#obk").value,d=$("#obd").value,id=k==='c'?$("#obcc").value:($("#obss").value||'').trim();if(d<=db.trial_opening.asOf||db.obal?.some(o=>String(o.id).startsWith('tb-')&&o.kind===k&&String(k==='c'?o.cid:o.sup)===String(id)))return alert('الرصيد ده يتراجع ضمن عملية الافتتاح السابقة، من غير تسجيله مرتين.');}const me=window.__hsMe;if(!(me().admin||me().role=="accountant"))return;const k=$("#obk").value,a=+$("#oba").value,dv=$("#obd").value;if(!(a>0))return alert(HSL("اكتب مبلغ أكبر من صفر","Enter an amount above zero"));if(!dv)return alert(HSL("اختر التاريخ","Choose a date"));const r={id:Date.now(),kind:k,date:window.LKD(dv+"T12:00:00"),amount:r2(a)};if(k=="c"){const c=$("#obcc").value;if(!c)return alert(HSL("اختر العميل","Choose a customer"));r.cid=isNaN(+c)?c:+c}else{const n=($("#obss").value||"").trim();if(!n)return alert(HSL("اختر المورد","Choose a supplier"));r.sup=n}if(!confirm(HSL("تسجيل رصيد افتتاحي بمبلغ ","Post opening balance of ")+m(r.amount)+" ?"))return;db.obal.push(r);save();R.acc()};
 window.__hsPA=pa;window.__hsPO=payOpts;window.vsettleDo=function(){const me=window.__hsMe;if(!(me().admin||me().role=="accountant"))return;const o=bals(LG()),out=r2(-net(o,"2210")),inp=r2(net(o,"1410"));if(Math.abs(out)<0.005&&Math.abs(inp)<0.005)return alert(HSL("مفيش ضريبة للتسوية","No VAT to settle"));const dv=$("#vsd").value;if(!dv)return alert(HSL("اختر التاريخ","Choose a date"));const iso=window.LKD(dv+"T12:00:00");if(!confirm(HSL("تسوية الضريبة: مخرجات ","Settle VAT: output ")+m(out)+HSL(" ومدخلات "," and input ")+m(inp)+HSL(". صافي "+(out>=inp?"السداد ":"الاسترداد "),". Net "+(out>=inp?"payment ":"refund "))+m(Math.abs(out-inp))+" ?"))return;(db.vpay=db.vpay||[]).push({id:Date.now(),date:iso,out:out,inp:inp,method:$("#vsm").value,note:""});save();R.rpt()};
-X.tx=(a,b)=>{const L=LG(),p=bals(L,b,a),all=bals(L,b),vo=-net(p,"2210")+sm((db.vpay||[]).filter(q=>D(q.date)>=a&&D(q.date)<=b),q=>q.out),vi=net(p,"1410")+sm((db.vpay||[]).filter(q=>D(q.date)>=a&&D(q.date)<=b),q=>q.inp);const oldT=Math.abs(net(all,"2210"))+Math.abs(net(all,"1410"))>0.004;if(!TX()&&!oldT)return `<div class="rn">الضريبة غير مفعّلة في الإعدادات ولا توجد ضريبة مسجلة.</div>`;const S=db.sales.filter(s=>D(s.date)>=a&&D(s.date)<=b),RT=db.returns.filter(r=>D(r.date)>=a&&D(r.date)<=b),P=db.purchases.filter(q=>D(q.date)>=a&&D(q.date)<=b),E=(db.exp||[]).filter(q=>D(q.date)>=a&&D(q.date)<=b),base=sm(S,s=>s.sub-(+s.disc||0)),rb=sm(RT,r=>r.sub);
+X.tx=(a,b)=>{const L=LG(),p=bals(L,b,a),all=bals(L,b),vo=-net(p,"2210")+sm((db.vpay||[]).filter(q=>D(q.date)>=a&&D(q.date)<=b),q=>q.out),vi=net(p,"1410")+sm((db.vpay||[]).filter(q=>D(q.date)>=a&&D(q.date)<=b),q=>q.inp);const oldT=Math.abs(net(all,"2210"))+Math.abs(net(all,"1410"))>0.004;const {issues:S,voids:V}=hsReportSales(a,b),RT=db.returns.filter(r=>D(r.date)>=a&&D(r.date)<=b),P=db.purchases.filter(q=>D(q.date)>=a&&D(q.date)<=b),E=(db.exp||[]).filter(q=>D(q.date)>=a&&D(q.date)<=b),base=sm(S,s=>s.sub-(+s.disc||0)),vb=sm(V,s=>s.sub-(+s.disc||0)),rb=sm(RT,r=>r.sub);
+ if(!TX()&&!oldT&&Math.abs(vo)+Math.abs(vi)<=0.004&&![...S,...V,...RT].some(q=>Number(q.vat)))return `<div class="rn">الضريبة غير مفعّلة في الإعدادات ولا توجد ضريبة مسجلة.</div>`;
  const recordedBase=r2(sm(P.filter(q=>pV(q)!==0),pC)+sm(E.filter(q=>Number(q.vat)),q=>Number(q.amount)||0));
  const unbased=r2(vi-sm(P,pV)-sm(E,q=>Number(q.vat)||0));
  const baseCaveat='<p>'+HSL18('أساس المدخلات هنا هو إجمالي مبالغ المشتريات والمصروفات التي سُجلت عليها ضريبة. لا يحدد الجزء الخاضع من مستند مختلط ولا أساس القيود اليدوية.','The input base sums the amounts of purchases and expenses with recorded VAT. It does not determine the taxable portion of a mixed document or a manual journal’s tax base.')+'</p>'+(unbased?'<p class="low">'+HSL18('ضريبة مدخلات دفترية من غير أساس مستند في التقرير: ','Input VAT in the ledger without a source-document base in this report: ')+m(unbased)+'</p>':'');
-return (TX()?"":`<div class="rn">الضريبة غير مفعّلة حالياً. الأرقام ضريبة مسجلة على عمليات سابقة.</div>`)+tbl(["البند","الأساس الخاضع","الضريبة"],[["مبيعات ("+S.length+" فاتورة)",m(base),m(sm(S,s=>+s.vat||0))],["مرتجعات المبيعات",m(-rb),m(-sm(RT,r=>+r.vat||0))],["<b>صافي ضريبة المخرجات</b>",m(base-rb),m(vo)],["ضريبة المدخلات (مشتريات ومصروفات)",m(recordedBase),m(-vi)]],["صافي الضريبة المستحقة للسداد (+) أو الاسترداد (-)","",m(vo-vi)],[1,2])+baseCaveat+`<p>الرصيد المرحل حتى ${b}: مخرجات ${m(-net(all,"2210"))} | مدخلات ${m(net(all,"1410"))} | الصافي ${m(-net(all,"2210")-net(all,"1410"))}</p><p>نسبة الضريبة الحالية: ${db.settings.vat}%.</p>${vsettleHTML(b)}`};
+return (TX()?"":`<div class="rn">الضريبة غير مفعّلة حالياً. الأرقام ضريبة مسجلة على عمليات سابقة.</div>`)+tbl(["البند","الأساس الخاضع","الضريبة"],[["مبيعات ("+S.length+" فاتورة)",m(base),m(sm(S,s=>+s.vat||0))],["مرتجعات المبيعات",m(-rb),m(-sm(RT,r=>+r.vat||0))],...(V.length?[[HSL18("إلغاءات فواتير البيع","Sales invoice cancellations"),m(-vb),m(-sm(V,s=>+s.vat||0))]]:[]),["<b>صافي ضريبة المخرجات</b>",m(base-rb-vb),m(vo)],["ضريبة المدخلات (مشتريات ومصروفات)",m(recordedBase),m(-vi)]],["صافي الضريبة المستحقة للسداد (+) أو الاسترداد (-)","",m(vo-vi)],[1,2])+baseCaveat+`<p>الرصيد المرحل حتى ${b}: مخرجات ${m(-net(all,"2210"))} | مدخلات ${m(net(all,"1410"))} | الصافي ${m(-net(all,"2210")-net(all,"1410"))}</p><p>نسبة الضريبة الحالية: ${db.settings.vat}%.</p>${vsettleHTML(b)}`};
 X.fr=(a,b)=>{const L=LG(),p=PL(L,a,b),B=BS(L,b),o=B.o,cash=sm(CASHA,x=>net(o,x)),S=db.sales.filter(s=>D(s.date)>=a&&D(s.date)<=b);const r=[["صافي المبيعات",m(p.netS)],["مجمل الربح",m(p.gp)],["صافي الربح",m(p.np)],["هامش مجمل الربح",p.netS?(p.gp/p.netS*100).toFixed(1)+"%":"-"],["هامش صافي الربح",p.netS?(p.np/p.netS*100).toFixed(1)+"%":"-"],["متوسط الفاتورة",S.length?m(sm(S,s=>s.total)/S.length):"0.00"]];return kp(r.slice(0,3))+kp(r.slice(3))+`<h4 style="margin:14px 0 6px">المركز المالي كما في ${b}</h4>`+tbl(["المؤشر","القيمة"],[["النقدية والبنوك والمحافظ",mm(cash)],["العملاء",mm(net(o,"1210"))],["المخزون",mm(net(o,"1310"))],["الموردون",mm(-net(o,"2110"))],["إجمالي الأصول",mm(B.ta)],["إجمالي الخصوم",mm(B.tl)],["حقوق الملكية",mm(B.te)],["نسبة التداول (الأصول / الخصوم)",B.tl>0.004?(B.ta/B.tl).toFixed(2):"لا توجد خصوم"]],null,[1])+`<h4 style="margin:14px 0 6px">المبيعات حسب طريقة الدفع</h4>`+(()=>{const g={};S.forEach(s=>{g[pmName(s)]=(g[pmName(s)]||0)+s.total});return tbl(["الطريقة","الإجمالي"],Object.entries(g).map(([k,v])=>[k,m(v)]),null,[1])})()};
 X.ia=(a,b)=>{const S=db.sales.filter(s=>D(s.date)>=a&&D(s.date)<=b),T=TX(),h=["رقم","التاريخ","العميل","الدفع","إجمالي قبل الخصم","خصم","صافي المبيعات"];if(T)h.push("ضريبة");h.push("الإجمالي",HSL18("المدفوع عند إصدار الفاتورة","Paid at issue"),HSL18("المتبقي عند إصدار الفاتورة","Outstanding at issue"),"التكلفة","الربح");const pd=s=>Math.min(paidOf(s),s.total);const rows=S.map(s=>{const r=[s.no,D(s.date),esc(s.cust||"-"),pmName(s),m(s.sub),m(s.disc||0),m(s.sub-(+s.disc||0))];if(T)r.push(m(s.vat));const c=sCost(s);r.push(m(s.total),m(pd(s)),m(s.total-pd(s)),m(c),m(s.sub-(+s.disc||0)-c));return r}),ft=["","إجمالي","","",m(sm(S,s=>s.sub)),m(sm(S,s=>+s.disc||0)),m(sm(S,s=>s.sub-(+s.disc||0)))];if(T)ft.push(m(sm(S,s=>+s.vat||0)));ft.push(m(sm(S,s=>s.total)),m(sm(S,pd)),m(sm(S,s=>s.total-pd(s))),m(sm(S,sCost)),m(sm(S,s=>s.sub-(+s.disc||0)-sCost(s))));const nn=[];for(let i=4;i<h.length;i++)nn.push(i);return '<p class="rn">'+HSL18('المبالغ هنا وقت إصدار الفاتورة؛ لا تخصم تحصيلات العميل والمرتجعات اللاحقة. راجع كشف حساب العميل أو أعمار الديون للتحصيل.','Amounts shown are at issue. Later customer receipts and returns are not deducted here. Use the customer statement or receivables aging for collections.')+'</p><style>#hs-ia-scroll{max-width:100%;overflow-x:auto}#hs-ia-scroll table{min-width:720px}@media print{#hs-ia-scroll{overflow:visible}#hs-ia-scroll table{min-width:0}}</style><div id="hs-ia-scroll" role="region" tabindex="0" aria-label="'+HSL18('جدول تحليل الفواتير','Invoice analysis table')+'">'+tbl(h,rows,ft,nn)+'</div>'};
 X.an=(a,b)=>{const S=db.sales.filter(s=>D(s.date)>=a&&D(s.date)<=b),pr={},cu={},dy={},pm={};S.forEach(s=>{const c=s.cust||"عميل نقدي";cu[c]=cu[c]||{n:0,t:0};cu[c].n++;cu[c].t+=s.sub-(+s.disc||0);const k=D(s.date);dy[k]=dy[k]||{n:0,t:0,p:0};dy[k].n++;dy[k].t+=s.sub-(+s.disc||0);dy[k].p+=s.sub-(+s.disc||0)-sCost(s);pm[pmName(s)]=pm[pmName(s)]||{n:0,t:0};pm[pmName(s)].n++;pm[pmName(s)].t+=s.total;s.lines.forEach(l=>{const o=pr[l.name]=pr[l.name]||{q:0,r:0,c:0};o.q+=l.qty;o.r+=l.qty*l.price-(+l.disc||0);o.c+=l.qty*(+l.cost||0)})});const o=bals(LG(),b,a),P=Object.entries(pr).sort((x,y)=>y[1].r-x[1].r);
@@ -2028,8 +2051,14 @@ window.XR.set=function(k){
   return}
  _xset18(k)};
 NAME.iv=HSL18('تقييم المخزون','Inventory valuation');
-SRC.iv=HSL18('الكميات والتكاليف الحالية لكل صنف، مع التقييم بالأقل من التكلفة أو صافي القيمة البيعية ومطابقة رصيد حساب المخزون في الدفتر. القيود تُرحّل من فحوصات المحاسبة.','Current quantities and costs per item, valued at lower of cost or NRV, reconciled to the inventory ledger account. Entries are posted from Accounting checks.');
+SRC.iv=HSL18('رصيد المخزون والتخفيض المُرحّل حتى التاريخ المختار. تقييم الأصناف والمطابقة مع الرصيد الحالي متاحان للعرض الحالي فقط.','Inventory ledger balance and posted write-downs through the selected date. Item valuation and reconciliation to the current stock snapshot are available only for the current view.');
 X.iv=function(a,b){
+ var L=LG(),gi=net(bals(L,b),"1310");
+ var nrvP=sm(db.adj.filter(function(q){return q.kind==="nrv"&&D(q.date)<=b}),function(q){return +q.val||0});
+ var posted=[HSL18('المُرحّل من التخفيض','Posted write-down'),m(nrvP)],ledger=[HSL18('رصيد المخزون في الدفتر (1310)','Ledger inventory (1310)'),m(gi)];
+ var asOf='<p>'+HSL18('كما في','As of')+' '+esc(b)+'</p>';
+ var today=D(new Date()),aligned=b===today&&!L.J.some(e=>D(e.d)>b&&e.lines.some(l=>l.a==='1310'));
+ if(!aligned)return kp([ledger,posted])+asOf+'<p>'+HSL18('مفيش لقطة مؤكدة للأصناف في التاريخ ده. المعروض هو رصيد الدفتر والتخفيض المُرحّل لحد التاريخ المختار، من غير مقارنة بمخزون النهارده.','There is no verified item snapshot for this date. The figures shown are the ledger balance and write-downs through the selected date, without a comparison to current stock.')+'</p>';
  var ps=db.products.filter(function(p){return (+p.stock||0)>0.0001});
  var tcv=0,tnv=0,twd=0;
  var rows=ps.map(function(p){
@@ -2038,10 +2067,8 @@ X.iv=function(a,b){
   tcv+=cv;tnv+=nv;twd+=wd;
   return[esc(p.code),esc(p.name),qty,m(cost),m(cv),m(price),m(nv),wd>0.004?'<span class="bad">'+m(wd)+'</span>':m(wd)];
  });
- var nrvP=sm(db.adj.filter(function(q){return q.kind=="nrv"}),function(q){return +q.val||0});
- var gi=net(bals(LG(),b),"1310");
  var out=r2(twd-nrvP),rec=r2(gi-(inventoryV()-nrvP));
- var k=[[HSL18('قيمة المخزون بالتكلفة','Inventory at cost'),m(tcv)],[HSL18('التخفيض المطلوب (صافي القيمة البيعية)','Required NRV write-down'),m(twd)],[HSL18('المُرحّل من التخفيض','Posted write-down'),m(nrvP)],[HSL18('القيمة بعد التخفيض المطلوب','Value after required write-down'),m(tnv)],[HSL18('رصيد المخزون في الدفتر (1310)','Ledger inventory (1310)'),m(gi)]];
+ var k=[[HSL18('قيمة المخزون بالتكلفة','Inventory at cost'),m(tcv)],[HSL18('التخفيض المطلوب (صافي القيمة البيعية)','Required NRV write-down'),m(twd)],posted,[HSL18('القيمة بعد التخفيض المطلوب','Value after required write-down'),m(tnv)],ledger];
  var h=kp(k);
  h+='<p>'+HSL18('كما في','As of')+' '+b+' - '+HSL18('الكميات الحالية لكل صنف، والتكلفة هي متوسط التكلفة المرجح.','current quantities per item; cost is weighted average cost.')+'</p>';
  h+='<div style="overflow-x:auto">'+tbl([HSL18('الكود','Code'),HSL18('الصنف','Item'),HSL18('الكمية','Qty'),HSL18('متوسط التكلفة','Avg cost'),HSL18('القيمة بالتكلفة','Cost value'),HSL18('سعر البيع','Sale price'),HSL18('القيمة المعتمدة (الأقل من التكلفة أو صافي البيع)','Lower of cost or NRV'),HSL18('التخفيض المطلوب','Write-down')],rows,['',HSL18('الإجمالي','Total'),'','',m(tcv),'',m(tnv),m(twd)],[2,3,4,5,6,7])+'</div>';
@@ -2477,7 +2504,8 @@ X.cc=function(a,b){
  var cols={};cs.forEach(function(c){cols[c.id]={name:c.name,ns:0,cg:0,ex:0,accs:{},oth:0}});
  var un={name:HSL18('غير مخصص','Unassigned'),ns:0,cg:0,ex:0,accs:{},oth:0};
  function pick(v){return (v!=null&&v!==""&&cols[v])?cols[v]:un}
- [...db.sales,...(db.vsales||[])].filter(function(s){return inP(s.date)}).forEach(function(s){var c=pick(s.cc);c.ns=r2(c.ns+s.sub-(+s.disc||0));c.cg=r2(c.cg+sCost(s))});
+ const {issues,voids}=hsReportSales(a,b);
+ for(const [docs,sign] of [[issues,1],[voids,-1]])for(const s of docs){const c=pick(s.cc);c.ns=r2(c.ns+sign*(s.sub-(+s.disc||0)));c.cg=r2(c.cg+sign*sCost(s));}
  db.returns.filter(function(r){return inP(r.date)}).forEach(function(r){var s=db.sales.find(function(x){return x.no==r.sale})||(db.vsales||[]).find(function(x){return x.no==r.sale});var c=s?pick(s.cc):un;c.ns=r2(c.ns-r.sub);c.cg=r2(c.cg-rCost(r))});
  db.exp.filter(function(e){return inP(e.date)}).forEach(function(e){var c=pick(e.cc);c.ex=r2(c.ex+e.amount);c.accs[e.acc]=r2((c.accs[e.acc]||0)+e.amount)});
  var journal=LG(),p=PL(journal,a,b),manualEx=0,manualOther=0;un.oth=p.oth;
@@ -2704,20 +2732,21 @@ NAME.pb=HSL18('تقرير المشتريات','Purchases report');
 SRC.pb=HSL18('فواتير وتوريدات ومرتجعات المشتريات في الفترة المختارة - ملخص عام وتفصيل بالمورد وبالصنف','Purchase invoices, receipts and returns in the selected period - overall summary, by supplier and by item');
 X.pb=function(a,b){
  var rows=(db.purchases||[]).filter(function(r){var d=pbDk(r.date);return d&&d>=a&&d<=b});
- var docs={},sups={},items={},T={net:0,tax:0,disc:0},legacyDocs=0,retN=0,retNet=0,retTax=0;
+ var docs=new Set(),sups=Object.create(null),items=Object.create(null),T={net:0,tax:0,disc:0},legacyDocs=0,retN=0,retNet=0,retTax=0;
  rows.forEach(function(r){
   var m=r.invoice||{},net,tax,disc,qty=+r.qty||0;
   if(m.v===1){net=+m.net||0;tax=+m.tax||0;disc=+m.discount||0}
   else{net=pbCents(qty*(+r.cost||0));tax=pbCents(+r.vat||0);disc=0}
   var sup=(r.sup||'').trim()||HSL18('(بدون مورد)','(no supplier)');
+  var id=m.v===1&&m.id!=null&&String(m.id).trim()!==''?String(m.id):null;
   if(r.ret){retN++;retNet+=net;retTax+=tax}
-  else if(m.v===1){docs[m.id]=docs[m.id]||{net:0,tax:0,disc:0};docs[m.id].net+=net;docs[m.id].tax+=tax;docs[m.id].disc+=disc}
+  else if(id!==null)docs.add(id);
   else legacyDocs++;
   T.net+=net;T.tax+=tax;T.disc+=disc;
-  var s=sups[sup]=sups[sup]||{n:0,net:0,tax:0};s.net+=net;s.tax+=tax;if(!r.ret)s.n++;
+  var s=sups[sup]=sups[sup]||{n:0,docs:new Set(),net:0,tax:0};s.net+=net;s.tax+=tax;if(!r.ret){if(id!==null)s.docs.add(id);else s.n++;}
   var it=items[r.name]=items[r.name]||{qty:0,net:0,tax:0};it.qty+=qty;it.net+=net;it.tax+=tax;
  });
- var invN=Object.keys(docs).length+legacyDocs;
+ var invN=docs.size+legacyDocs;
  var tg='<div class="row" style="margin:6px 0"><button class="btn s '+(pbT=='sum'?'on':'')+'" onclick="XR.pbt(\'sum\')">'+HSL18('ملخص المشتريات','Purchases summary')+'</button><button class="btn s '+(pbT=='items'?'on':'')+'" onclick="XR.pbt(\'items\')">'+HSL18('المشتريات حسب الصنف','Purchases by item')+'</button></div>';
  if(!rows.length)return tg+'<p class="low">'+HSL18('لا توجد مشتريات في الفترة المختارة','No purchases in the selected period')+'</p>';
  function tbl18(hd,rs,tot){return '<table><thead><tr>'+hd.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+rs.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>'+(tot?'<tfoot><tr>'+tot.map(function(c){return '<td><b>'+c+'</b></td>'}).join('')+'</tr></tfoot>':'')+'</table>'}
@@ -2738,7 +2767,7 @@ X.pb=function(a,b){
  var note=(T.disc?'<p style="font-size:12px;color:#5c6b7d">'+HSL18('إجمالي الخصومات في الفترة: ','Period discounts: ')+pbMoney(T.disc)+'</p>':'')
   +(retN?'<p style="font-size:12px;color:#5c6b7d">'+HSL18('المرتجعات محسوبة بالسالب في الصافي والجداول (','Returns are subtracted in the totals (')+pbMoney(retNet)+' + '+HSL18('ضريبة','VAT')+' '+pbMoney(retTax)+')</p>':'');
  return tg+kpi+note+tbl18([HSL18('المورد','Supplier'),HSL18('فواتير','Invoices'),HSL18('صافي الشراء','Net'),HSL18('الضريبة','VAT'),HSL18('الإجمالي','Total')],
-  sk.map(function(k){var v=sups[k];return [pbEsc(k),String(v.n),pbMoney(v.net),pbMoney(v.tax),pbMoney(v.net+v.tax)]}),
+  sk.map(function(k){var v=sups[k];return [pbEsc(k),String(v.n+v.docs.size),pbMoney(v.net),pbMoney(v.tax),pbMoney(v.net+v.tax)]}),
   [HSL18('الإجمالي','Total'),String(invN),pbMoney(T.net),pbMoney(T.tax),pbMoney(T.net+T.tax)]);
 };
 }
