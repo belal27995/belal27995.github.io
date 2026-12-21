@@ -977,6 +977,10 @@ const st=db.settings;$("#print").innerHTML=`<div class="inv ${st.paper}"><div st
 alert("تم تسجيل المرتجع");R.ret();setTimeout(()=>print(),100)}
 // ---- reports
 function hsReportLineNet(l){return Math.max((+l.qty||0)*(+l.price||0)-(+l.disc||0),0);}
+function hsReportSalesCash(a,b){
+ const compute=window.ACC?.salesCashThrough;
+ return typeof compute==='function'?compute(a,b):null;
+}
 function hsReportSales(a,b){
  const inPeriod=d=>{const day=dk(d);return day>=a&&day<=b},issues=[],voids=[];
  for(const s of [...(db.sales||[]),...(db.vsales||[])]){
@@ -987,13 +991,13 @@ function hsReportSales(a,b){
 }
 let rf="",rt="";
 R.rep=()=>{const t=new Date().toLocaleDateString("en-CA");if(!rf)rf=rt=t;
-const {issues:S,voids:V}=hsReportSales(rf,rt),RT=db.returns.filter(r=>dk(r.date)>=rf&&dk(r.date)<=rt),PY=db.payments.filter(p=>dk(p.date)>=rf&&dk(p.date)<=rt);
+const {issues:S,voids:V}=hsReportSales(rf,rt),RT=db.returns.filter(r=>dk(r.date)>=rf&&dk(r.date)<=rt);
 const sum=(a,f)=>a.reduce((x,y)=>x+f(y),0);
 const gross=sum(S,s=>+s.total||0),canceled=sum(V,s=>+s.total||0),gv=sum(S,s=>+s.vat||0)-sum(V,s=>+s.vat||0),rtot=sum(RT,r=>r.total),rv=sum(RT,r=>r.vat);
 const profit=s=>s.sub-(+s.disc||0)-sum(s.lines,l=>(+l.cost||0)*l.qty);
 const issuedPaid=s=>Math.min(paidOf(s),s.total);
 const pr=sum(S,profit)-sum(V,profit)-sum(RT,r=>r.sub-sum(r.lines,l=>(+l.cost||0)*l.qty));
-const cash=sum(S,issuedPaid)-sum(V,issuedPaid)+sum(PY,p=>p.amount)-sum(RT.filter(r=>r.mode=="cash"),r=>r.total);
+const cash=hsReportSalesCash(rf,rt);
 const onAccount=s=>s.total-issuedPaid(s),netCredit=sum(S,onAccount)-sum(V,onAccount);
 const labelVoid=HSL('إلغاءات الفواتير','Invoice cancellations');
 const reportMoney=n=>`<bdi dir="ltr">${m(n)}</bdi>`;
@@ -1006,8 +1010,8 @@ for(const [docs,sign] of [[S,1],[V,-1]])for(const s of docs)for(const l of s.lin
 RT.forEach(r=>r.lines.forEach(l=>{item(l).rq+=+l.qty||0;}));
 const dl=Object.keys(days).sort();const il=Object.entries(items).sort((a,b)=>b[1].v-a[1].v);
 $("#main").innerHTML=`<div class="card"><h3>تقرير بالتاريخ</h3><div class="row"><label>من<input id="rf" type="date" value="${rf}"></label><label>إلى<input id="rt" type="date" value="${rt}"></label><button class="btn" onclick="rf=$('#rf').value;rt=$('#rt').value;R.rep()">عرض</button><button class="btn s" onclick="rf=rt='${t}';R.rep()">اليوم</button><button class="btn" onclick="print()">طباعة التقرير</button></div></div>
-<div class="kpi"><div>إجمالي المبيعات${TX()?" (بالضريبة)":""}<b>${reportMoney(gross)}</b></div><div>المرتجعات<b>${reportMoney(rtot)}</b></div>${V.length?`<div>${labelVoid}<b>${reportMoney(-canceled)}</b></div>`:""}<div>صافي المبيعات<b>${reportMoney(gross-rtot-canceled)}</b></div>${TX()?`<div>ضريبة صافية مستحقة<b>${reportMoney(gv-rv)}</b></div>`:""}<div>الربح${TX()?" (قبل الضريبة)":""}<b>${reportMoney(pr)}</b></div><div>النقدية المحصلة<b>${reportMoney(cash)}</b></div><div>آجل في الفترة<b>${reportMoney(netCredit)}</b></div><div>عدد الفواتير<b>${S.length}</b></div></div>
-<div class="card" style="margin-top:14px"><h3>حسب طريقة الدفع</h3><table><tr><th>الطريقة</th><th>الفواتير</th><th>المبلغ المحصل</th></tr>${Object.keys(PMN).map(k=>{const a=S.filter(x=>(x.pm||"cash")==k),v=V.filter(x=>(x.pm||"cash")==k);return a.length||v.length?`<tr><td>${PMN[k]}</td><td>${a.length}</td><td>${reportMoney(sum(a,issuedPaid)-sum(v,issuedPaid))}</td></tr>`:""}).join("")||"<tr><td colspan=3>لا توجد حركة</td></tr>"}</table></div>
+<div class="kpi"><div>إجمالي المبيعات${TX()?" (بالضريبة)":""}<b>${reportMoney(gross)}</b></div><div>المرتجعات<b>${reportMoney(rtot)}</b></div>${V.length?`<div>${labelVoid}<b>${reportMoney(-canceled)}</b></div>`:""}<div>صافي المبيعات<b>${reportMoney(gross-rtot-canceled)}</b></div>${TX()?`<div>ضريبة صافية مستحقة<b>${reportMoney(gv-rv)}</b></div>`:""}<div>الربح${TX()?" (قبل الضريبة)":""}<b>${reportMoney(pr)}</b></div><div>النقدية المحصلة<b>${cash===null?HSL("غير متاح","Unavailable"):reportMoney(cash)}</b></div><div>آجل في الفترة<b>${reportMoney(netCredit)}</b></div><div>عدد الفواتير<b>${S.length}</b></div></div>
+<div class="card" style="margin-top:14px"><p class="rn">${HSL("النقدية المحصلة من حركات الصندوق والبنك والمحافظ: الشيك الوارد يظهر عند إثبات تحصيله، والرد النقدي يخصم في تاريخه. جدول طريقة الدفع يخص مبالغ الفواتير عند الإصدار والإلغاء، مش التحصيلات اللاحقة.","Net cash collected uses till, bank and wallet movements. Incoming cheques appear when recorded as cleared, and cash refunds on their own dates. The payment-method table shows invoice amounts at issue or cancellation, not later collections.")}</p><h3>حسب طريقة الدفع</h3><table><tr><th>الطريقة</th><th>الفواتير</th><th>${HSL("صافي المدفوع على الفواتير عند الإصدار والإلغاء","Net invoice payments at issue and cancellation")}</th></tr>${Object.keys(PMN).map(k=>{const a=S.filter(x=>(x.pm||"cash")==k),v=V.filter(x=>(x.pm||"cash")==k);return a.length||v.length?`<tr><td>${PMN[k]}</td><td>${a.length}</td><td>${reportMoney(sum(a,issuedPaid)-sum(v,issuedPaid))}</td></tr>`:""}).join("")||"<tr><td colspan=3>لا توجد حركة</td></tr>"}</table></div>
 <div class="card" style="margin-top:14px"><h3>يومياً</h3><table><tr><th>اليوم</th><th>الفواتير</th><th>المبيعات</th>${TX()?"<th>الضريبة</th>":""}<th>المرتجعات</th>${V.length?`<th>${labelVoid}</th>`:""}</tr>${dl.map(d=>`<tr><td>${d}</td><td>${days[d].n}</td><td>${reportMoney(days[d].t)}</td>${TX()?`<td>${reportMoney(days[d].v)}</td>`:""}<td>${reportMoney(days[d].r)}</td>${V.length?`<td>${reportMoney(days[d].c)}</td>`:""}</tr>`).join("")||"<tr><td colspan=5>لا توجد حركة</td></tr>"}</table></div>
 <div class="card"><h3>حسب الصنف</h3><table><tr><th>الصنف</th><th>${V.length?HSL("صافي الكمية بعد الإلغاء","Quantity net of cancellations"):"الكمية المباعة"}</th><th>${V.length?HSL("القيمة بعد الخصم والإلغاء، قبل الضريبة","Value after discount and cancellations, before VAT"):HSL("القيمة بعد الخصم، قبل الضريبة","Value after discount, before VAT")}</th><th>كمية المرتجع</th></tr>${il.map(([n,o])=>`<tr><td>${esc(n)}</td><td><bdi dir="ltr">${o.q}</bdi></td><td>${reportMoney(o.v)}</td><td>${o.rq}</td></tr>`).join("")||"<tr><td colspan=4>لا توجد حركة</td></tr>"}</table></div>`;
 $("#print").innerHTML=`<div class="inv a4"><h2>${esc(db.settings.name)} - تقرير من ${rf} إلى ${rt}</h2>المبيعات: ${reportMoney(gross)} | المرتجعات: ${reportMoney(rtot)}${V.length?` | ${labelVoid}: ${reportMoney(-canceled)}`:""} | الصافي: ${reportMoney(gross-rtot-canceled)} ${TX()?` | الضريبة الصافية: ${reportMoney(gv-rv)}`:""} | الربح: ${reportMoney(pr)}<table style="width:100%"><tr><th>اليوم</th><th>الفواتير</th><th>المبيعات</th><th>مرتجعات</th>${V.length?`<th>${labelVoid}</th>`:""}</tr>${dl.map(d=>`<tr><td>${d}</td><td>${days[d].n}</td><td>${reportMoney(days[d].t)}</td><td>${reportMoney(days[d].r)}</td>${V.length?`<td>${reportMoney(days[d].c)}</td>`:""}</tr>`).join("")}</table><br><table style="width:100%"><tr><th>الصنف</th><th>كمية</th><th>${HSL("القيمة بعد الخصم، قبل الضريبة","Value after discount, before VAT")}</th></tr>${il.map(([n,o])=>`<tr><td>${esc(n)}</td><td><bdi dir="ltr">${o.q}</bdi></td><td>${reportMoney(o.v)}</td></tr>`).join("")}</table></div>`};
@@ -1167,7 +1171,16 @@ const cf=CF(L,"0000-00-00","9999-12-31");ck("التدفقات النقدية: أ
 const sumC=sm(CASHA,a=>net(o,a));ck("مجموع أرصدة الصندوق والبنوك والمحافظ = رصيد النقدية في التدفقات",Math.abs(sumC-cf.close)<0.005,m(sumC));
 const neg=CASHA.filter(a=>net(o,a)<-0.005);ck("لا توجد أرصدة نقدية سالبة",!neg.length,neg.length?neg.map(a=>AN[a]+" "+m(net(o,a))).join("، ")+" (سجّل رأس المال الافتتاحي أو تحويلاً)":"");
 return{res,L,o}}
-window.ACC={prodNew(o){if(o.stock>0)db.adj.push({id:Date.now(),date:new Date().toISOString(),kind:"open",val:r2(o.stock*o.cost),qty:o.stock,name:"رصيد افتتاحي: "+o.name})},
+function salesCashThrough(a,b){
+ if(!reportValidIsoDay(a)||!reportValidIsoDay(b)||a>b)return null;
+ const cash=new Set(CASHA),L=LG();let cents=0;
+ for(const entry of L.J){const d=D(entry.d);if(d<a||d>b)continue;
+  if(!['sale','return','cpay'].includes(entry.type)&&!(entry.type==='chq'&&entry.lines.some(l=>l.a==='1150'&&l.cr>0&&l.dr===0)))continue;
+  for(const l of entry.lines)if(cash.has(l.a))cents+=Math.round(l.dr*100)-Math.round(l.cr*100);
+ }
+ return Number.isSafeInteger(cents)?cents/100:null;
+}
+window.ACC={salesCashThrough,prodNew(o){if(o.stock>0)db.adj.push({id:Date.now(),date:new Date().toISOString(),kind:"open",val:r2(o.stock*o.cost),qty:o.stock,name:"رصيد افتتاحي: "+o.name})},
 prodEdit(p,os,oc){const t=Date.now(),dq=r2((p.stock-os)*oc),dc=r2(p.stock*(p.cost-oc));if(Math.abs(dq)>0.004||p.stock!=os)db.adj.push({id:t+1,date:new Date().toISOString(),kind:"count",val:dq,qty:p.stock-os,name:"تعديل رصيد: "+p.name});if(Math.abs(dc)>0.004)db.adj.push({id:t+3,date:new Date().toISOString(),kind:"costfix",val:dc,qty:0,name:"تعديل تكلفة: "+p.name})},
 prodDel(p){const v=r2(-p.stock*p.cost);if(Math.abs(v)>0.004)db.adj.push({id:Date.now()+2,date:new Date().toISOString(),kind:"count",val:v,qty:-p.stock,name:"حذف صنف: "+p.name})},checks,LG,build};
 window.buyPay="cash";
@@ -1286,7 +1299,7 @@ X.pl=(a,b)=>{
  return fsDisplay(C,true,rows,profit)+fsTemplateCheck('«غير مُفصّل» لا يعني صفرًا. لم يُوزَّع الإهلاك العام بين الإداري والصناعي.','“Not tracked separately” does not mean zero. General depreciation has not been split between administrative and industrial use.')+fsUnallocatedReport(C,true,bridge);
 };
 function hsCompany1PositionProfile(){if(window.__hsCust)return Number(window.__hsCust.id)===35;try{const saved=JSON.parse(localStorage.getItem('hs_cloud_cust')||'null');return !!db.liveOpeningAdjustment?.native?.legacyAssetBucket&&Number(saved?.id)===35;}catch{return false;}}
-function fsLedgerPosition(a,b,company1,currentAssetsNote=false){
+function fsLedgerPosition(a,b,company1,currentAssetsNote=false,liquidityOnly=false){
  const L=LG(),C=fsContext(L,a,b),p=BS(L,b),q=BS(L,C.q),H=HSL18;
  const paired=(f)=>[f(p),f(q)], add=(a,i)=>r2(sm(a,r=>r[i])), sums=a=>[add(a,1),add(a,2)], nz=r=>Math.round(r[1]*100)!==0||Math.round(r[2]*100)!==0;
  const groupKeys=['noncurrentAssets','currentAssets','assetsPending','equity','noncurrentLiabilities','currentLiabilities','liabilitiesPending'];
@@ -1333,7 +1346,8 @@ function fsLedgerPosition(a,b,company1,currentAssetsNote=false){
  const combine=keys=>[1,2].map(i=>r2(sm(keys,k=>add(groups[k],i))));
  const assets=combine(groupKeys.slice(0,3)),liabs=combine(groupKeys.slice(4)),eq=sums(groups.equity);
  const expectedAssets=paired(z=>r2(z.ta)),expectedLiabs=paired(z=>r2(z.tl)),expectedEquity=paired(z=>r2(z.te));
- if([assets,liabs,eq].some((r,i)=>r.some((n,j)=>n!==[expectedAssets,expectedLiabs,expectedEquity][i][j])))return currentAssetsNote?'':fsTemplateFallback(fsPreviousBSLayout(a,b));
+ if([assets,liabs,eq].some((r,i)=>r.some((n,j)=>n!==[expectedAssets,expectedLiabs,expectedEquity][i][j])))return liquidityOnly?null:currentAssetsNote?'':fsTemplateFallback(fsPreviousBSLayout(a,b));
+ if(liquidityOnly)return {available:C.now,assets:add(groups.currentAssets,1),liabs:add(groups.currentLiabilities,1),pending:[...groups.assetsPending,...groups.liabilitiesPending].some(r=>Math.abs(r[1])>0.004)};
  if(currentAssetsNote)return fsDisplay(C,false,groups.currentAssets.map(r=>r.slice(0,3)),[fsBold('إجمالي الأصول المتداولة','Total current assets'),...sums(groups.currentAssets)]);
  const block=(key,ar,en,tar,ten)=>[['<strong class="fs-bs-section">'+H(ar,en)+'</strong>'],...groups[key],[fsBold(tar,ten),...sums(groups[key]),company1&&key==='currentAssets'?'currentAssets':null]];
  const rows=[...block('noncurrentAssets','الأصول غير المتداولة','Non-current assets','إجمالي الأصول غير المتداولة','Total non-current assets'),
@@ -1674,7 +1688,14 @@ X.tx=(a,b)=>{const L=LG(),p=bals(L,b,a),all=bals(L,b),vo=-net(p,"2210")+sm((db.v
  const unbased=r2(vi-sm(P,pV)-sm(E,q=>Number(q.vat)||0));
  const baseCaveat='<p>'+HSL18('أساس المدخلات هنا هو إجمالي مبالغ المشتريات والمصروفات التي سُجلت عليها ضريبة. لا يحدد الجزء الخاضع من مستند مختلط ولا أساس القيود اليدوية.','The input base sums the amounts of purchases and expenses with recorded VAT. It does not determine the taxable portion of a mixed document or a manual journal’s tax base.')+'</p>'+(unbased?'<p class="low">'+HSL18('ضريبة مدخلات دفترية من غير أساس مستند في التقرير: ','Input VAT in the ledger without a source-document base in this report: ')+m(unbased)+'</p>':'');
 return (TX()?"":`<div class="rn">الضريبة غير مفعّلة حالياً. الأرقام ضريبة مسجلة على عمليات سابقة.</div>`)+tbl(["البند",HSL18("أساس المستندات المسجّل عليها ضريبة","Base of documents with recorded VAT"),"الضريبة"],[["مبيعات ("+S.length+" فاتورة)",m(base),m(sm(S,s=>+s.vat||0))],["مرتجعات المبيعات",m(-rb),m(-sm(RT,r=>+r.vat||0))],...(V.length?[[HSL18("إلغاءات فواتير البيع","Sales invoice cancellations"),m(-vb),m(-sm(V,s=>+s.vat||0))]]:[]),["<b>صافي ضريبة المخرجات</b>",m(base-rb-vb),m(vo)],...(without?[[HSL18("صافي مبالغ البيع من غير ضريبة مسجّلة","Net sales amounts without recorded VAT"),"—","0.00"]]:[]),["ضريبة المدخلات (مشتريات ومصروفات)",m(recordedBase),m(-vi)]],["صافي الضريبة المستحقة للسداد (+) أو الاسترداد (-)","",m(vo-vi)],[1,2])+baseCaveat+(without?'<p>'+HSL18('صافي مبالغ البيع من غير ضريبة مسجّلة: ','Net sales amounts without recorded VAT: ')+m(notRecorded)+' · '+HSL18('منفصلة عن أساس المستندات المسجّل عليها ضريبة. التقرير ما بيفترضش تصنيفها الضريبي.','Separate from the documented VAT base. The report does not infer their tax treatment.')+'</p>':'')+`<p>الرصيد المرحل حتى ${b}: مخرجات ${m(-net(all,"2210"))} | مدخلات ${m(net(all,"1410"))} | الصافي ${m(-net(all,"2210")-net(all,"1410"))}</p><p>نسبة الضريبة الحالية: ${db.settings.vat}%.</p>${vsettleHTML(b)}`};
-X.fr=(a,b)=>{const L=LG(),p=PL(L,a,b),B=BS(L,b),o=B.o,cash=sm(CASHA,x=>net(o,x)),{issues:S,voids:V}=hsReportSales(a,b);const r=[["صافي المبيعات",m(p.netS)],["مجمل الربح",m(p.gp)],["صافي الربح",m(p.np)],["هامش مجمل الربح",p.netS?(p.gp/p.netS*100).toFixed(1)+"%":"-"],["هامش صافي الربح",p.netS?(p.np/p.netS*100).toFixed(1)+"%":"-"],[HSL18("متوسط الفاتورة عند الإصدار (شامل الضريبة إن وجدت)","Average invoice at issue (incl. VAT where charged)"),S.length?m(sm(S,s=>s.total)/S.length):"0.00"]];return kp(r.slice(0,3))+kp(r.slice(3))+`<h4 style="margin:14px 0 6px">المركز المالي كما في ${b}</h4>`+tbl(["المؤشر","القيمة"],[["النقدية والبنوك والمحافظ",mm(cash)],["العملاء",mm(net(o,"1210"))],["المخزون",mm(net(o,"1310"))],["الموردون",mm(-net(o,"2110"))],["إجمالي الأصول",mm(B.ta)],["إجمالي الخصوم",mm(B.tl)],["حقوق الملكية",mm(B.te)],["نسبة التداول (الأصول / الخصوم)",B.tl>0.004?(B.ta/B.tl).toFixed(2):"لا توجد خصوم"]],null,[1])+`<h4 style="margin:14px 0 6px">المبيعات حسب طريقة الدفع</h4>`+(()=>{const g={};for(const [docs,sign] of [[S,1],[V,-1]])for(const s of docs){const k=pmName(s);g[k]=(g[k]||0)+sign*s.total;}return tbl(["الطريقة",HSL18("الإجمالي بعد الإلغاء","Total net of cancellations")],Object.entries(g).map(([k,v])=>[k,m(v)]),null,[1])})()};
+function hsFinancialCurrentRatio(a,b){
+ const p=fsDatesOK(a,b)?fsLedgerPosition(a,b,hsCompany1PositionProfile(),false,true):null;
+ if(!p?.available)return HSL18('غير متاح','Unavailable');
+ if(p.pending)return HSL18('غير متاح: توجد أرصدة تحتاج إلى تصنيف','Unavailable: balances need classification');
+ if(p.liabs<=0.004||p.assets<0)return HSL18('غير متاح: لا يوجد أساس موجب صالح للنسبة','Unavailable: no valid positive basis for the ratio');
+ return (p.assets/p.liabs).toFixed(2);
+}
+X.fr=(a,b)=>{const L=LG(),p=PL(L,a,b),B=BS(L,b),o=B.o,cash=sm(CASHA,x=>net(o,x)),{issues:S,voids:V}=hsReportSales(a,b);const r=[["صافي المبيعات",m(p.netS)],["مجمل الربح",m(p.gp)],["صافي الربح",m(p.np)],["هامش مجمل الربح",p.netS?(p.gp/p.netS*100).toFixed(1)+"%":"-"],["هامش صافي الربح",p.netS?(p.np/p.netS*100).toFixed(1)+"%":"-"],[HSL18("متوسط الفاتورة عند الإصدار (شامل الضريبة إن وجدت)","Average invoice at issue (incl. VAT where charged)"),S.length?m(sm(S,s=>s.total)/S.length):"0.00"]];return kp(r.slice(0,3))+kp(r.slice(3))+`<h4 style="margin:14px 0 6px">المركز المالي كما في ${b}</h4>`+tbl(["المؤشر","القيمة"],[["النقدية والبنوك والمحافظ",mm(cash)],["العملاء",mm(net(o,"1210"))],["المخزون",mm(net(o,"1310"))],["الموردون",mm(-net(o,"2110"))],["إجمالي الأصول",mm(B.ta)],["إجمالي الخصوم",mm(B.tl)],["حقوق الملكية",mm(B.te)],[HSL18("نسبة التداول (الأصول المتداولة / الالتزامات المتداولة)","Current ratio (current assets / current liabilities)"),hsFinancialCurrentRatio(a,b)]],null,[1])+`<h4 style="margin:14px 0 6px">المبيعات حسب طريقة الدفع</h4>`+(()=>{const g={};for(const [docs,sign] of [[S,1],[V,-1]])for(const s of docs){const k=pmName(s);g[k]=(g[k]||0)+sign*s.total;}return tbl(["الطريقة",HSL18("الإجمالي بعد الإلغاء","Total net of cancellations")],Object.entries(g).map(([k,v])=>[k,m(v)]),null,[1])})()};
 X.ia=(a,b)=>{const {issues:S,voids:V}=hsReportSales(a,b),T=TX()||S.some(s=>+s.vat),h=["رقم","التاريخ","العميل","الدفع","إجمالي قبل الخصم","خصم","صافي المبيعات"];if(T)h.push("ضريبة");h.push("الإجمالي",HSL18("المدفوع عند إصدار الفاتورة","Paid at issue"),HSL18("المتبقي عند إصدار الفاتورة","Outstanding at issue"),"التكلفة","الربح");const pd=s=>Math.min(paidOf(s),s.total);const rows=S.map(s=>{const r=[s.no,D(s.date),esc(s.cust||"-"),pmName(s),m(s.sub),m(s.disc||0),m(s.sub-(+s.disc||0))];if(T)r.push(m(s.vat));const c=sCost(s);r.push(m(s.total),m(pd(s)),m(s.total-pd(s)),m(c),m(s.sub-(+s.disc||0)-c));return r}),ft=["","إجمالي","","",m(sm(S,s=>s.sub)),m(sm(S,s=>+s.disc||0)),m(sm(S,s=>s.sub-(+s.disc||0)))];if(T)ft.push(m(sm(S,s=>+s.vat||0)));ft.push(m(sm(S,s=>s.total)),m(sm(S,pd)),m(sm(S,s=>s.total-pd(s))),m(sm(S,sCost)),m(sm(S,s=>s.sub-(+s.disc||0)-sCost(s))));h.push(HSL18("الإلغاء حتى نهاية الفترة","Cancellation by period end"));
  S.forEach((s,i)=>{rows[i].push(s.vd&&D(s.vd)<=b?esc(D(s.vd)):"-");});ft.push("");
  const cancel=V.length?'<p>'+HSL18("إلغاءات في الفترة (منفصلة عن إجمالي الفواتير الصادرة أعلاه): ","Cancellations during the period (not deducted from the issued totals above): ")+V.length+' · '+m(-sm(V,s=>s.total))+'</p>':'';
@@ -2619,7 +2640,7 @@ X.bud=function(a,b){
  db.budget=db.budget||{};
  if(!budM)budM=budDefM();
  var mo=budM,rg=budRange(mo),bb=db.budget[mo];
- var now=iso(new Date()),partial=(mo==now.slice(0,7));
+ var now=D(new Date()),currentMonth=now.slice(0,7),partial=(mo===currentMonth),future=(mo>currentMonth);
  var mh='<div class="row" style="align-items:flex-end"><label>'+HSL18('الشهر','Month')+'<input type="month" value="'+mo+'" onchange="XR.budm(this.value)"></label><button class="btn s" onclick="XR.budmode(\'view\')"'+(budMode=='view'?' disabled':'')+'>'+HSL18('عرض','View')+'</button><button class="btn s" onclick="XR.budmode(\'edit\')"'+(budMode=='edit'?' disabled':'')+'>'+HSL18('تعديل','Edit')+'</button></div>';
  if(budMode=='edit'){
   var cur=bb||{rev:null,lines:{}};
@@ -2633,7 +2654,8 @@ X.bud=function(a,b){
   return h;
  }
  if(!bb)return mh+'<p class="low" style="margin-top:14px">'+HSL18('لا توجد موازنة مسجلة لهذا الشهر','No budget recorded for this month')+'</p><button class="btn" onclick="XR.budmode(\'edit\')">'+HSL18('إعداد موازنة الشهر','Set up this month')+'</button>';
- var L=LG(),o=bals(L,rg[1],rg[0]),g=function(k){return -net(o,k)},netS=g('4100')+g('4190')+g('4200');
+ if(future)return mh+'<p class="low">'+HSL18('ده شهر مستقبلي؛ لسه مفيش فعلي للمقارنة. افتح تعديل لو عايز تراجع خطة الشهر.','This month is in the future; no actuals are available for comparison. Open Edit to review the monthly plan.')+'</p>';
+ var L=LG(),o=bals(L,partial&&now<rg[1]?now:rg[1],rg[0]),g=function(k){return -net(o,k)},netS=g('4100')+g('4190')+g('4200');
  var rows=[],tb=0,ta=0;
  if(bb.rev!=null){var dv=r2(netS-bb.rev),pp=bb.rev>0.004?netS/bb.rev*100:null;
   rows.push(['<b>'+HSL18('صافي المبيعات (هدف)','Net sales (target)')+'</b>',m(bb.rev),m(netS),'<span class="'+(dv<-0.004?'bad':'ok')+'">'+m(dv)+'</span>',pp==null?'-':m(pp)+'%'])}
@@ -2647,7 +2669,7 @@ X.bud=function(a,b){
   rows.push([k+' - '+accs[k],m(bg),m(ac),'<span class="'+(dv>0.004?'bad':'ok')+'">'+m(dv)+'</span>',pp==null?'-':m(pp)+'%']);
  });
  var h=mh;
- if(partial)h+='<p style="font-size:12px;color:#b45309;margin:10px 0">'+HSL18('الشهر المختار هو الشهر الجاري: الفعلي حتى اليوم (شهر جزئي) ويُقارن بموازنة شهر كامل كما هي.','The selected month is the current one: actuals are to date (partial month) and are compared to a full-month budget as is.')+'</p>';
+ if(partial)h+='<p style="font-size:12px;color:#b45309;margin:10px 0">'+HSL18('الشهر المختار هو الشهر الجاري: الفعلي حتى اليوم (شهر جزئي) ويُقارن بموازنة شهر كامل كما هي.','The selected month is the current one: actuals are to date (partial month) and are compared to a full-month budget as is.')+' <bdi dir="ltr">'+now+'</bdi></p>';
  h+='<div style="overflow-x:auto">'+tbl([HSL18('البند','Item'),HSL18('الموازنة','Budget'),partial?HSL18('الفعلي (شهر جزئي)','Actual (partial month)'):HSL18('الفعلي','Actual'),HSL18('الفرق','Variance'),'%'],rows,[HSL18('إجمالي المصروفات','Total expenses'),m(tb),m(ta),'<span class="'+(ta-tb>0.004?'bad':'ok')+'">'+m(r2(ta-tb))+'</span>',''],[1,2,3,4])+'</div>';
  h+='<p style="font-size:12px;color:#5c6b7d;margin-top:10px">'+HSL18('للمصروفات: فرق موجب = تجاوز للموازنة. لصافي المبيعات: فرق موجب = تجاوز الهدف. الفعلي من قيود الدفاتر للشهر المختار؛ الموازنة أرقام تخطيطية تدخلها يدوياً ولا تؤثر على الحسابات.','For expenses: a positive variance means overspend. For net sales: a positive variance means ahead of target. Actuals come from the books for the selected month; the budget is planning figures you enter manually and it does not affect the accounts.')+'</p>';
  return h;
