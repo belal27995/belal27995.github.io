@@ -62,7 +62,7 @@ function legacyAssetValues(plan,through){
 function through(entry, now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:entry.zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(now);}
  window.HSLegacyAssets=Object.freeze({futureAssetCharges,values:legacyAssetValues,through});
 })();</script>
-<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797863323";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797864223";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -262,6 +262,84 @@ function assetPlanForEntry(entry,itemization){
 }
 
 window.HSAggregate=Object.freeze({bucket:aggregateBucket,canLock:aggregateLockSafe,plan:assetPlanForEntry});})();</script>
+<style data-hs-app-density>
+/* Signed-in screen layer only. Print and the public landing/sign-in keep their existing layout. */
+@media screen {
+ #hs-app-status{margin-inline-start:248px;min-inline-size:0;display:flex;justify-content:flex-end;padding-inline:20px}
+ #hs-app-status #hsPill{position:static!important;box-shadow:none!important;margin-block-start:7px;padding:5px 12px!important;min-height:34px;line-height:1.35;text-align:center}
+ #hs-app-status #hsPill:focus-visible{outline:2px solid #1269aa;outline-offset:2px}
+ #main:not(:has(#sc)) :is(#x1,#x2){direction:ltr;text-align:left;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+ #main:not(:has(#sc)){--hs-stack:12px;--hs-inset:16px;--hs-gutter:20px;padding:16px var(--hs-gutter) 52px!important;color:#18304a}
+ [dir=rtl] #main:not(:has(#sc)){font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;line-height:1.55;letter-spacing:normal}
+ [dir=ltr] #main:not(:has(#sc)){font-family:'Montserrat','Segoe UI',Arial,sans-serif;line-height:1.45}
+ #main:not(:has(#sc)) :is(.card,.pn,.kc){border-radius:14px!important}
+ #main:not(:has(#sc)) .card{padding:12px var(--hs-inset);margin-block-end:var(--hs-stack)}
+ #main:not(:has(#sc)) .card h3{color:#102d51;line-height:1.35;font-size:clamp(16px,1.15vw,19px);font-weight:800;margin-block-end:10px;gap:7px;letter-spacing:normal}
+ #main:not(:has(#sc)) .card h3::before{width:3px;height:16px;flex:none}
+ #main:not(:has(#sc)) .row{column-gap:10px;row-gap:8px;margin-block-end:10px}
+ #main:not(:has(#sc)) .row label{gap:4px;color:#364f6c;font-weight:700;letter-spacing:normal}
+ #main:not(:has(#sc)) :is(button,input,select,textarea){letter-spacing:normal}
+ #main:not(:has(#sc)) :is(input,select,textarea):focus-visible,#main:not(:has(#sc)) button:focus-visible{outline:2px solid #1269aa;outline-offset:2px}
+ #main:not(:has(#sc)) .dbn{min-height:100px;padding:12px 23px;margin-block-end:var(--hs-stack)}
+ #main:not(:has(#sc)) .dbn h1{font-size:clamp(20px,2vw,26px);line-height:1.3;margin-block-end:4px}
+ #main:not(:has(#sc)) .dbn p{font-size:14px;line-height:1.45}
+ #main:not(:has(#sc)) :is(.kp,.g2,.g3){gap:var(--hs-stack);margin-block-end:var(--hs-stack)}
+ #main:not(:has(#sc)) :is(.pn,.kc){padding:12px var(--hs-inset)}
+ #main:not(:has(#sc)) .pn h4{font-weight:800;color:#102d51;margin-block-end:8px}
+ [dir=rtl] #main:not(:has(#sc)) .kc .v{text-align:right}
+ #main:not(:has(#sc)) .kc .v{margin-block:4px 0;font-variant-numeric:tabular-nums}
+ #main:not(:has(#sc)) .kc svg.sp{height:26px;margin-block-start:4px}
+ #main:not(:has(#sc)) .qa{gap:8px}
+ #main:not(:has(#sc)) .qa button{gap:5px;padding:9px 6px;min-height:52px}
+ #main:not(:has(#sc)) table:not(.hs-tb-scroll table) th{letter-spacing:normal}
+ #main:not(:has(#sc)) :is(#rcard,#accbar) .btn{white-space:normal}
+ #main:not(:has(#sc)) #rout{line-height:1.55}
+ #main:not(:has(#sc)) :is(.rtb,.rsb) button.on{background:#086794!important;color:#fff!important}
+ #main:not(:has(#sc)) :is(.rtb,.rsb){gap:6px}
+ #main:not(:has(#sc)) .rtb{margin-block-start:10px;padding-block-start:10px}
+ #main:not(:has(#sc)) .rsb{padding:8px}
+ #main:not(:has(#sc)) #rcard{scroll-margin-top:68px}
+ #main:not(:has(#sc)) > .card:has(+ #rcard) .row{margin-block-end:8px}
+ @media(min-width:901px){
+  #main:not(:has(#sc)) .card:not(#rcard) > table:not(.rt) :is(th,td){padding-block:8px}
+  #main:not(:has(#sc)) .dbn svg{max-inline-size:54%}
+ }
+ @media(max-width:900px){
+  #hs-app-status{margin-inline-start:0;padding-inline:10px}
+  #hs-app-status #hsPill{min-height:36px;margin-block-start:6px}
+  #main:not(:has(#sc)){--hs-stack:10px;--hs-inset:12px;--hs-gutter:10px;padding-block:10px 48px!important}
+  #main:not(:has(#sc)) .dbn{min-height:88px;padding:12px 16px}
+  #main:not(:has(#sc)) .dbn p{font-size:13px}
+  #main:not(:has(#sc)) .row label{min-width:0}
+  #main:not(:has(#sc)) .row :is(input:not([type=checkbox],[type=radio]),select){min-block-size:44px;font-size:16px}
+  #main:not(:has(#sc)) .row > .btn{min-block-size:44px}
+  #main:not(:has(#sc)) .rtb,#main:not(:has(#sc)) .rsb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #main:not(:has(#sc)) :is(.rtb,.rsb) button{min-height:44px;min-width:0;padding:8px;line-height:1.35;white-space:normal}
+  #main:not(:has(#sc)) .row:has(#x1){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #main:not(:has(#sc)) .row:has(#x1) label{grid-column:span 2;width:100%}
+  #main:not(:has(#sc)) .row:has(#x1) :is(input,button){width:100%;min-width:0;padding-inline:7px}
+  #main:not(:has(#sc)) .row:has(#pb),#main:not(:has(#sc)) .row:has(#cnm){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  #main:not(:has(#sc)) :is(.row:has(#pb),.row:has(#cnm))>label{grid-column:span 2;width:auto!important;min-width:0!important}
+  #main:not(:has(#sc)) .row:has(#pb)>label:has(#pb){grid-column:span 3}
+  #main:not(:has(#sc)) .row:has(#pb)>label:has(#pn,#pse),#main:not(:has(#sc)) .row:has(#pb)>label:not(:has(input,select)),#main:not(:has(#sc)) .row:has(#cnm)>label:has(#cad,#cnotes){grid-column:1/-1}
+  #main:not(:has(#sc)) :is(.row:has(#pb),.row:has(#cnm))>label :is(input:not([type=checkbox],[type=radio]),select){width:100%!important;min-width:0!important}
+  #main:not(:has(#sc)) :is(.row:has(#pb),.row:has(#cnm))>label:has(textarea){grid-column:1/-1}
+  #main:not(:has(#sc)) .kp .kc .t{gap:4px;line-height:1.35}
+  #main:not(:has(#sc)) .kc .ic{width:30px;height:30px;flex:none}
+  #main:not(:has(#sc)) .qa button{min-block-size:50px}
+ }
+}
+
+@media print{#hs-app-status{display:none!important}}
+@media screen{
+ #hs-app-status #hsPill{border:0}
+ #main:not(:has(#sc)) output.hs-readable-date{font-size:12px;font-weight:600;color:#435c78;line-height:1.45;display:block;min-block-size:18px}
+ @media(max-width:355px){#hbar,#hbar .l,#hbar .r{gap:5px}#hsDays{max-width:78px!important}#hbar .out{padding-inline:6px}}
+}
+@media screen and (max-width:900px){
+ #main:not(:has(#sc)) .row label,#main:not(:has(#sc)) .rtb button,#main:not(:has(#sc)) .rsb button{overflow-wrap:anywhere}
+}
+</style>
 </head><body><style>
 #land{display:none;position:fixed;inset:0;z-index:9000;overflow:auto;background:#f4f7fc;color:#0e1b33;font-family:'Cairo','Montserrat',Tahoma,Arial,sans-serif;direction:rtl;-webkit-overflow-scrolling:touch}
 #land *{box-sizing:border-box}
@@ -399,7 +477,7 @@ window.addEventListener("hashchange",function(){if(location.hash=="#home"){L.sty
 </script>
 
 <header><b><span id="hic"></span> <span style="letter-spacing:.5px">HesabOne</span> <small id="hname" style="font-weight:normal;opacity:.8"></small></b><span><span id="hdate"></span> <button class="btn s" style="background:#fff3;margin-right:8px" onclick="logout()">خروج</button></span></header>
-<nav id="nav"></nav><main id="main"></main><div id="print"></div><div id="login" class="hide"></div>
+<div id="hs-app-status"></div><nav id="nav"></nav><main id="main"></main><div id="print"></div><div id="login" class="hide"></div>
 <script>(function(){
 var P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,LS=window.localStorage;
 window.HS_DEMO=false;try{sessionStorage.removeItem("hs_demo")}catch(e){}
@@ -1436,11 +1514,12 @@ window.XR={tg(i){ro=ro===i?-1:i;R.rpt()},par(v){rpar=v;R.rpt()},set(k){if(!windo
 window.XR.bsview=function(v){if(rk!=='bs'||!window.__hsRepOk('bs')||!window.__hsRepPerm('bs')||(v!=='face'&&v!=='detail'))return;bsDetails=v==='detail';R.rpt();const target=document.getElementById('fs-bs-switch');target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'})};
 window.XR.cfmode=function(v){if(rk!=='cf'||!window.__hsRepOk('cf')||!window.__hsRepPerm('cf')||(v!=='direct'&&v!=='indirect'))return;cfMethod=v;R.rpt();document.getElementById('hs-cf-method')?.focus({preventScroll:true})};
 window.XR.note=function(key){if(!Object.hasOwn(FSNOTES,key)||!fsNoteAccess())return;XR.set('nts');setTimeout(function(){if(rk!=='nts'||!fsNoteAccess())return;const target=document.getElementById('hs-note-'+key);if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start'})}},160)};
+window.hsReportDateLabel=function(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return '';const date=new Date(value+'T12:00:00Z');if(!Number.isFinite(+date))return '';return new Intl.DateTimeFormat(HSL18('ar-EG','en-GB'),{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(date)};
 let hsTbViewport=false;
 R.rpt=()=>{if(!rx1){const n=new Date();rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}
 if(!window.__hsRepPerm(rk)||!window.__hsRepOk(rk)){let f=null;GR.forEach(g=>g[1].forEach(r=>{if(!f&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]))f=r[0]}));if(!f&&window.__hsRepOk("ex")&&window.__hsRepPerm("ex"))f="ex";if(!f){$("#main").innerHTML='<div class="card"><h3>التقارير</h3><p>لا توجد تقارير مسموحة لهذا المستخدم.</p></div>';return}rk=f;ro=""}
 if(window.hsVp&&screen.width<=600){if(rk==='tb'){hsTbViewport=true;window.hsVp(0);}else if(hsTbViewport){hsTbViewport=false;window.hsVp(780);}}
-$("#main").innerHTML=`<div class="card"><h3>التقارير</h3><div class="row"><label>من<input id="x1" type="date" value="${rx1}"></label><label>إلى<input id="x2" type="date" value="${rx2}"></label><button class="btn" onclick="XR.apply()">عرض</button><button class="btn s" onclick="XR.rng('d')">اليوم</button><button class="btn s" onclick="XR.rng('m')">هذا الشهر</button><button class="btn s" onclick="XR.rng('y')">هذه السنة</button></div><style>#rcard{scroll-margin-top:72px}.rtb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rtb button,.rsb button{border:0!important;background:#e8eef7!important;color:#022047!important;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:14.5px;font-weight:800!important;cursor:pointer}.rtb button.on,.rsb button.on{background:#01ace9!important;color:#fff!important}.rtb button.ex{background:linear-gradient(135deg,#022047,#0a6fb8)!important;color:#fff!important}.rtb button.ex.on{box-shadow:0 0 0 2px #01ace9}.rsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px 12px;background:#f3f6fb;border-radius:12px}.rsb button{background:#fff!important;border:1px solid #cfd9e8!important;font-size:14px}.rsb button.on{border-color:#01ace9!important}</style><div class="rtb">${window.__hsRepOk("ex")&&window.__hsRepPerm("ex")?`<button class="ex ${rk=="ex"?"on":""}" onclick="XR.set('ex')">${HSL("الملخص التنفيذي","Executive summary")}</button>`:""}${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return`<button class="${op?"on":""}" onclick="XR.tg(${gi})">${g[0]}</button>`}).join("")}</div>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return op?`<div class="rsb">${rs.map(r=>`<button class="${r[0]==rk?"on":""}" onclick="XR.set('${r[0]}')">${r[1]}</button>`).join("")}</div>`:""}).join("")}</div><div class="card" id="rcard" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${NAME[rk]}</h3><button class="btn" onclick="XR.print()">طباعة / حفظ PDF</button><button class="btn s" onclick="XR.pdf()">تحميل PDF</button></div><div class="rn">${SRC[rk]}</div><div id="rout">${['bs','nts','tb','gl','pl','is','cf','eqs','ex'].includes(rk)?aggregateReportDisclosure(rx2):''}${X[rk](rx1,rx2)}</div></div>`};
+$("#main").innerHTML=`<div class="card"><h3>التقارير</h3><div class="row"><label>من<input id="x1" type="date" value="${rx1}" oninput="this.nextElementSibling.textContent=hsReportDateLabel(this.value)"><output class="hs-readable-date" for="x1" dir="auto">${hsReportDateLabel(rx1)}</output></label><label>إلى<input id="x2" type="date" value="${rx2}" oninput="this.nextElementSibling.textContent=hsReportDateLabel(this.value)"><output class="hs-readable-date" for="x2" dir="auto">${hsReportDateLabel(rx2)}</output></label><button class="btn" onclick="XR.apply()">عرض</button><button class="btn s" onclick="XR.rng('d')">اليوم</button><button class="btn s" onclick="XR.rng('m')">هذا الشهر</button><button class="btn s" onclick="XR.rng('y')">هذه السنة</button></div><style>#rcard{scroll-margin-top:72px}.rtb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rtb button,.rsb button{border:0!important;background:#e8eef7!important;color:#022047!important;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:14.5px;font-weight:800!important;cursor:pointer}.rtb button.on,.rsb button.on{background:#01ace9!important;color:#fff!important}.rtb button.ex{background:linear-gradient(135deg,#022047,#0a6fb8)!important;color:#fff!important}.rtb button.ex.on{box-shadow:0 0 0 2px #01ace9}.rsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px 12px;background:#f3f6fb;border-radius:12px}.rsb button{background:#fff!important;border:1px solid #cfd9e8!important;font-size:14px}.rsb button.on{border-color:#01ace9!important}</style><div class="rtb">${window.__hsRepOk("ex")&&window.__hsRepPerm("ex")?`<button class="ex ${rk=="ex"?"on":""}" onclick="XR.set('ex')">${HSL("الملخص التنفيذي","Executive summary")}</button>`:""}${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return`<button class="${op?"on":""}" onclick="XR.tg(${gi})">${g[0]}</button>`}).join("")}</div>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return op?`<div class="rsb">${rs.map(r=>`<button class="${r[0]==rk?"on":""}" onclick="XR.set('${r[0]}')">${r[1]}</button>`).join("")}</div>`:""}).join("")}</div><div class="card" id="rcard" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${NAME[rk]}</h3><button class="btn" onclick="XR.print()">طباعة / حفظ PDF</button><button class="btn s" onclick="XR.pdf()">تحميل PDF</button></div><div class="rn">${SRC[rk]}</div><div id="rout">${['bs','nts','tb','gl','pl','is','cf','eqs','ex'].includes(rk)?aggregateReportDisclosure(rx2):''}${X[rk](rx1,rx2)}</div></div>`};
 /* ---- profit summary report (daily / monthly) ---- */
 let pfG="d";
 {const grp=[null,[["pf",null]]],tt=()=>HSL("ملخص الأرباح (يومي / شهري)","Profit summary (daily / monthly)");Object.defineProperty(grp,0,{get:()=>HSL("الأرباح","Profit")});Object.defineProperty(grp[1][0],1,{get:tt});GR.unshift(grp);Object.defineProperty(NAME,"pf",{get:tt});Object.defineProperty(SRC,"pf",{get:()=>HSL("صافي المبيعات وتكلفة البضاعة والمصروفات وصافي الربح لكل يوم أو شهر في الفترة المختارة، من دفتر الحسابات.","Net sales, cost of goods, expenses and net profit for each day or month in the selected period, from the ledger.")})}
@@ -3478,7 +3557,7 @@ var rs=R.set;R.set=function(){rs();mount()};
 function stLink(){var L=document.getElementById("login"),g=L&&L.querySelector(".lg");if(!g||!L.querySelector("#li_u")||L.className=="hide"||document.getElementById("hsStL"))return;var a=document.createElement("a");a.id="hsStL";a.href="#";a.setAttribute("translate","no");a.style.cssText="display:block;text-align:center;margin:14px 0 4px;font-size:14px;font-weight:700;color:#0b6bcb";a.textContent=A("دخول موظف (أول مرة على الجهاز)","Staff login (first time on this device)");a.onclick=function(e){e.preventDefault();staffUI(gh(K.ph)||"",hsTokRole()=="customer"&&connected())};g.appendChild(a)}
 function pill(){try{stLink()}catch(e){}var p=document.getElementById("hsPill"),lg=document.getElementById("login"),show=vis()&&lg&&/hide/.test(lg.className)&&!(document.getElementById("land")||{}).offsetParent;
  if(!show){if(p)p.style.display="none";return}
- if(!p){p=document.createElement("div");p.id="hsPill";p.setAttribute("translate","no");p.style.cssText="position:fixed;bottom:12px;left:12px;z-index:9000;background:#0b6bcb;color:#fff;border-radius:20px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)";p.onclick=function(){go("set")};document.body.appendChild(p)}
+ if(!p){p=document.createElement("button");p.type="button";p.id="hsPill";p.setAttribute("translate","no");p.style.cssText="position:fixed;bottom:12px;left:12px;z-index:9000;background:#0b6bcb;color:#fff;border-radius:20px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)";p.onclick=function(){go("set")};(document.getElementById("hs-app-status")||document.body).appendChild(p)}
  p.style.display="block";var on=connected();p.style.background=gated?"#c0392b":on?"#1a8a4a":"#0b6bcb";p.textContent=gated?"☁️ "+A("موقوف","Paused"):on?"☁️ "+A("متصل","Synced"):"☁️ "+A("اربط حسابك","Connect")}
 setInterval(pill,2500);setTimeout(pill,800);
 window.hsCloud={push:push,status:status,connected:connected};
