@@ -62,7 +62,7 @@ function legacyAssetValues(plan,through){
 function through(entry, now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:entry.zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(now);}
  window.HSLegacyAssets=Object.freeze({futureAssetCharges,values:legacyAssetValues,through});
 })();</script>
-<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797864223";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797864741";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -265,8 +265,6 @@ window.HSAggregate=Object.freeze({bucket:aggregateBucket,canLock:aggregateLockSa
 <style data-hs-app-density>
 /* Signed-in screen layer only. Print and the public landing/sign-in keep their existing layout. */
 @media screen {
- #hs-app-status{margin-inline-start:248px;min-inline-size:0;display:flex;justify-content:flex-end;padding-inline:20px}
- #hs-app-status #hsPill{position:static!important;box-shadow:none!important;margin-block-start:7px;padding:5px 12px!important;min-height:34px;line-height:1.35;text-align:center}
  #hs-app-status #hsPill:focus-visible{outline:2px solid #1269aa;outline-offset:2px}
  #main:not(:has(#sc)) :is(#x1,#x2){direction:ltr;text-align:left;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
  #main:not(:has(#sc)){--hs-stack:12px;--hs-inset:16px;--hs-gutter:20px;padding:16px var(--hs-gutter) 52px!important;color:#18304a}
@@ -305,8 +303,6 @@ window.HSAggregate=Object.freeze({bucket:aggregateBucket,canLock:aggregateLockSa
   #main:not(:has(#sc)) .dbn svg{max-inline-size:54%}
  }
  @media(max-width:900px){
-  #hs-app-status{margin-inline-start:0;padding-inline:10px}
-  #hs-app-status #hsPill{min-height:36px;margin-block-start:6px}
   #main:not(:has(#sc)){--hs-stack:10px;--hs-inset:12px;--hs-gutter:10px;padding-block:10px 48px!important}
   #main:not(:has(#sc)) .dbn{min-height:88px;padding:12px 16px}
   #main:not(:has(#sc)) .dbn p{font-size:13px}
@@ -338,6 +334,13 @@ window.HSAggregate=Object.freeze({bucket:aggregateBucket,canLock:aggregateLockSa
 }
 @media screen and (max-width:900px){
  #main:not(:has(#sc)) .row label,#main:not(:has(#sc)) .rtb button,#main:not(:has(#sc)) .rsb button{overflow-wrap:anywhere}
+}
+
+@media screen {
+ #hs-app-status{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:calc(12px + env(safe-area-inset-left,0px));z-index:850;pointer-events:none;max-width:calc(100vw - 24px)}
+ #hs-app-status #hsPill{position:static!important;pointer-events:auto;min-height:36px;line-height:1.35;margin:0}
+ #hs-app-status.is-covered #hsPill:not(:focus-visible){opacity:0;pointer-events:none}
+ html:has(#hs-app-status button[style*="display: block"]) #main{padding-block-end:calc(60px + env(safe-area-inset-bottom,0px))!important}
 }
 </style>
 </head><body><style>
@@ -3557,8 +3560,8 @@ var rs=R.set;R.set=function(){rs();mount()};
 function stLink(){var L=document.getElementById("login"),g=L&&L.querySelector(".lg");if(!g||!L.querySelector("#li_u")||L.className=="hide"||document.getElementById("hsStL"))return;var a=document.createElement("a");a.id="hsStL";a.href="#";a.setAttribute("translate","no");a.style.cssText="display:block;text-align:center;margin:14px 0 4px;font-size:14px;font-weight:700;color:#0b6bcb";a.textContent=A("دخول موظف (أول مرة على الجهاز)","Staff login (first time on this device)");a.onclick=function(e){e.preventDefault();staffUI(gh(K.ph)||"",hsTokRole()=="customer"&&connected())};g.appendChild(a)}
 function pill(){try{stLink()}catch(e){}var p=document.getElementById("hsPill"),lg=document.getElementById("login"),show=vis()&&lg&&/hide/.test(lg.className)&&!(document.getElementById("land")||{}).offsetParent;
  if(!show){if(p)p.style.display="none";return}
- if(!p){p=document.createElement("button");p.type="button";p.id="hsPill";p.setAttribute("translate","no");p.style.cssText="position:fixed;bottom:12px;left:12px;z-index:9000;background:#0b6bcb;color:#fff;border-radius:20px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)";p.onclick=function(){go("set")};(document.getElementById("hs-app-status")||document.body).appendChild(p)}
- p.style.display="block";var on=connected();p.style.background=gated?"#c0392b":on?"#1a8a4a":"#0b6bcb";p.textContent=gated?"☁️ "+A("موقوف","Paused"):on?"☁️ "+A("متصل","Synced"):"☁️ "+A("اربط حسابك","Connect")}
+ if(!p){p=document.createElement("button");p.type="button";p.id="hsPill";p.setAttribute("translate","no");p.style.cssText="position:fixed;bottom:12px;left:12px;z-index:9000;background:#0b6bcb;color:#fff;border-radius:20px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)";p.onclick=function(){go("set")};(document.getElementById("hs-app-status")||document.body).appendChild(p);if(p.parentElement.id==='hs-app-status'){const dock=p.parentElement;let frame=0;const check=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const box=p.getBoundingClientRect();const root=document.getElementById('main');if(!root||!box.width||!box.height){dock.classList.remove('is-covered');return}const hit=(el)=>{const r=el.getBoundingClientRect();if(!r.width||!r.height||r.right<=box.left||r.left>=box.right||r.bottom<=box.top||r.top>=box.bottom||getComputedStyle(el).visibility==='hidden')return false;const x=(Math.max(r.left,box.left)+Math.min(r.right,box.right))/2,y=(Math.max(r.top,box.top)+Math.min(r.bottom,box.bottom))/2;return document.elementsFromPoint(x,y).some(e=>e===el||el.contains(e))};dock.classList.toggle('is-covered',[...document.querySelectorAll('#main :is(button,a[href],input,select,textarea,[role=button]),dialog :is(button,input,select,textarea)')].some(hit))})};window.addEventListener('scroll',check,{passive:true,capture:true});window.addEventListener('resize',check,{passive:true});if(window.visualViewport){visualViewport.addEventListener('resize',check);visualViewport.addEventListener('scroll',check)}new MutationObserver(check).observe(document.getElementById('main'),{childList:true,subtree:true});window.hsBadgePositionCheck=check;check()}}
+ p.style.display="block";window.hsBadgePositionCheck?.();var on=connected();p.style.background=gated?"#c0392b":on?"#1a8a4a":"#0b6bcb";p.textContent=gated?"☁️ "+A("موقوف","Paused"):on?"☁️ "+A("متصل","Synced"):"☁️ "+A("اربط حسابك","Connect")}
 setInterval(pill,2500);setTimeout(pill,800);
 window.hsCloud={push:push,status:status,connected:connected};
 window.hsCloud.hasFreshBootstrap=()=>atFreshBootstrap(window.__hsCust);
