@@ -4742,33 +4742,29 @@ window.__hsRepPdfGo=async function(repName,rx1,rx2){
   // Interactive selector carets are not needed on a static report.
   clone.querySelectorAll('button.scb').forEach(function(el){el.style.backgroundImage='none'});
   holder.appendChild(clone);document.body.appendChild(holder);
+  // Measure attached DOM. Detached row rectangles are zero and cannot guide page breaks.
+  var rect=clone.getBoundingClientRect(), boundaries=[],rowRanges=[];
+  var candidates=clone.querySelectorAll('tr');
+  candidates.forEach(function(row){var r=row.getBoundingClientRect();if(r.height>0){boundaries.push(r.top-rect.top,r.bottom-rect.top);rowRanges.push([r.top-rect.top,r.bottom-rect.top])}});
+  for(var ch=clone.firstElementChild;ch;ch=ch.nextElementSibling){var block=ch.getBoundingClientRect();if(block.height>0)boundaries.push(block.top-rect.top,block.bottom-rect.top)}
   var canvas=await html2canvas(clone,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false});
   holder.remove();
   phase='encode';
-  var img=canvas.toDataURL('image/jpeg',0.95);
-  phase='pdf';
   var jsPDF=window.jspdf.jsPDF;
   var pdf=new jsPDF({orientation:'p',unit:'mm',format:'a4',compress:true});
-  var margin=8,pw=210,ph=297,iw=pw-2*margin;
-  var ih=canvas.height*iw/canvas.width;
-  var pageH=ph-2*margin;
-  if(ih<=pageH){pdf.addImage(img,'JPEG',margin,margin,iw,ih)}
-  else{
-   /* row-aware page breaks: slice at table-row / block boundaries so no row is chopped or duplicated */
-   var rootTop=clone.getBoundingClientRect().top,toMm=iw/794,cand=[0];
-   clone.querySelectorAll('tr').forEach(function(tr){cand.push((tr.getBoundingClientRect().bottom-rootTop)*toMm)});
-   for(var ch=clone.firstElementChild;ch;ch=ch.nextElementSibling){cand.push((ch.getBoundingClientRect().bottom-rootTop)*toMm)}
-   cand.push(ih);cand.sort(function(a2,b2){return a2-b2});
-   var pos=0,first=true;
-   while(pos<ih-0.5){
-    if(!first)pdf.addPage();
-    pdf.addImage(img,'JPEG',margin,margin-pos,iw,ih);
-    pdf.setFillColor(255,255,255);pdf.rect(0,0,pw,margin,'F');pdf.rect(0,ph-margin,pw,margin,'F');
-    var nxt=pos+pageH,best=0;
-    for(var ci=0;ci<cand.length;ci++){if(cand[ci]>pos+0.5&&cand[ci]<=nxt+0.001&&cand[ci]>best)best=cand[ci]}
-    if(best<=pos)best=nxt;
-    pos=best;first=false;
-   }
+  var margin=8,iw=210-2*margin,pageH=297-2*margin;
+  if(!canvas.width||!canvas.height)throw new Error('empty report image');
+  var toMm=iw/canvas.width,maxPixels=Math.floor(pageH/toMm);
+  // Filter boundaries inside an individual row (nested tables and wrapper boundaries).
+  var cuts=[...new Set(boundaries.filter(function(y){return !rowRanges.some(function(r){return y>r[0]+0.25&&y<r[1]-0.25;})}).map(function(y){return Math.round(y*canvas.width/rect.width)}))];
+  cuts=cuts.filter(function(y){return y>0&&y<canvas.height}).sort(function(a,b){return a-b});
+  for(var top=0,i=0;top<canvas.height;i++){
+   var limit=Math.min(canvas.height,top+maxPixels),end=limit;
+   if(limit<canvas.height){var best=0;for(var j=0;j<cuts.length&&cuts[j]<=limit;j++)if(cuts[j]>top)best=cuts[j];if(best>top)end=best;}
+   var slice=document.createElement('canvas');slice.width=canvas.width;slice.height=end-top;
+   var ctx=slice.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,slice.width,slice.height);ctx.drawImage(canvas,0,top,slice.width,slice.height,0,0,slice.width,slice.height);
+   if(i)pdf.addPage();pdf.addImage(slice.toDataURL('image/jpeg',0.95),'JPEG',margin,margin,iw,slice.height*toMm);
+   top=end;
   }
   phase='handoff';pdf.save('تقرير-'+repName+'-'+(rx1||'')+'_'+(rx2||'')+'.pdf');
  }catch(e){
