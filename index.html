@@ -62,7 +62,7 @@ function legacyAssetValues(plan,through){
 function through(entry, now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:entry.zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(now);}
  window.HSLegacyAssets=Object.freeze({futureAssetCharges,values:legacyAssetValues,through});
 })();</script>
-<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797856730";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797857733";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -1048,9 +1048,66 @@ X.pl=(a,b)=>{
  const bridge=[...fsUnallocatedGroup(raw,fsBold('بنود الدفتر خارج بنود النموذج','Ledger items outside the template'),HSL18('لا توجد أرصدة غير موزعة في الفترات المتاحة.','No unallocated balances in the available periods.')),[fsBold('صافي البنود غير الموزعة','Net unallocated items'),...t]];
  return fsDisplay(C,true,rows,profit)+fsTemplateCheck('«غير مُفصّل» لا يعني صفرًا. لم يُوزَّع الإهلاك العام بين الإداري والصناعي.','“Not tracked separately” does not mean zero. General depreciation has not been split between administrative and industrial use.')+fsUnallocatedReport(C,true,bridge);
 };
+function hsCompany1PositionProfile(){if(window.__hsCust)return Number(window.__hsCust.id)===35;try{const saved=JSON.parse(localStorage.getItem('hs_cloud_cust')||'null');return !!db.liveOpeningAdjustment?.native?.legacyAssetBucket&&Number(saved?.id)===35;}catch{return false;}}
+function fsCompany1Position(a,b){
+ const L=LG(),C=fsContext(L,a,b),p=BS(L,b),q=BS(L,C.q),H=HSL18;
+ const paired=(f)=>[f(p),f(q)], add=(a,i)=>r2(sm(a,r=>r[i])), sums=a=>[add(a,1),add(a,2)], nz=r=>Math.round(r[1]*100)!==0||Math.round(r[2]*100)!==0;
+ const groupKeys=['noncurrentAssets','currentAssets','assetsPending','equity','noncurrentLiabilities','currentLiabilities','liabilitiesPending'];
+ const raw=COA.filter(([k,n,t])=>['A','L','Q'].includes(t)).map(([code,name,type])=>({code:String(code),name,type,amounts:paired(z=>r2(net(z.o,code)*(type==='A'?1:-1)))}));
+ const groups=Object.fromEntries(groupKeys.map(k=>[k,[]]));
+ const fixed=paired(z=>r2(net(z.o,'1510')+net(z.o,'1590')));
+ groups.noncurrentAssets.push([H('الأصول الثابتة بالصافي','Net fixed assets'),...fixed,'fixed']);
+ const sort=trialBalancePresentationOrder(raw,COA,new Set(CASHA),true);
+ const notes={1210:'customers',1310:'inventory',1110:'cash',2110:'suppliers',3100:'equity',3500:'equity'};
+ for(const {group,rows} of sort)for(const r of rows){
+  if(['1510','1590'].includes(r.code))continue;
+  let section=group;
+  // Show the signed ledger account, never infer a gross counterparty split from a control balance.
+  if((r.code==='1210'||r.code==='2110'||CASHA.includes(r.code))&&r.amounts.some(x=>x<-0.004))section=r.type==='A'?'assetsPending':'liabilitiesPending';
+  const note=notes[r.code]||(CASHA.includes(r.code)?'cash':null);
+  const label=r.code==='3100'?H('رأس المال والأرصدة الافتتاحية','Capital and opening balances'):r.code==='1210'?H('العملاء حسب الدفتر','Trade receivables per ledger'):r.code==='2110'?H('الموردون حسب الدفتر','Suppliers per ledger'):r.name;
+  const row=['&nbsp;&nbsp;<span>'+esc(label)+'</span> <small class="fs-hint"><bdi>'+esc(r.code)+'</bdi></small>',...r.amounts,note];
+  if(nz(row))groups[section].push(row);
+ }
+ const profitCodes=new Set(COA.filter(([,n,t])=>['I','C','X'].includes(t)).map(([k])=>String(k)));
+ const result=(start,end,bs)=>{
+  const opening=trialBalanceOpeningCohort(db,L,D,'0101-01-01',end)?.entries||new Set();
+  let brought=0,period=0;
+  for(const e of L.J){const d=D(e.d);if(!d||d>end)continue;
+   const imported=opening.has(e)&&e.type==='live_opening_adjustment';
+   if(!imported&&d<start)continue;
+   for(const l of e.lines)if(profitCodes.has(String(l.a))){const n=Math.round(l.cr*100)-Math.round(l.dr*100);if(imported)brought+=n;else period+=n;}
+  }
+  return [brought/100,period/100,r2(bs.earn-(brought+period)/100)];
+ };
+ const now=result(a,b,p),prior=result(C.p,C.q,q);
+ const earnings=[
+  [H('صافي إيرادات ومصروفات مرحّلة ضمن الأرصدة الافتتاحية','Net income and expenses brought in with opening balances'),now[0],prior[0]],
+  [H('نتيجة الفترة من الحركة الفعلية','Period result from actual activity'),now[1],prior[1]],
+  [H('باقي الأرباح والخسائر المتراكمة حسب الدفتر','Other accumulated earnings and losses per ledger'),now[2],prior[2]]
+ ];
+ groups.equity.push(...earnings.filter((r,i)=>i===1||nz(r)));
+ const combine=keys=>[1,2].map(i=>r2(sm(keys,k=>add(groups[k],i))));
+ const assets=combine(groupKeys.slice(0,3)),liabs=combine(groupKeys.slice(4)),eq=sums(groups.equity);
+ const expectedAssets=paired(z=>r2(z.ta)),expectedLiabs=paired(z=>r2(z.tl)),expectedEquity=paired(z=>r2(z.te));
+ if([assets,liabs,eq].some((r,i)=>r.some((n,j)=>n!==[expectedAssets,expectedLiabs,expectedEquity][i][j])))return fsTemplateFallback(fsPreviousBSLayout(a,b));
+ const block=(key,ar,en,tar,ten)=>[['<strong class="fs-bs-section">'+H(ar,en)+'</strong>'],...groups[key],[fsBold(tar,ten),...sums(groups[key])]];
+ const rows=[...block('noncurrentAssets','الأصول غير المتداولة','Non-current assets','إجمالي الأصول غير المتداولة','Total non-current assets'),
+  ...block('currentAssets','الأصول المتداولة','Current assets','إجمالي الأصول المتداولة','Total current assets'),
+  ...(groups.assetsPending.length?block('assetsPending','أصول تحتاج إلى تحديد التصنيف','Assets pending classification','إجمالي الأصول التي تحتاج إلى تصنيف','Total assets pending classification'):[]),
+  [fsBold('إجمالي الأصول','Total assets'),...expectedAssets],
+  ...block('equity','حقوق الملكية','Equity','إجمالي حقوق الملكية','Total equity'),
+  ...block('noncurrentLiabilities','الالتزامات غير المتداولة','Non-current liabilities','إجمالي الالتزامات غير المتداولة','Total non-current liabilities'),
+  ...block('currentLiabilities','الالتزامات المتداولة','Current liabilities','إجمالي الالتزامات المتداولة','Total current liabilities'),
+  ...(groups.liabilitiesPending.length?block('liabilitiesPending','التزامات تحتاج إلى تحديد التصنيف','Liabilities pending classification','إجمالي الالتزامات التي تحتاج إلى تصنيف','Total liabilities pending classification'):[])];
+ const foot=[fsBold('إجمالي الالتزامات وحقوق الملكية','Total liabilities and equity'),...paired(z=>r2(z.tl+z.te))];
+ const badges=[[p,b,C.now],[q,C.q,C.prev]].filter(x=>x[2]).map(([z,t])=>{const ok=r2(z.ta-z.tl-z.te)===0;return '<p class="'+(ok?'ok':'bad')+'"><bdi>'+t+'</bdi>: '+H(ok?'الأصول = الالتزامات + حقوق الملكية':'عدم تطابق إجمالي المركز المالي',ok?'Assets = liabilities + equity':'Financial position totals do not match')+'</p>'}).join('');
+ return '<style>.fs-company-position tr:has(.fs-bs-section) td{background:#e5eff8;color:#123654;padding-top:7px;padding-bottom:7px}.fs-company-position td.n bdi{font-variant-numeric:tabular-nums}@media print{.fs-company-position tr{break-inside:avoid}.fs-company-position tr:has(.fs-bs-section){break-after:avoid}.inv .fs-company-position table th,.inv .fs-company-position table td{padding:3px 5px;line-height:1.2}}</style><section class="fs-company-position">'+fsDisplay(C,false,rows,foot)+badges+'</section>';
+}
 let bsDetails=false;
 X.bs=(a,b)=>{
  if(!fsDatesOK(a,b))return fsDateError();
+ if(hsCompany1PositionProfile())return fsCompany1Position(a,b);
  const L=LG(),C=fsContext(L,a,b),p=BS(L,b),q=BS(L,C.q),g=PL(L,a,b),h=PL(L,C.p,C.q);
  const cost=(k)=>fsTemplatePair(net(p.o,k),net(q.o,k));
  const fixed=fsTemplatePair(net(p.o,'1510')+net(p.o,'1590'),net(q.o,'1510')+net(q.o,'1590'));
