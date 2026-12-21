@@ -62,7 +62,7 @@ function legacyAssetValues(plan,through){
 function through(entry, now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:entry.zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(now);}
  window.HSLegacyAssets=Object.freeze({futureAssetCharges,values:legacyAssetValues,through});
 })();</script>
-<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797877282";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797878009";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -1573,11 +1573,41 @@ const led=k=>{const ls=[];for(const e of L.J)for(const l of e.lines)if(l.p==k)ls
 const rowsC=db.customers.map(c=>{const ls=led("c:"+c.id).filter(x=>D(x.e.d)<=b);return[esc(c.name)+" (عميل)",m(sm(ls,x=>x.l.dr)),m(sm(ls,x=>x.l.cr)),mm(sm(ls,x=>x.l.dr-x.l.cr))]}),rowsS=sup.map(n=>{const ls=led("s:"+n).filter(x=>D(x.e.d)<=b);return[esc(n)+" (مورد)",m(sm(ls,x=>x.l.dr)),m(sm(ls,x=>x.l.cr)),mm(sm(ls,x=>x.l.cr-x.l.dr))]});
 return o+tbl(["الشريك","إجمالي المدين","إجمالي الدائن","الرصيد المستحق"],[...rowsC,...rowsS],null,[1,2,3])+`<p>رصيد العميل = المدين ناقص الدائن، ورصيد المورد = الدائن ناقص المدين.</p>`};
 X.ba=(a,b)=>{if(!rpar||!AT[rpar]||!CASHA.includes(rpar))rpar=CASHA[0];return `<div class="row" style="margin-bottom:10px"><label>الحساب<select onchange="XR.par(this.value)">${CASHA.map(c=>`<option value="${c}" ${rpar==c?"selected":""}>${esc(AN[c])}</option>`).join("")}</select></label></div>`+stmtHTML(rpar,a,b)};
-function openItems(kind,b){const bd=new Date(b+"T00:00:00"),L=LG(),cust=kind=="c",code=cust?"1210":"2110",prefix=kind+":",items=new Map();
-if(cust)for(const c of db.customers)items.set(prefix+c.id,{n:c.name,iv:[],cr:0});else for(const n of partnerList())items.set(prefix+n,{n,iv:[],cr:0});
-// Net each journal entry per partner before aging it (an already-paid portion is not outstanding).
-for(const e of L.J){if(D(e.d)>b)continue;const per=new Map();for(const l of e.lines){if(l.a!=code||!items.has(l.p))continue;per.set(l.p,(per.get(l.p)||0)+(cust?l.dr-l.cr:l.cr-l.dr))}for(const [k,n] of per){const x=items.get(k),v=r2(n);if(v>0)x.iv.push({d:e.d,u:v});else x.cr-=v}}
-return [...items.values()].map(x=>{let cr=x.cr;const bk=[0,0,0,0];for(const i of x.iv){const t=Math.min(i.u,cr);cr-=t;const u=i.u-t;if(u>0.005){const age=Math.floor((bd-new Date(D(i.d)+"T00:00:00"))/864e5);bk[age<=30?0:age<=60?1:age<=90?2:3]+=u}}return{n:x.n,bk,credit:r2(cr)}})}
+function reportDayNumber(day){return /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(day)?Date.parse(day+'T00:00:00Z')/86400000:NaN;}
+function openItems(kind,b){
+ const bd=reportDayNumber(b),L=LG(),cust=kind==='c',code=cust?'1210':'2110',prefix=kind+':',items=new Map();
+ const unique=(rows,key)=>{const out=new Map();for(const r of rows){const k=key(r);if(k==null)continue;out.set(k,out.has(k)?null:r);}return out;};
+ const sales=cust?unique([...(db.sales||[]),...(db.vsales||[])],r=>r.no==null?null:'sale:'+r.no):null;
+ const returns=cust?unique(db.returns||[],r=>r.no==null?null:'ret:'+r.no):null;
+ if(cust)for(const c of db.customers)items.set(prefix+c.id,{n:c.name,iv:[],cr:0,linked:[]});else for(const n of partnerList())items.set(prefix+n,{n,iv:[],cr:0,linked:[]});
+ // Net each journal entry per partner before aging it. Known sales returns can target only their original same-customer sale.
+ for(const e of L.J){
+  const day=D(e.d);if(day>b)continue;
+  const per=new Map();for(const l of e.lines){if(l.a!==code||!items.has(l.p))continue;per.set(l.p,(per.get(l.p)||0)+(cust?l.dr-l.cr:l.cr-l.dr));}
+  for(const [k,n] of per){
+   const x=items.get(k),v=r2(n);
+   if(v>0.004){x.iv.push({day,u:v,key:e.k,type:e.type});continue;}
+   if(v>=-0.004)continue;
+   const r=cust&&e.type==='return'?returns.get(e.k):null;
+   const original=r?.sale!=null?sales.get('sale:'+r.sale):null;
+   if(r?.mode==='account'&&'c:'+r.cid===k&&r.date===e.d&&original&&'c:'+original.cid===k&&D(original.date)<=day&&(!original.vd||D(original.vd)>b))x.linked.push({key:'sale:'+r.sale,day:D(original.date),v:-v});
+   else x.cr=r2(x.cr-v);
+  }
+ }
+ return [...items.values()].map(x=>{
+  let cr=x.cr;const bk=[0,0,0,0],bySale=unique(x.iv,i=>i.type==='sale'&&i.key?.startsWith('sale:')?i.key:null);
+  for(const c of x.linked){
+   const i=bySale.get(c.key);
+   const applied=i?.day===c.day?Math.min(i.u,c.v):0;
+   if(applied)i.u=r2(i.u-applied);
+   cr=r2(cr+c.v-applied);
+  }
+  for(const i of x.iv){const applied=Math.min(i.u,cr);cr=r2(cr-applied);const u=r2(i.u-applied);
+   if(u>0.004){const age=bd-reportDayNumber(i.day),idx=age<=30?0:age<=60?1:age<=90?2:3;bk[idx]=r2(bk[idx]+u);}
+  }
+  return {n:x.n,bk,credit:r2(cr)};
+ });
+}
 function agedHTML(kind,b){const all=openItems(kind,b),R=all.filter(x=>x.bk.some(v=>v>0.005)),o=bals(LG(),b),cust=kind=="c",gl=cust?net(o,"1210"):-net(o,"2110"),tot=sm(R,r=>sm(r.bk,x=>x)),credits=all.filter(x=>x.credit>0.005),crTot=sm(credits,x=>x.credit),match=Math.abs(tot-crTot-gl)<0.005;return `<p>كما في ${b}</p>`+tbl([cust?"العميل":"المورد","0-30 يوم","31-60","61-90","أكثر من 90","الإجمالي"],R.map(r=>[esc(r.n),...r.bk.map(m),m(sm(r.bk,x=>x))]),["الإجمالي",...[0,1,2,3].map(i=>m(sm(R,r=>r.bk[i]))),m(tot)],[1,2,3,4,5])+(credits.length?`<h4 style="margin:12px 0 6px">${cust?HSL("أرصدة دائنة للعملاء","Customer credit balances"):HSL("أرصدة مدينة لدى الموردين","Supplier debit balances")}</h4>`+tbl([cust?"العميل":"المورد",cust?HSL("الرصيد الدائن","Credit balance"):HSL("الرصيد المدين","Debit balance")],credits.map(x=>[esc(x.n),m(x.credit)]),["الإجمالي",m(crTot)],[1]):"")+`<p class="${match?"ok":"bad"}">رصيد الحساب في الدفتر: ${m(gl)} ${match?"(مطابق)":"(فرق غير مخصص في الدفتر: راجع القيود اليدوية أو الأرصدة الافتتاحية)"}</p>`}
 X.ar=(a,b)=>agedHTML("c",b);X.ap=(a,b)=>agedHTML("s",b);
 function vsettleHTML(b){const me=window.__hsMe;if(!(me().admin||me().role=="accountant"))return"";const o=bals(LG(),b),out=-net(o,"2210"),inp=net(o,"1410"),nt=r2(out-inp);return `<div class="card" style="margin-top:12px"><h4>${HSL("تسوية وسداد الضريبة","VAT settlement and payment")}</h4><p>${HSL("مخرجات","Output")} ${m(out)} | ${HSL("مدخلات","Input")} ${m(inp)} | ${nt>=0?HSL("المستحق للسداد","Payable"):HSL("رصيد لصالحك (استرداد)","Refund due")} <b>${m(Math.abs(nt))}</b></p><div class="row"><label>${HSL("طريقة الدفع / القبض","Method")}<select id="vsm">${CASHA.map(c=>`<option value="${c}">${esc(AN[c])}</option>`).join("")}</select></label><label>${HSL("التاريخ","Date")}<input id="vsd" type="date" value="${new Date().toLocaleDateString("en-CA")}"></label><button class="btn" onclick="vsettleDo()">${HSL("تسجيل التسوية","Post settlement")}</button></div><small>${HSL("بيقفل حساب مخرجات ومدخلات الضريبة بالأرصدة المعروضة، ويسجل السداد (أو الاسترداد) من الحساب المختار.","Clears the output and input VAT accounts at the balances shown and records the payment (or refund) from the chosen account.")}</small></div>`}
@@ -2253,6 +2283,9 @@ X.sf=function(a,b){
   return '<p class="low">'+HSL18('لا توجد مبيعات موثقة في الفترة المختارة - وسّع الفترة لبناء التنبؤ','No documented sales in the selected period - widen the period to build a forecast')+'</p>';
  var cc=bk.filter(function(u){return!u.part});
  var n=cc.length,vals=cc.map(function(u){return u.v});
+ const labelMonth=i=>Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0');
+ const monthIndex=k=>Number(k.slice(0,4))*12+Number(k.slice(5,7))-1;
+ const firstFuture=B.getFullYear()*12+B.getMonth()+1, fMonths=[firstFuture,firstFuture+1,firstFuture+2];
  function fp(v){return (Math.round(v*10)/10).toFixed(1)+'%'}
  var avg=null,slope=0,trLbl=HSL18('غير كافٍ للقياس','not enough data'),f=null;
  if(n>=1){
@@ -2263,7 +2296,8 @@ X.sf=function(a,b){
    var den=n*sxx-sx*sx;slope=den?(n*sxy-sx*sy)/den:0;
    var icept=(sy-slope*sx)/n;
    var maN=Math.min(3,n),ma3=vals.slice(n-maN).reduce(function(x,y){return x+y},0)/maN;
-   f=[1,2,3].map(function(j){return Math.max(0,(icept+slope*(n-1+j)+ma3)/2)});
+   const lastComplete=monthIndex(cc[n-1].k);
+   f=fMonths.map(function(month){return Math.max(0,(icept+slope*(n-1+month-lastComplete)+ma3)/2)});
    var trPct=Math.abs(avg)>0.004?slope/avg*100:null;
    trLbl=trPct===null?trLbl:(trPct>0.04?'+':'')+fp(trPct)+' '+(trPct>0.04?HSL18('صاعد','rising'):trPct<-0.04?HSL18('هابط','falling'):HSL18('مستقر','flat'));
   }else{
@@ -2273,11 +2307,11 @@ X.sf=function(a,b){
  var pool=n?cc:bk;
  var best=pool.reduce(function(x,y){return y.v>x.v?y:x});
  var bestLbl=best.k+' ('+m(best.v)+')'+(best.part?' '+HSL18('(جزئي)','(partial)'):'');
- var h=kp([[HSL18('المتوقع للشهر القادم','Next month forecast'),f?m(f[0]):'—'],[HSL18('متوسط المبيعات الشهري (المكتملة)','Average complete-month sales'),avg===null?'—':m(avg)],[HSL18('الاتجاه الشهري','Monthly trend'),trLbl],[HSL18('أفضل شهر','Best month'),bestLbl]]);
+ var h=kp([[f?HSL18('التوقع لشهر ','Forecast for ')+labelMonth(fMonths[0]):HSL18('المتوقع للشهر القادم','Next month forecast'),f?m(f[0]):'—'],[HSL18('متوسط المبيعات الشهري (المكتملة)','Average complete-month sales'),avg===null?'—':m(avg)],[HSL18('الاتجاه الشهري','Monthly trend'),trLbl],[HSL18('أفضل شهر','Best month'),bestLbl]]);
  if(!n)h+='<p class="low">'+HSL18('لا توجد أشهر مكتملة في الفترة المختارة - التنبؤ يحتاج شهراً مكتملاً واحداً على الأقل. الشهر الجاري الجزئي ظاهر في الجدول لكنه لا يدخل في الحساب؛ وسّع الفترة لتشمل أشهراً مكتملة أو انتظر اكتمال الشهر.','There are no complete months in the selected period - the forecast needs at least one complete month. The current partial month is shown in the table but excluded from the computation; widen the period to include complete months or wait for the month to end.')+'</p>';
  else if(n==1)h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('شهر مكتمل واحد فقط في الفترة - لا يمكن قياس الاتجاه، والتنبؤ معروض بقيمة ذلك الشهر.','Only one complete month in the period - no trend can be measured, and the forecast is shown at that month value.')+'</p>';
  var all=bk.map(function(u){return{k:u.k,v:u.v,f:0,part:u.part}});
- if(f){var fy=B.getFullYear(),fm=B.getMonth()+1,fMonths=[];for(var j=0;j<3;j++){fm++;if(fm>11){fm=0;fy++}fMonths.push(fy+"-"+String(fm+1).padStart(2,"0"))}fMonths.forEach(function(k,i){all.push({k:k,v:f[i],f:1})})}
+ if(f)fMonths.forEach(function(i,j){all.push({k:labelMonth(i),v:f[j],f:1});});
  var mx=Math.max.apply(null,[1].concat(all.map(function(u){return u.v})));
  h+='<h4 style="margin:14px 0 6px">'+HSL18('الفعلي مقابل المتوقع','Actual vs forecast')+'</h4>';
  h+='<div style="display:flex;align-items:flex-end;gap:3px;height:110px;margin:12px 0 4px;direction:ltr">'+all.slice(-21).map(function(u){return '<div title="'+u.k+': '+m(u.v)+(u.f?' '+HSL18('(تقديري)','(forecast)'):u.part?' '+HSL18('(جزئي)','(partial)'):'')+'" style="flex:1;min-width:4px;height:'+Math.max(3,u.v/mx*100)+'px;background:'+(u.f?'#7cc7e8':u.part?'#f0b429':'#01ace9')+';border-radius:3px 3px 0 0"></div>'}).join('')+'</div><div style="font-size:11.5px;color:#5c6b7d">'+HSL18('الأزرق = شهر مكتمل فعلي، البرتقالي = شهر جزئي (خارج الحساب)','Blue = actual complete month, orange = partial month (excluded)')+(f?'، '+HSL18('الفاتح = تقديري','light = forecast'):'')+'</div>';
@@ -2302,24 +2336,26 @@ X.cfp=function(a,b){
  var recv=net(o,"1210")+net(o,"1150");
  var pay=-net(o,"2110");
  var p=PL(L,a,b);
- var days=Math.max(1,Math.round((B-A)/864e5));
+ var days=Math.max(1,reportDayNumber(b)-reportDayNumber(a));
  var clamp=function(v){return Math.min(90,Math.max(7,v))};
  var dso=recv>0.004?(p.netS>0.004?clamp(recv/p.netS*days):30):0;
  var dpo=pay>0.004?(p.cogs>0.004?clamp(pay/p.cogs*days):30):0;
  var wExp=p.te/days*7;
- function ov(w,h){var s=new Date(B.getTime()+(w-1)*7*864e5),e=new Date(B.getTime()+w*7*864e5),he=new Date(B.getTime()+h*864e5);var e2=e<he?e:he;var d=Math.round((e2-s)/864e5);return d>0?d:0}
- var W=[],run=cash0,minBal=cash0,minW=0;
+ const cents=n=>Math.round(n*100);
+ const accrued=(amount,days,elapsed)=>days>0&&amount>0.004?Math.round(cents(amount)*Math.min(days,elapsed)/days):0;
+ const spending=elapsed=>cents(p.te*elapsed/days);
+ const onDay=offset=>new Date(B.getFullYear(),B.getMonth(),B.getDate()+offset,12);
+ var W=[],run=cents(cash0),minBal=run,minW=0;
  for(var w=1;w<=13;w++){
-  var inn=recv>0.004?recv*ov(w,dso)/dso:0;
-  var out=pay>0.004?pay*ov(w,dpo)/dpo:0;
-  var netw=inn-out-wExp;run=r2(run+netw);
-  var sD=new Date(B.getTime()+((w-1)*7+1)*864e5),eD=new Date(B.getTime()+w*7*864e5);
-  W.push({w:w,sd:sD,ed:eD,inn:inn,out:out,exp:wExp,net:netw,run:run});
-  if(run<minBal){minBal=run;minW=w}
+  const lo=(w-1)*7,hi=w*7;
+  const inn=accrued(recv,dso,hi)-accrued(recv,dso,lo),out=accrued(pay,dpo,hi)-accrued(pay,dpo,lo),exp=spending(hi)-spending(lo),netw=inn-out-exp;
+  run+=netw;
+  W.push({w,sd:onDay(lo+1),ed:onDay(hi),inn:inn/100,out:out/100,exp:exp/100,net:netw/100,run:run/100});
+  if(run<minBal){minBal=run;minW=w;}
  }
- var in30=recv>0.004?recv*Math.min(30,dso)/dso:0;
- var out30=(pay>0.004?pay*Math.min(30,dpo)/dpo:0)+wExp*30/7;
- var bal30=r2(cash0+in30-out30);
+ const in30=accrued(recv,dso,30)/100,out30=(accrued(pay,dpo,30)+spending(30))/100;
+ const bal30=(cents(cash0)+accrued(recv,dso,30)-accrued(pay,dpo,30)-spending(30))/100;
+ minBal/=100;
  var h=kp([[HSL18('النقدية الحالية (موثقة)','Current cash (documented)'),mm(cash0)],[HSL18('مقبوضات متوقعة (30 يوم)','Expected receipts (30 days)'),m(in30)],[HSL18('مدفوعات متوقعة (30 يوم)','Expected payments (30 days)'),m(out30)],[HSL18('الرصيد المتوقع بعد 30 يوم','Expected balance after 30 days'),m(bal30)],[HSL18('أقل رصيد متوقع (13 أسبوع)','Lowest expected balance (13 weeks)'),m(minBal)+(minW==0?' - '+HSL18('الآن','now'):' - '+HSL18('الأسبوع','week')+' '+minW)]]);
  h+='<h4 style="margin:14px 0 6px">'+HSL18('نقطة الانطلاق والافتراضات','Starting point and assumptions')+'</h4>';
  h+='<div style="overflow-x:auto">'+tbl(
@@ -2339,7 +2375,7 @@ X.cfp=function(a,b){
  h+='<div style="display:flex;align-items:flex-end;gap:3px;height:110px;margin:12px 0 4px;direction:ltr">'+W.map(function(u){return '<div title="'+HSL18('أسبوع','Week')+' '+u.w+': '+m(u.net)+'" style="flex:1;min-width:4px;height:'+Math.max(3,Math.abs(u.net)/mx*100)+'px;background:'+(u.net<-0.004?'#c0261c':'#0a7d33')+';border-radius:3px 3px 0 0"></div>'}).join('')+'</div><div style="font-size:11.5px;color:#5c6b7d">'+HSL18('الأخضر = صافي موجب، الأحمر = صافي سالب','Green = positive net, red = negative net')+'</div>';
  h+='<div style="overflow-x:auto">'+tbl(
   [HSL18('الأسبوع','Week'),HSL18('الفترة','Span'),HSL18('تحصيل من العملاء','Customer collections'),HSL18('سداد للموردين','Supplier payments'),HSL18('مصروفات تشغيلية','Operating expenses'),HSL18('صافي الأسبوع','Weekly net'),HSL18('الرصيد المتوقع','Expected balance')],
-  W.map(function(u){return[HSL18('الأسبوع','Week')+' '+u.w,iso(u.sd)+' → '+iso(u.ed),m(u.inn),m(u.out),m(u.exp),'<span class="'+(u.net<-0.004?'bad':'ok')+'">'+m(u.net)+'</span>','<span class="'+(u.run<-0.004?'bad':'')+'">'+mm(u.run)+'</span>']}),null,[2,3,4,5,6])+'</div>';
+  W.map(function(u){return[HSL18('الأسبوع','Week')+' '+u.w,"<bdi dir='ltr' style='white-space:nowrap'>"+iso(u.sd)+' → '+iso(u.ed)+"</bdi>",m(u.inn),m(u.out),m(u.exp),'<span class="'+(u.net<-0.004?'bad':'ok')+'">'+m(u.net)+'</span>','<span class="'+(u.run<-0.004?'bad':'')+'">'+mm(u.run)+'</span>']}),null,[2,3,4,5,6])+'</div>';
  h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('المنهج: الأرصدة الافتتاحية موثقة من الدفاتر كما في نهاية الفترة المختارة. التوزيع الزمني تقديري: تحصيل ذمم العملاء موزع بالتساوي على فترة التحصيل التاريخية، وسداد ذمم الموردين على فترة السداد التاريخية (كلتاهما محسوبة من الفترة المختارة ومقيدة بين 7 و90 يوماً)، والمصروفات التشغيلية بمعدلها الأسبوعي في الفترة وتغطي التكرار المستقبلي فقط - المصروفات تُسجل مدفوعة نقداً فلا تتداخل مع ذمم الموردين (لا احتساب مزدوج). لا يشمل التوقع مشتريات مخزون مستقبلية ولا سداد ضرائب ولا التزامات غير مسجلة، ولا توجد في البيانات تواريخ استحقاق فعلية. تقدير استرشادي للتخطيط فقط.','Method: opening balances are documented from the books as of the period end. Timing is estimated: receivables spread evenly over the historical collection period, payables over the historical payment period (both computed from the selected period, capped 7-90 days), and operating expenses at their weekly run-rate covering future repeats only - expenses are recorded as paid in cash so they do not overlap with supplier payables (no double counting). The projection excludes future inventory purchases, tax settlements and unrecorded obligations; the data carries no actual due dates. An indicative estimate for planning only.')+'</p>';
  if(days<7)h+='<p style="font-size:12px;color:#b45309">'+HSL18('الفترة المختارة أقصر من أسبوع - معدلات التحصيل والسداد والتشغيل أقل دقة مع فترة قصيرة.','The selected period is shorter than a week - collection, payment and operating rates are less reliable over a short period.')+'</p>';
  return h;
