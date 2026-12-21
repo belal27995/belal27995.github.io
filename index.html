@@ -2402,7 +2402,36 @@ X.sf=function(a,b){
  return h;
 };
 NAME.cfp=HSL18('التدفقات النقدية المتوقعة','Projected cash flow');
-SRC.cfp=HSL18('توقع استرشادي لحركة النقدية 13 أسبوعاً من نهاية الفترة: أرصدة موثقة (النقدية الحالية، ذمم العملاء، ذمم الموردين) موزعة زمنياً بفترتي التحصيل والسداد التاريخيتين، مضافاً إليها معدل المصروفات التشغيلية الأسبوعي. للتخطيط فقط وليس التزاماً.','Indicative 13-week cash projection from the period end: documented balances (current cash, receivables, payables) spread over the historical collection and payment periods, plus the weekly operating-expense run-rate. For planning only, not a commitment.');
+// Use booked cheque balances as a control; assign only reconciled pending instruments to dated forecast flows.
+function hsForecastCheques(o,b){
+ const cents=n=>Math.round(n*100),day=x=>{if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x))return NaN;const n=reportDayNumber(x);return Number.isFinite(n)&&new Date(n*86400000).toISOString().slice(0,10)===x?n:NaN;};
+ const cut=day(b), sides={in:{ledger:cents(net(o,'1150')),seen:0,late:0,undated:0,far:0,sched:[],review:false},out:{ledger:cents(-net(o,'2150')),seen:0,late:0,undated:0,far:0,sched:[],review:false}};
+ const seenIds=new Set(), linked={in:new Map(),out:new Map()};
+ for(const [rows,dir,method] of [[db.payments,'in','chq'],[db.spay,'out','chqo']])for(const x of rows||[]){
+  if(x.chq==null||x.method!==method||x.rev||!(x.amount>0)||D(x.date)>b)continue;
+  const key=String(x.chq);const old=linked[dir].get(key);linked[dir].set(key,old?{duplicate:true}:x);
+ }
+ for(const c of db.chq||[]){
+  const x=sides[c.dir];if(!x||!Number.isFinite(day(D(c.date)))||D(c.date)>b)continue;
+  const terminal=c.st==='cleared'?c.cdate:c.st==='bounced'?c.bdate:null;
+  if(terminal&&Number.isFinite(day(D(terminal)))&&D(terminal)<=b)continue;
+  if(c.st!=='hold'&&(!terminal||!Number.isFinite(day(D(terminal))))){x.review=true;continue;}
+  const id=String(c.id), amt=cents(c.amount), source=linked[c.dir].get(id);
+  if(c.id==null||seenIds.has(id)||!Number.isSafeInteger(amt)||amt<=0||!source||source.duplicate||cents(source.amount)!==amt||String(c.p)!==String(c.dir==='in'?source.cid:source.sup)){x.review=true;continue;}
+  seenIds.add(id);x.seen+=amt;
+  const off=day(c.due)-cut;
+  if(!Number.isFinite(off))x.undated+=amt;
+  else if(off<=0)x.late+=amt;
+  else if(off>91)x.far+=amt;
+  else x.sched.push({off,amt});
+ }
+ for(const x of Object.values(sides)){
+  x.review||=x.ledger!==x.seen;
+  if(x.review){x.sched=[];x.undated=x.late=x.far=0;}
+ }
+ return sides;
+}
+SRC.cfp=HSL18('توقع استرشادي لحركة النقدية 13 أسبوعاً من نهاية الفترة: أرصدة موثقة (النقدية الحالية، ذمم العملاء، ذمم الموردين) موزعة زمنياً بفترتي التحصيل والسداد التاريخيتين، مضافاً إليها الشيكات المعلّقة في تواريخ استحقاقها المسجلة ومعدل المصروفات التشغيلية الأسبوعي. للتخطيط فقط وليس التزاماً.','Indicative 13-week cash projection from the period end: documented balances (current cash, receivables, payables) spread over the historical collection and payment periods, plus matched pending cheques on their recorded due dates and the weekly operating-expense run-rate. For planning only, not a commitment.');
 X.cfp=function(a,b){
  var A=new Date(a+"T12:00:00"),B=new Date(b+"T12:00:00");
  if(isNaN(A)||isNaN(B)||B<A)return "<p class='low'>"+HSL18('اختر فترة صحيحة','Choose a valid period')+"</p>";
@@ -2410,8 +2439,9 @@ X.cfp=function(a,b){
  var cash0=sm(CASHA,function(x){return net(o,x)});
  var customers=openItems('c',b),suppliers=openItems('s',b),aged=rows=>r2(sm(rows,x=>sm(x.bk,n=>n)));
  var customerOpen=aged(customers),supplierOpen=aged(suppliers),customerAdv=r2(sm(customers,x=>x.credit)),supplierAdv=r2(sm(suppliers,x=>x.credit));
- var checksOpen=Math.max(0,r2(net(o,"1150")));
- var recv=r2(customerOpen+checksOpen),pay=supplierOpen;
+ var checks=hsForecastCheques(o,b),recv=customerOpen,pay=supplierOpen;
+ const chequeThrough=(side,elapsed)=>sm(checks[side].sched,x=>x.off<=elapsed?x.amt:0);
+ const planned=checks.in.sched.length+checks.out.sched.length;
  var gaps=Math.abs(r2(net(o,"1210")-customerOpen+customerAdv))+Math.abs(r2(-net(o,"2110")-supplierOpen+supplierAdv))>0.004;
  var p=PL(L,a,b);
  var days=Math.max(1,reportDayNumber(b)-reportDayNumber(a));
@@ -2426,13 +2456,14 @@ X.cfp=function(a,b){
  var W=[],run=cents(cash0),minBal=run,minW=0;
  for(var w=1;w<=13;w++){
   const lo=(w-1)*7,hi=w*7;
-  const inn=accrued(recv,dso,hi)-accrued(recv,dso,lo),out=accrued(pay,dpo,hi)-accrued(pay,dpo,lo),exp=spending(hi)-spending(lo),netw=inn-out-exp;
+  const ci=chequeThrough('in',hi)-chequeThrough('in',lo),co=chequeThrough('out',hi)-chequeThrough('out',lo);
+  const inn=accrued(recv,dso,hi)-accrued(recv,dso,lo),out=accrued(pay,dpo,hi)-accrued(pay,dpo,lo),exp=spending(hi)-spending(lo),netw=inn+ci-out-co-exp;
   run+=netw;
-  W.push({w,sd:onDay(lo+1),ed:onDay(hi),inn:inn/100,out:out/100,exp:exp/100,net:netw/100,run:run/100});
+  W.push({w,sd:onDay(lo+1),ed:onDay(hi),inn:inn/100,out:out/100,ci:ci/100,co:co/100,exp:exp/100,net:netw/100,run:run/100});
   if(run<minBal){minBal=run;minW=w;}
  }
- const in30=accrued(recv,dso,30)/100,out30=(accrued(pay,dpo,30)+spending(30))/100;
- const bal30=(cents(cash0)+accrued(recv,dso,30)-accrued(pay,dpo,30)-spending(30))/100;
+ const received30=accrued(recv,dso,30)+chequeThrough('in',30),paid30=accrued(pay,dpo,30)+chequeThrough('out',30)+spending(30);
+ const in30=received30/100,out30=paid30/100,bal30=(cents(cash0)+received30-paid30)/100;
  minBal/=100;
  var h=kp([[HSL18('النقدية الحالية (موثقة)','Current cash (documented)'),mm(cash0)],[HSL18('مقبوضات متوقعة (30 يوم)','Expected receipts (30 days)'),m(in30)],[HSL18('مدفوعات متوقعة (30 يوم)','Expected payments (30 days)'),m(out30)],[HSL18('الرصيد المتوقع بعد 30 يوم','Expected balance after 30 days'),m(bal30)],[HSL18('أقل رصيد متوقع (13 أسبوع)','Lowest expected balance (13 weeks)'),m(minBal)+(minW==0?' - '+HSL18('الآن','now'):' - '+HSL18('الأسبوع','week')+' '+minW)]]);
  h+='<h4 style="margin:14px 0 6px">'+HSL18('نقطة الانطلاق والافتراضات','Starting point and assumptions')+'</h4>';
@@ -2441,14 +2472,24 @@ X.cfp=function(a,b){
   [[HSL18('النقدية الحالية (الصندوق والبنوك والمحافظ)','Current cash (till, banks, wallets)'),mm(cash0),HSL18('موثق في نهاية الفترة','Documented at period end')],
    [HSL18('ذمم العملاء المفتوحة (تحت التحصيل)','Open customer receivables'),m(customerOpen),HSL18('موثق في نهاية الفترة','Documented at period end')],
    [HSL18('ذمم الموردين المفتوحة','Open supplier payables'),m(pay),HSL18('موثق في نهاية الفترة','Documented at period end')],
-   ...(checksOpen?[[HSL18('شيكات واردة تحت التحصيل','Incoming cheques pending collection'),m(checksOpen),HSL18('موثق في نهاية الفترة','Documented at period end')]]:[]),
+   ...Object.entries(checks).filter(([,x])=>x.ledger||x.seen||x.review).map(([dir,x])=>[dir==='in'?HSL18('شيكات واردة تحت التحصيل','Incoming cheques pending collection'):HSL18('شيكات صادرة تحت الدفع','Outgoing cheques pending payment'),m(x.ledger/100),x.review?HSL18('يحتاج مطابقة، غير مجدول','Needs reconciliation; not scheduled'):HSL18('رصيد الدفتر في نهاية الفترة','Ledger balance at period end')]),
    ...(customerAdv||supplierAdv?[[HSL18('أرصدة دائنة للعملاء','Customer credit balances'),m(customerAdv),HSL18('لا تُخصم من تحصيل عملاء آخرين','Not offset against other customers')],[HSL18('أرصدة مدينة لدى الموردين','Supplier debit balances'),m(supplierAdv),HSL18('لا تُخصم من سداد موردين آخرين','Not offset against other suppliers')]]:[]),
    [HSL18('فترة التحصيل التاريخية','Historical collection period'),recv>0.004?Math.round(dso)+' '+HSL18('يوم','days'):'—',HSL18('تقديري من الفترة المختارة','Estimated from selected period')],
    [HSL18('فترة السداد التاريخية','Historical payment period'),pay>0.004?Math.round(dpo)+' '+HSL18('يوم','days'):'—',HSL18('تقديري من الفترة المختارة','Estimated from selected period')],
    [HSL18('معدل المصروفات التشغيلية الأسبوعي','Weekly operating-expense run-rate'),m(wExp),HSL18('تقديري من الفترة المختارة','Estimated from selected period')]],null,[1])+'</div>';
  if(customerAdv||supplierAdv)h+='<p>'+HSL18('الأرصدة العكسية قد تُسوّى أو تُرد. التوقع لا يفترض توقيت ردها أو استردادها.','Opposite balances may be applied or refunded. The projection does not assume a date for their refund or recovery.')+'</p>';
+ const skipped=Object.values(checks).some(x=>x.review||x.late||x.undated||x.far);
+ if(skipped){
+  const rows=[];
+  for(const [dir,x] of Object.entries(checks)){
+   const label=dir==='in'?HSL18('واردة','Incoming'):HSL18('صادرة','Outgoing');
+   if(x.review)rows.push([label,HSL18('الرصيد أو تفاصيل الشيكات تحتاج مطابقة','Cheque balance or details need reconciliation'),m(x.ledger/100)]);
+   else for(const [amount,ar,en] of [[x.late,'استحق في تاريخ التقرير أو قبله، ولم يُسوّ بعد','Due on or before the report date; still pending'],[x.undated,'بلا تاريخ استحقاق صالح','No valid due date'],[x.far,'بعد نهاية الـ13 أسبوع','Due after the 13-week window']])if(amount)rows.push([label,HSL18(ar,en),m(amount/100)]);
+  }
+  h+='<section class="card"><h4>'+HSL18('شيكات خارج مبالغ التوقع','Cheques excluded from forecast amounts')+'</h4><p class="low">'+HSL18('الأرصدة دي غير داخلة في الأرقام المتوقعة. راجع الشيكات قبل الاعتماد على الرصيد المتوقع.','These balances are not in the projection. Review the cheques before relying on the projected balance.')+'</p>'+tbl([HSL18('الاتجاه','Direction'),HSL18('السبب','Reason'),HSL18('المبلغ','Amount')],rows,null,[2])+'</section>';
+ }
  if(gaps)h+='<p class="bad">'+HSL18('فيه رصيد غير موزع على عميل أو مورد في الدفتر؛ مش داخل تقدير التحصيل والسداد. راجع أعمار الديون.','The ledger has balances not assigned to customers or suppliers; these are excluded from estimated receipts and payments. Check aging.')+'</p>';
- if(recv<=0.004&&pay<=0.004&&p.te<=0.004){
+ if(!planned&&recv<=0.004&&pay<=0.004&&p.te<=0.004){
   h+='<p class="low">'+HSL18('لا توجد تدفقات داخلة في نموذج التوقع للفترة دي؛ الرصيد المتوقع يساوي النقدية الحالية.','No cash flows were included in the forecast model for this period; expected cash equals the starting balance.')+'</p>';
   return h;
  }
@@ -2456,9 +2497,9 @@ X.cfp=function(a,b){
  h+='<h4 style="margin:14px 0 6px">'+HSL18('صافي التدفق الأسبوعي المتوقع','Expected weekly net flow')+'</h4>';
  h+='<div style="display:flex;align-items:flex-end;gap:3px;height:110px;margin:12px 0 4px;direction:ltr">'+W.map(function(u){return '<div title="'+HSL18('أسبوع','Week')+' '+u.w+': '+m(u.net)+'" style="flex:1;min-width:4px;height:'+Math.max(3,Math.abs(u.net)/mx*100)+'px;background:'+(u.net<-0.004?'#c0261c':'#0a7d33')+';border-radius:3px 3px 0 0"></div>'}).join('')+'</div><div style="font-size:11.5px;color:#5c6b7d">'+HSL18('الأخضر = صافي موجب، الأحمر = صافي سالب','Green = positive net, red = negative net')+'</div>';
  h+='<div style="overflow-x:auto">'+tbl(
-  [HSL18('الأسبوع','Week'),HSL18('الفترة','Span'),HSL18('تحصيل من العملاء','Customer collections'),HSL18('سداد للموردين','Supplier payments'),HSL18('مصروفات تشغيلية','Operating expenses'),HSL18('صافي الأسبوع','Weekly net'),HSL18('الرصيد المتوقع','Expected balance')],
-  W.map(function(u){return[HSL18('الأسبوع','Week')+' '+u.w,"<bdi dir='ltr' style='white-space:nowrap'>"+iso(u.sd)+' → '+iso(u.ed)+"</bdi>",m(u.inn),m(u.out),m(u.exp),'<span class="'+(u.net<-0.004?'bad':'ok')+'">'+m(u.net)+'</span>','<span class="'+(u.run<-0.004?'bad':'')+'">'+mm(u.run)+'</span>']}),null,[2,3,4,5,6])+'</div>';
- h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('المنهج: الأرصدة الافتتاحية موثقة من الدفاتر كما في نهاية الفترة المختارة. التوزيع الزمني تقديري: تحصيل ذمم العملاء موزع بالتساوي على فترة التحصيل التاريخية، وسداد ذمم الموردين على فترة السداد التاريخية (كلتاهما محسوبة من الفترة المختارة ومقيدة بين 7 و90 يوماً)، والمصروفات التشغيلية بمعدلها الأسبوعي في الفترة وتغطي التكرار المستقبلي فقط - المصروفات تُسجل مدفوعة نقداً فلا تتداخل مع ذمم الموردين (لا احتساب مزدوج). لا يشمل التوقع مشتريات مخزون مستقبلية ولا سداد ضرائب ولا التزامات غير مسجلة، ولا توجد في البيانات تواريخ استحقاق فعلية. تقدير استرشادي للتخطيط فقط.','Method: opening balances are documented from the books as of the period end. Timing is estimated: receivables spread evenly over the historical collection period, payables over the historical payment period (both computed from the selected period, capped 7-90 days), and operating expenses at their weekly run-rate covering future repeats only - expenses are recorded as paid in cash so they do not overlap with supplier payables (no double counting). The projection excludes future inventory purchases, tax settlements and unrecorded obligations; the data carries no actual due dates. An indicative estimate for planning only.')+'</p>';
+  [HSL18('الأسبوع','Week'),HSL18('الفترة','Span'),HSL18('تحصيل من العملاء','Customer collections'),HSL18('سداد للموردين','Supplier payments'),...(planned?[HSL18('شيكات واردة','Incoming cheques'),HSL18('شيكات صادرة','Outgoing cheques')]:[]),HSL18('مصروفات تشغيلية','Operating expenses'),HSL18('صافي الأسبوع','Weekly net'),HSL18('الرصيد المتوقع','Expected balance')],
+  W.map(function(u){return[HSL18('الأسبوع','Week')+' '+u.w,"<bdi dir='ltr' style='white-space:nowrap'>"+iso(u.sd)+' → '+iso(u.ed)+"</bdi>",m(u.inn),m(u.out),...(planned?[m(u.ci),m(u.co)]:[]),m(u.exp),'<span class="'+(u.net<-0.004?'bad':'ok')+'">'+m(u.net)+'</span>','<span class="'+(u.run<-0.004?'bad':'')+'">'+mm(u.run)+'</span>']}),null,planned?[2,3,4,5,6,7,8]:[2,3,4,5,6])+'</div>';
+ h+='<p style="font-size:12px;color:#5c6b7d">'+HSL18('المنهج: الأرصدة الافتتاحية موثقة من الدفاتر كما في نهاية الفترة المختارة. التوزيع الزمني تقديري: تحصيل ذمم العملاء موزع بالتساوي على فترة التحصيل التاريخية، وسداد ذمم الموردين على فترة السداد التاريخية (كلتاهما محسوبة من الفترة المختارة ومقيدة بين 7 و90 يوماً)، والمصروفات التشغيلية بمعدلها الأسبوعي في الفترة وتغطي التكرار المستقبلي فقط - المصروفات تُسجل مدفوعة نقداً فلا تتداخل مع ذمم الموردين (لا احتساب مزدوج). لا يشمل التوقع مشتريات مخزون مستقبلية ولا سداد ضرائب ولا التزامات غير مسجلة، والشيكات المعلّقة المطابقة للدفتر بتظهر منفصلة في تاريخ استحقاقها المسجل، من غير إضافتها لذمم الأطراف. تاريخ الاستحقاق مش ضمان للصرف. تقدير استرشادي للتخطيط فقط.','Method: opening balances are documented from the books as of the period end. Timing is estimated: receivables spread evenly over the historical collection period, payables over the historical payment period (both computed from the selected period, capped 7-90 days), and operating expenses at their weekly run-rate covering future repeats only - expenses are recorded as paid in cash so they do not overlap with supplier payables (no double counting). The projection excludes future inventory purchases, tax settlements and unrecorded obligations; matched pending cheques appear separately on their recorded due dates, without adding them to receivables or payables. A due date does not guarantee clearance. An indicative estimate for planning only.')+'</p>';
  if(days<7)h+='<p style="font-size:12px;color:#b45309">'+HSL18('الفترة المختارة أقصر من أسبوع - معدلات التحصيل والسداد والتشغيل أقل دقة مع فترة قصيرة.','The selected period is shorter than a week - collection, payment and operating rates are less reliable over a short period.')+'</p>';
  return h;
 };
