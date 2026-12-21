@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797810640";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<html lang="ar" dir="rtl" translate="no"><head><meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797810641";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -699,7 +699,7 @@ const DEMO=[["تيشيرت قطن رجالي",250,120,["S","M","L","XL"],["أب�
 function loadDemo(){if(!confirm("إضافة منتجات تجريبية؟"))return;let n=0;for(const [nm,pr,co,sz,cl] of DEMO)for(const z of sz)for(const c of cl){const name=nm+" - "+c+" - "+z;if(db.products.some(p=>p.name==name))continue;const o={code:String(db.pseq++),name,price:pr,cost:co,stock:5+Math.floor(Math.random()*20),min:3};db.products.push(o);try{if(window.ACC&&ACC.prodNew)ACC.prodNew(o)}catch(e){}n++}save();alert("تمت إضافة "+n+" صنف تجريبي");go("prod")}
 function setS(){Object.assign(db.settings,{name:$("#sn").value,tax:$("#st").value,phone:$("#sp").value,addr:$("#sa").value,vat:+$("#sv").value,vatOn:$("#svo").value=="1",cur:$("#sc2").value,incl:$("#si").value=="1",paper:$("#sw").value});save();go("dash")}
 function backup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));a.download="shop-backup-"+new Date().toISOString().slice(0,10)+".json";a.click()}
-function restore(i){const f=i.files[0];if(!f)return;const blocked=()=>{i.value='';alert(HSL('الاسترجاع من ملف محلي غير متاح للدفاتر اللي فيها قيد افتتاحي معتمد. استخدم نسخة سحابية متوافقة.','Local file restore is unavailable for a book with a reviewed opening adjustment. Use a compatible cloud backup.'));};const protectedParty=x=>Array.isArray(x?.obal)&&x.obal.some(o=>typeof o?.id==='string'&&o.id.startsWith('dir-opening-'));if(db.liveOpeningAdjustment||protectedParty(db))return blocked();f.text().then(t=>{const data=JSON.parse(t);if(db.liveOpeningAdjustment||data?.liveOpeningAdjustment||protectedParty(db)||protectedParty(data))return blocked();db={...D0,...data};db.settings={...D0.settings,...db.settings};save();go("dash")});}
+function restore(i){const f=i.files[0];if(!f)return;const blocked=()=>{i.value='';alert(HSL('الاسترجاع من ملف محلي غير متاح للدفاتر اللي فيها قيد افتتاحي معتمد. استخدم نسخة سحابية متوافقة.','Local file restore is unavailable for a book with a reviewed opening adjustment. Use a compatible cloud backup.'));};const protectedParty=x=>!!x?.openingStockReversal||Array.isArray(x?.obal)&&x.obal.some(o=>typeof o?.id==='string'&&o.id.startsWith('dir-opening-'));if(db.liveOpeningAdjustment||protectedParty(db))return blocked();f.text().then(t=>{const data=JSON.parse(t);if(db.liveOpeningAdjustment||data?.liveOpeningAdjustment||protectedParty(db)||protectedParty(data))return blocked();db={...D0,...data};db.settings={...D0.settings,...db.settings};save();go("dash")});}
 
 // ---- login (local, per-device) with look based on shop activity
 const ACT={
@@ -779,6 +779,7 @@ for(const q of (db.vpay||[])){add(q.date,"تسوية وسداد ضريبة","vpa
 for(const q of db.xfer){add(q.date,"تحويل بين الحسابات","xfer",q.note||"",[[q.to,q.amount,0],[q.from,0,q.amount]],"xf:"+q.id)}
 for(const c of db.chq){if(c.st=="cleared"&&c.cdate){const inn=c.dir=="in";add(c.cdate,(inn?"تحصيل شيك ":"صرف شيك ")+c.no,"chq",(inn?"تحصيل شيك رقم ":"صرف شيك رقم ")+c.no+(c.bank?" - "+c.bank:""),inn?[[c.acc,c.amount,0],["1150",0,c.amount]]:[["2150",c.amount,0],[c.acc,0,c.amount]],"cq:"+c.id)}}
 for(const q of db.cnt){if(q.post&&Math.abs(q.diff)>0.004){const d=q.diff;add(q.date,"جرد الصندوق","cnt","فرق جرد الصندوق",d<0?[["5280",-d,0],["1110",0,-d]]:[["1110",d,0],["5280",0,d]],"cn:"+q.id)}}
+if(db.openingStockReversal){const s=db.openingStockReversal;add(s.asOf,HSL('عكس مخزون افتتاحي','Opening inventory reversal'),'stock_opening_reversal',HSL('عكس مخزون افتتاحي معتمد','Approved opening inventory reversal'),[['3100',s.totalCents/100,0],['1310',0,s.totalCents/100]],'stock-opening-reversal:'+s.key);}
 for(const q of db.adj){const v=q.val;if(q.kind=="open")add(q.date,"رصيد مخزون افتتاحي","adj",q.name||"",v>0?[["1310",v,0],["3100",0,v]]:[["3100",-v,0],["1310",0,-v]],"aj:"+q.id);else add(q.date,q.kind=="costadj"?"تسوية تكلفة مخزون":q.kind=="costfix"?"تصحيح تكلفة مخزون":q.kind=="reval"?"تسوية قيمة المخزون":q.kind=="nrv"?"تخفيض قيمة المخزون (صافي القيمة البيعية)":"تسوية جرد","adj",q.name||q.note||"",q.kind=="nrv"?[["5292",v,0],["1310",0,v]]:q.kind=="costadj"?(v>0?[["1310",v,0],["3300",0,v]]:[["3300",-v,0],["1310",0,-v]]):q.kind=="costfix"?(v>0?[["1310",v,0],["4910",0,v]]:[["5291",-v,0],["1310",0,-v]]):(v>0?[["1310",v,0],["4900",0,v]]:[["5290",-v,0],["1310",0,-v]]),"aj:"+q.id)}
 for(const a of db.fa){add(a.date,"شراء أصل ثابت","fa","شراء أصل ثابت: "+a.name,[["1510",a.cost,0],[pa(a.method||"cash"),0,a.cost]],"fa:"+a.id);for(const e of faSched(a,new Date()))add(e.d,"إهلاك "+a.name,"fad","إهلاك شهري - "+a.name,[["5300",e.amt,0],["1590",0,e.amt]],"fd:"+a.id+":"+e.i)}
 if(!noOpen&&db.trial_opening){function projectTrial(p){
@@ -1496,6 +1497,8 @@ function imMoves(code,name){
  (db.returns||[]).forEach(function(r){(r.lines||[]).forEach(function(l){if(String(l.code)!=String(code))return;var q=+l.qty||0;if(!q)return;mv.push({d:pbDk(r.date),t:HSL18('مرتجع بيع','Sales return'),ref:HSL18('مرتجع ','Return ')+(r.no||''),qin:q,qout:0,ts:new Date(r.date).getTime()||0})})});
  (db.adj||[]).forEach(function(g){if(g.kind!="count")return;if(g.name!=(HSL18('تعديل رصيد: ','Stock adjustment: ')+name))return;var q=+g.qty||0;if(!q)return;mv.push({d:pbDk(g.date),t:HSL18('تسوية جرد','Count adjustment'),ref:'',qin:q>0?q:0,qout:q<0?-q:0,ts:new Date(g.date).getTime()||0})});
  (db.adj||[]).forEach(function(g){if(g.kind!=='open'||!String(g.id).startsWith('live-opening-')||String(g.code)!==String(code))return;var q=+g.qty||0,v=+g.val||0;if(!q&&!v)return;mv.push({d:g.date,t:HSL18('فرق افتتاحي مراجع','Reviewed opening adjustment'),ref:'',qin:q>0?q:0,qout:q<0?-q:0,adjustment:true,ts:new Date(g.date+'T12:00:00Z').getTime()||0})});
+ const sr=db.openingStockReversal, item=sr?.items?.find(r=>String(r.sku)===String(code));
+ if(item){mv.push({d:pbDk(item.sourceDate),t:HSL18('رصيد مخزون افتتاحي','Opening inventory'),ref:'',qin:item.qty,qout:0,ts:new Date(item.sourceDate).getTime()||0});mv.push({d:sr.asOf,t:HSL18('عكس مخزون افتتاحي','Opening inventory reversal'),ref:'',qin:0,qout:item.qty,adjustment:true,ts:new Date(sr.asOf+'T12:00:00Z').getTime()||0});}
  return mv;
 }
 function imAgg(code,name,a,b){
@@ -2789,7 +2792,7 @@ function A(a,e){try{return window.HSL?HSL(a,e):a}catch(x){return a}}
 function demo(){return !!window.HS_DEMO}
 function gh(k){return Storage.prototype.getItem.call(LS,k)}
 function hh(s){s=s||"";var x=5381;for(var i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))|0;return s.length+":"+x}
-function call(path,opt){opt=opt||{};var h={"content-type":"application/json","x-device":devId(),"x-hs-books":"4"};var t=opt.tok||gh(K.tok);if(t&&!opt.anon)h.authorization="Bearer "+t;
+function call(path,opt){opt=opt||{};var h={"content-type":"application/json","x-device":devId(),"x-hs-books":"5"};var t=opt.tok||gh(K.tok);if(t&&!opt.anon)h.authorization="Bearer "+t;
  return fetch(API+path,{method:opt.method||"GET",headers:h,signal:opt.signal,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){return r.json().then(function(j){j.http=r.status;return j})}).catch(function(){return {ok:false,error:"net",message:A("مفيش اتصال بالإنترنت أو السيرفر مش بيرد","No internet connection or the server is not responding")}})}
 function connected(){return !demo()&&!!gh(K.tok)&&gh(K.on)=="1"}
 /* cloud-only logout: save pending changes, drop the cloud session and return to the landing page. No local login screen. */
@@ -3246,6 +3249,36 @@ window.hsCloud.startBlankTrialBooks=async()=>{
 
 const dirAccess=()=>connected()&&!gated&&!lockReason()&&navigator.onLine&&!!window.BAS_me?.().admin&&window.hsTokRole?.()!=='staff';
 let pendingDirectory=null;
+const stockOwner=()=>dirAccess()&&window.__hsCust?.id===35;
+const stockCanon=x=>Array.isArray(x)?[0,x.map(stockCanon)]:x&&typeof x==='object'?[1,Object.keys(x).sort().map(k=>[k,stockCanon(x[k])])]:[2,x];
+const stockSynced=async(raw,v,token)=>{
+ if(hh(raw)===gh(K.hash))return true;
+ try{const r=await call('/api/data');return r.ok&&r.version===v&&raw===gh('shopdb')&&token===gh(K.tok)&&stockOwner()&&JSON.stringify(stockCanon(JSON.parse(raw)))===JSON.stringify(stockCanon(JSON.parse(r.data)));}catch{return false;}
+};
+window.hsCloud.readStockReversalCapability=async()=>{if(!stockOwner())return null;const token=gh(K.tok),r=await call('/api/stock-opening-reversal');return stockOwner()&&token===gh(K.tok)&&r.ok?r:null;};
+window.hsCloud.previewStockReversal=async draft=>{
+ if(!stockOwner()||busy)return {ok:false,error:'unavailable'};
+ const token=gh(K.tok),raw=gh('shopdb'),version=+gh(K.ver);if(!raw||version!==draft.version||!await stockSynced(raw,version,token))return {ok:false,error:'sync_required'};
+ const r=await call('/api/stock-opening-reversal-preview',{method:'POST',body:{draft}});
+ return stockOwner()&&token===gh(K.tok)&&raw===gh('shopdb')&&version===+gh(K.ver)?r:{ok:false,error:'stale_version'};
+};
+window.hsCloud.confirmStockReversal=async({approved,draft,preview,key})=>{
+ if(!stockOwner()||busy||approved!==true||!preview?.ticket||!preview?.digest||!key)return {ok:false,error:'unavailable'};
+ const token=gh(K.tok),raw=gh('shopdb'),version=+gh(K.ver);if(!raw||version!==draft.version)return {ok:false,error:'sync_required'};
+ busy=true;
+ try{
+  if(!await stockSynced(raw,version,token))return {ok:false,error:'sync_required'};
+  const r=await call('/api/stock-opening-reversal-confirm',{method:'POST',body:{draft,ticket:preview.ticket,digest:preview.digest,operationKey:key,confirmed:true,testStockConfirmed:true}});
+  if(!r.ok&&r.error!=='net')return r;
+  const res=await call('/api/data');if(!res.ok||!res.data||+res.version<=version||token!==gh(K.tok)||!stockOwner())return {ok:false,error:'unconfirmed'};
+  const x=JSON.parse(res.data),entry=x.openingStockReversal;
+  if(entry?.key!==key||entry.asOf!==draft.asOf||entry.totalCents!==preview.review.totalCents||entry.itemCount!==preview.review.itemCount)return {ok:false,error:'unconfirmed'};
+  if(raw!==gh('shopdb')||version!==+gh(K.ver))return {ok:false,error:'posted_local_changed'};
+  LS.setItem('shopdb_bak_before_stock_reversal',raw);LS.setItem('shopdb',res.data);setSync(res.version,res.data);
+  return {ok:true,version:res.version,asOf:entry.asOf};
+ }catch{return {ok:false,error:'unconfirmed'};}finally{busy=false;}
+};
+
 window.hsCloud.previewSavedPartyOpening=async draft=>{
  if(!dirAccess()||busy)return {ok:false,error:'unavailable'};
  const token=gh(K.tok),raw=gh('shopdb'),v=+gh(K.ver);
@@ -4404,7 +4437,7 @@ function liveOpeningReview(book,source){
 (()=>{
 const previous=R.acc;
 const isolated=()=>typeof window.hsCloud?.makeLiveOpeningReview==='function';
-const issues={directory_post_requires_current_closing:'في أرصدة عملاء أو موردين اترحّلت من المراجعات المحفوظة. للمقارنة دلوقتي، اختار ميزان إغلاق بتاريخ آخر ترحيل منها أو بعده.',missing_data:'اختار تاريخ الميزان وراجع الحسابات.',choose_basis:'حدد هل الأرصدة قبل أول حركة على حساب وان أو بعد الحركة.',invalid_date:'تاريخ الميزان غير صالح أو في المستقبل.',existing_synced_books_required:'المراجعة دي لازم تبدأ من دفاتر شغالة ومحفوظة على السحابة.',currency_mismatch:'عملة الملف مش مطابقة لعملة الدفاتر. المراجعة مافيهاش تحويل عملة.',locked_period:'التاريخ داخل فترة محاسبية مقفولة.',ledger_health:'في تاريخ حركة أو قيد غير سليم في الدفاتر. راجع الفحوصات أولًا.',movement_on_or_before:'في حركة على تاريخ الميزان أو قبله. لو الميزان قبل أول حركة، لازم التاريخ يسبقها.',complete_trial_balance_required:'لو الميزان بعد الحركة، أكد إن الملف يمثل ميزان كامل للحسابات في التاريخ ده.',existing_opening_review:'الدفاتر فيها ترحيل افتتاحي بالفعل. لازم يراجع المحاسب القيد الموجود قبل أي تعديل عليه.',invalid_source:'راجع اختيار أعمدة الملف ومطابقة الأكواد. الحساب الواحد ما يتكررش.',invalid_ledger:'تعذر قراءة الحسابات الموجودة للمقارنة.',unbalanced_source:'إجمالي مدين الملف مش زي إجمالي الدائن.',unbalanced_ledger:'الدفاتر الحالية غير متوازنة في التاريخ المحدد.',duplicated_chart_codes:'الكود نفسه متكرر في شجرة الحسابات.',current_accounts_missing_from_file:'الملف سايب حسابات عليها رصيد في نفس التاريخ. مفيش تصفير تلقائي لأي حساب.',chart_mapping_required:'في حسابات مش موجودة في شجرة الحسابات الحالية. لازم تتطابق قبل أي ترحيل.',detail_reconciliation_required:'أي فرق في العملاء أو الموردين أو المخزون أو حساب رقابي يحتاج مطابقة التفاصيل، مش قيد إجمالي.',bank_mapping_required:'اسم أو كود البنك في الملف مش مطابق للحساب البنكي الموجود.',unbalanced_proposal:'فرق المراجعة غير متوازن؛ مفيش قيد صالح.',no_adjustment:'مفيش فرق يحتاج قيد. الأرصدة المعروضة متطابقة.',detail_incomplete:'مطابقة الأسماء أو تفاصيل العميل أو المورد أو المخزون لسه مش مكتملة.'};
+const issues={stock_reversal_requires_current_closing:'المخزون التجريبي اتعكس قبل كده. اختار ميزان إغلاق بتاريخ العكس أو بعده.',directory_post_requires_current_closing:'في أرصدة عملاء أو موردين اترحّلت من المراجعات المحفوظة. للمقارنة دلوقتي، اختار ميزان إغلاق بتاريخ آخر ترحيل منها أو بعده.',missing_data:'اختار تاريخ الميزان وراجع الحسابات.',choose_basis:'حدد هل الأرصدة قبل أول حركة على حساب وان أو بعد الحركة.',invalid_date:'تاريخ الميزان غير صالح أو في المستقبل.',existing_synced_books_required:'المراجعة دي لازم تبدأ من دفاتر شغالة ومحفوظة على السحابة.',currency_mismatch:'عملة الملف مش مطابقة لعملة الدفاتر. المراجعة مافيهاش تحويل عملة.',locked_period:'التاريخ داخل فترة محاسبية مقفولة.',ledger_health:'في تاريخ حركة أو قيد غير سليم في الدفاتر. راجع الفحوصات أولًا.',movement_on_or_before:'في حركة على تاريخ الميزان أو قبله. لو الميزان قبل أول حركة، لازم التاريخ يسبقها.',complete_trial_balance_required:'لو الميزان بعد الحركة، أكد إن الملف يمثل ميزان كامل للحسابات في التاريخ ده.',existing_opening_review:'الدفاتر فيها ترحيل افتتاحي بالفعل. لازم يراجع المحاسب القيد الموجود قبل أي تعديل عليه.',invalid_source:'راجع اختيار أعمدة الملف ومطابقة الأكواد. الحساب الواحد ما يتكررش.',invalid_ledger:'تعذر قراءة الحسابات الموجودة للمقارنة.',unbalanced_source:'إجمالي مدين الملف مش زي إجمالي الدائن.',unbalanced_ledger:'الدفاتر الحالية غير متوازنة في التاريخ المحدد.',duplicated_chart_codes:'الكود نفسه متكرر في شجرة الحسابات.',current_accounts_missing_from_file:'الملف سايب حسابات عليها رصيد في نفس التاريخ. مفيش تصفير تلقائي لأي حساب.',chart_mapping_required:'في حسابات مش موجودة في شجرة الحسابات الحالية. لازم تتطابق قبل أي ترحيل.',detail_reconciliation_required:'أي فرق في العملاء أو الموردين أو المخزون أو حساب رقابي يحتاج مطابقة التفاصيل، مش قيد إجمالي.',bank_mapping_required:'اسم أو كود البنك في الملف مش مطابق للحساب البنكي الموجود.',unbalanced_proposal:'فرق المراجعة غير متوازن؛ مفيش قيد صالح.',no_adjustment:'مفيش فرق يحتاج قيد. الأرصدة المعروضة متطابقة.',detail_incomplete:'مطابقة الأسماء أو تفاصيل العميل أو المورد أو المخزون لسه مش مكتملة.'};
 const curAlias={'ج.م':'EGP','جنيه مصري':'EGP','ر.س':'SAR','ريال سعودي':'SAR','د.إ':'AED','درهم إماراتي':'AED'};
 const cur=()=>{const c=String(db.settings?.cur||'').trim();return curAlias[c]||c;};
 const localDate=v=>{let d=v?new Date(v):new Date();if(!Number.isFinite(+d))return '';if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v))return v;return new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit'}).format(d);};
@@ -4442,7 +4475,7 @@ R.acc=function(){
   function clearZero(){panel.querySelector('#hlor-result').replaceChildren();}
 
  }
- host.insertBefore(panel,anchor.closest('.card'));
+ host.insertBefore(panel,anchor.closest('.card'));window.hsMountStockReversal?.(host,anchor);
  const q=s=>panel.querySelector(s),msg=t=>q('#hlor-status').textContent=t;
  const valid=()=>panel.isConnected&&window.BAS_me?.()?.admin&&window.hsTokRole?.()!=='staff';
  const clear=()=>{q('#hlor-result').replaceChildren();};
@@ -4553,6 +4586,50 @@ R.acc=function(){
   finally{compare.disabled=false;}
  };
 };
+})();
+</script>
+<script data-hs-stock-reversal>(function(){
+ const labels={invalid_date:'اختار تاريخ صالح لليوم أو قبله، بعد أو مع تاريخ الرصيد الأصلي.',other_opening_or_locked_period:'الفترة مقفولة أو فيه رصيد افتتاحي تاني. مفيش ترحيل.',partial_or_ambiguous_batch:'الدفعة كاملة لازم تتحدد. مش ممكن تعكس جزء منها.',later_or_unrelated_activity:'في حركات أحدث على الدفاتر. الدفعة تحتاج مراجعة صنف بصنف.',unknown_duplicate_or_complex_item:'الدفعة فيها صنف مكرر أو مش مطابق أو محتاج مراجعة خاصة.',quantity_changed_since_open:'كمية صنف اتغيرت بعد الافتتاح. مفيش ترحيل.',cost_changed_since_open:'تكلفة صنف اتغيرت بعد الافتتاح. مفيش ترحيل.',wrong_batch_fingerprint:'الدفعة الحالية مش هي الدفعة المحددة. مفيش ترحيل.',stale_version:'الدفاتر اتغيرت. اعمل مزامنة وراجع من الأول.',sync_required:'زامن مع السحابة وراجع تاني.',posted_local_changed:'العكس اتسجل في السحابة، لكن فيه تعديل محلي جديد. راجع المزامنة وما تدوسش ترحيل تاني.',unconfirmed:'حالة الترحيل لسه مش متأكدة. اعمل تحديث وتحقق من حالة الدفعة.'};
+ const make=(p,tag,text)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;p.appendChild(x);return x;};
+ const btn=(p,text)=>{const x=make(p,'button',text);x.type='button';x.className='btn s';return x;};
+ const money=n=>(n/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const day=(zone,x=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(x);
+ window.hsMountStockReversal=async(host,anchor)=>{
+  if(window.__hsCust?.id!==35||!window.BAS_me?.()?.admin||window.hsTokRole?.()==='staff'||host.querySelector('#hs-stock-reversal'))return;
+  const card=document.createElement('section');card.id='hs-stock-reversal';card.className='card';card.hidden=true;host.insertBefore(card,anchor.closest('.card'));
+  const res=await window.hsCloud.readStockReversalCapability();if(!card.isConnected)return;
+  if(!res?.enabled&&!res?.posted){card.remove();return;}
+  card.hidden=false;make(card,'h3','عكس مخزون افتتاحي تجريبي');
+  if(res.posted){make(card,'p','تم العكس بتاريخ '+res.posted.asOf+' · '+res.posted.itemCount+' صنف · '+money(res.posted.totalCents)+' ج.م. الدفعة الأصلية باقية في السجل.');return;}
+  if(res.blocked){make(card,'p',labels[res.issue]||'الدفعة مش مطابقة. مفيش ترحيل.');return;}
+  const b=res.batch;
+  make(card,'p','الدفعة بتتعكس كاملة مرة واحدة. كميات الأصناف بتتصفر، والحركة الأصلية وبيانات الأصناف بتفضل في السجل.');
+  const pick=make(card,'label',null);const choose=make(pick,'input',null);choose.type='checkbox';pick.append(' الدفعة بتاريخ ');make(pick,'bdi',day('Africa/Cairo',new Date(b.sourceDate))).dir='ltr';pick.append(' · '+b.itemCount+' صنف · '+money(b.totalCents)+' ج.م');
+  const row=make(card,'div',null);row.className='row';const zl=make(row,'label','المنطقة الزمنية '),sel=make(zl,'select',null);for(const [z,n] of [['Africa/Cairo','القاهرة'],['Asia/Riyadh','الرياض']])sel.add(new Option(n,z));
+  const dl=make(row,'label','تاريخ العكس '),date=make(dl,'input',null);date.type='date';date.dir='ltr';date.value=day(sel.value);date.max=day(sel.value);
+  const compare=btn(card,'معاينة عكس المخزون');compare.disabled=true;const msg=make(card,'p',null);msg.setAttribute('role','status');const result=make(card,'div',null);let rev=0;
+  const clear=()=>{rev++;result.replaceChildren();msg.textContent='';compare.disabled=!choose.checked||!date.value;};
+  choose.onchange=clear;date.oninput=clear;sel.onchange=()=>{date.max=day(sel.value);if(date.value>date.max)date.value=date.max;clear();};
+  compare.onclick=async()=>{
+   clear();if(compare.disabled)return;compare.disabled=true;const generation=rev;msg.textContent='بنتأكد من كميات وأرصدة الدفعة…';
+   const draft={version:res.version,selected:b.selected,asOf:date.value,zone:sel.value,confirmZone:true};const preview=await window.hsCloud.previewStockReversal(draft);
+   if(!card.isConnected||rev!==generation)return;compare.disabled=false;
+   if(!preview?.ok||!preview.review){msg.textContent=labels[preview?.error]||'تعذر تجهيز المراجعة. مفيش ترحيل.';return;}
+   msg.textContent='دي معاينة فقط. مفيش حركة اترحّلت.';
+   const rp=preview.review;make(result,'h4','راجع الدفعة قبل العكس');const heading=make(result,'p','تاريخ العكس المقترح: ');make(heading,'bdi',rp.asOf).dir='ltr';heading.append(' · '+sel.options[sel.selectedIndex].text+' · '+rp.itemCount+' صنف');
+   const legs=make(result,'ul',null);make(legs,'li','3100 رأس المال والأرصدة الافتتاحية: مدين '+money(rp.totalCents)+' ج.م');make(legs,'li','1310 المخزون: دائن '+money(rp.totalCents)+' ج.م');make(result,'p','مفيش مبلغ هيتسجل مصروف جرد. الدفعة القديمة هتفضل في السجل.');
+   const details=make(result,'details',null);make(details,'summary','الكميات والقيمة لكل صنف');const ul=make(details,'ul',null);for(const x of rp.items){const li=make(ul,'li',x.name+' · ');make(li,'bdi',x.sku);li.append(' · الكمية: '+x.qty+' ← 0 · '+money(x.valueCents)+' ج.م');}
+   if(!preview.ticket){make(result,'p','المراجعة فقط متاحة دلوقتي. مفيش زر ترحيل.');return;}
+   const label=make(result,'label',null);const confirm=make(label,'input',null);confirm.type='checkbox';label.append(' أؤكد إن الأصناف دي تجريبية، وأوافق على عكسها مرة واحدة بتاريخ '+rp.asOf+'.');
+   const post=btn(result,'اعتماد وترحيل عكس المخزون');post.disabled=true;confirm.onchange=()=>{post.disabled=!confirm.checked;};const key=crypto.randomUUID();
+   post.onclick=async()=>{
+    if(!confirm.checked||post.disabled||rev!==generation||!card.isConnected)return;[post,confirm,date,choose,sel,compare].forEach(x=>x.disabled=true);msg.textContent='بنأكد ترحيل العكس…';
+    const final=await window.hsCloud.confirmStockReversal({approved:confirm.checked,draft,preview,key});if(!card.isConnected)return;
+    if(final?.ok){result.replaceChildren();make(result,'strong','تم عكس المخزون في '+final.asOf+'. الدفعة الأصلية محفوظة.');msg.textContent='';setTimeout(()=>location.reload(),900);return;}
+    msg.textContent=labels[final?.error]||'تعذر تأكيد العكس. اعمل تحديث وتحقق قبل إعادة المحاولة.';
+   };
+  };
+ };
 })();
 </script>
 </body></html>
