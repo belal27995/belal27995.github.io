@@ -62,7 +62,7 @@ function legacyAssetValues(plan,through){
 function through(entry, now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:entry.zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(now);}
  window.HSLegacyAssets=Object.freeze({futureAssetCharges,values:legacyAssetValues,through});
 })();</script>
-<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797856125";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797856730";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -1232,6 +1232,36 @@ function trialBalancePeriod(ledger,chart,day,start,end,openingCohort=null){
  }
  return {rows,totals};
 }
+function trialBalancePresentationOrder(rows,chart,cashCodes,companyProfile){
+ const index=new Map(chart.map(([code,name,type],i)=>[String(code),{i,type}]));
+ const classify=(r)=>{
+  const type=index.get(r.code)?.type,c=r.code;
+  if(type==='A'){
+   if(c==='1510'||c==='1590')return ['noncurrentAssets',c==='1510'?0:1];
+   if(c==='1310')return ['currentAssets',0];
+   if(c==='1210')return ['currentAssets',10];
+   if(c==='1150')return ['currentAssets',20];
+   if(c==='1410')return ['currentAssets',30];
+   if(companyProfile&&c==='1500'&&r.name.trim()==='مدينون')return ['currentAssets',40];
+   if(companyProfile&&c==='1501'&&r.name.trim()==='العهد')return ['currentAssets',41];
+   if(companyProfile&&c==='1502'&&['اصول متداولة','أصول متداولة'].includes(r.name.trim()))return ['currentAssets',42];
+   if(cashCodes.has(c))return ['currentAssets',60];
+   return ['assetsPending',0];
+  }
+  if(type==='Q')return ['equity',c==='3100'?0:companyProfile&&c==='3500'?1:c==='3200'?20:30];
+  if(type==='L'){
+   if(c==='2110'||c==='2150'||c==='2210')return ['currentLiabilities',c==='2110'?0:c==='2210'?10:20];
+   return ['liabilitiesPending',0];
+  }
+  if(type==='I'||type==='C')return ['income',0];
+  if(type==='X')return ['expenses',0];
+  return ['accountsPending',0];
+ };
+ const order=['noncurrentAssets','currentAssets','assetsPending','equity','noncurrentLiabilities','currentLiabilities','liabilitiesPending','income','expenses','accountsPending'];
+ const byGroup=new Map(order.map(k=>[k,[]]));
+ for(const row of rows){const [group,rank]=classify(row);byGroup.get(group).push({row,rank,index:index.get(row.code)?.i??Infinity});}
+ return order.map(group=>({group,rows:byGroup.get(group).sort((a,b)=>a.rank-b.rank||a.index-b.index).map(x=>x.row)})).filter(x=>x.rows.length);
+}
 X.tb=(a,b)=>{
  if(!fsDatesOK(a,b))return fsDateError();
  const L=LG(),cohort=trialBalanceOpeningCohort(db,L,D,a,b),period=trialBalancePeriod(L,COA,D,a,b,cohort),lang=HSL18;
@@ -1241,7 +1271,12 @@ X.tb=(a,b)=>{
  const cell=(v,i)=>'<td class="n'+(i%2===0?' hs-tb-pair':'')+'">'+fmt(v)+'</td>';
  const headings=groups.map(v=>'<th colspan="2" scope="colgroup" class="hs-tb-pair">'+v+'</th>').join('');
  const headings2=groups.map(()=>sides.map((v,i)=>'<th scope="col" class="n'+(i===0?' hs-tb-pair':'')+'">'+v+'</th>').join('')).join('');
- const rows=period.rows.map(r=>'<tr><th scope="row" class="hs-tb-acct"><span>'+esc(r.name)+'</span> <bdi dir="ltr" class="hs-tb-code">'+esc(r.code)+'</bdi></th>'+r.cents.map(cell).join('')+'</tr>').join('');
+ const accountRow=r=>'<tr><th scope="row" class="hs-tb-acct"><span>'+esc(r.name)+'</span> <bdi dir="ltr" class="hs-tb-code">'+esc(r.code)+'</bdi></th>'+r.cents.map(cell).join('')+'</tr>';
+ const companyProfile=(()=>{if(window.__hsCust)return Number(window.__hsCust.id)===35;try{const saved=JSON.parse(localStorage.getItem('hs_cloud_cust')||'null');return !!db.liveOpeningAdjustment?.native?.legacyAssetBucket&&(Number(saved?.id)===35||saved?.user==='company1');}catch{return false;}})();
+ const groupLabels={noncurrentAssets:lang('الأصول غير المتداولة','Non-current assets'),currentAssets:lang('الأصول المتداولة','Current assets'),assetsPending:lang('أصول تحتاج إلى تحديد التصنيف','Assets pending classification'),equity:lang('حقوق الملكية','Equity'),noncurrentLiabilities:lang('الالتزامات غير المتداولة','Non-current liabilities'),currentLiabilities:lang('الالتزامات المتداولة','Current liabilities'),liabilitiesPending:lang('التزامات تحتاج إلى تحديد التصنيف','Liabilities pending classification'),income:lang('الإيرادات','Revenue'),expenses:lang('التكاليف والمصروفات','Costs and expenses'),accountsPending:lang('حسابات تحتاج إلى تحديد التصنيف','Accounts pending classification')};
+ const grouped=trialBalancePresentationOrder(period.rows,COA,new Set(CASHA),companyProfile);
+ const headerCells=Array.from({length:6},(_,i)=>'<td aria-hidden="true" class="n'+(i%2===0?' hs-tb-pair':'')+'"></td>').join('');
+ const rows=grouped.map(g=>'<tbody data-group="'+g.group+'"><tr class="hs-tb-group"><th scope="rowgroup" class="hs-tb-acct">'+groupLabels[g.group]+'</th>'+headerCells+'</tr>'+g.rows.map(accountRow).join('')+'</tbody>').join('');
  const total=period.totals;
  const labels=groups.map((g,i)=>'<span class="'+(total[i*2]===total[i*2+1]?'ok':'bad')+'">'+g+': '+(total[i*2]===total[i*2+1]?lang('متوازن','Balanced'):lang('غير متوازن','Out of balance'))+'</span>').join('');
  const cohortNote=cohort?'<p class="hs-tb-opening-note">'+lang('الرصيد الافتتاحي يتضمّن الأرصدة المستوردة المثبتة بتاريخ','Opening includes the imported balances established on')+' <bdi dir="ltr">'+cohort.date+'</bdi>. '+lang('العمليات الفعلية داخل الفترة تظهر في الحركة.','Operating entries in the selected period remain in movement.')+'</p>':'';
@@ -1262,15 +1297,18 @@ X.tb=(a,b)=>{
  .hs-tb-scroll tbody tr:nth-child(even)>*{background:#f5f8fc}
  .hs-tb-scroll .n{white-space:nowrap;text-align:end;font-variant-numeric:tabular-nums;font-size:12px}
  .hs-tb-scroll .hs-tb-code{white-space:nowrap;color:#536a80;font-size:10px}
+ .hs-tb-scroll .hs-tb-group>th,.hs-tb-scroll .hs-tb-group>td{background:#dceaf6;color:#123654;font-weight:800}
+ .hs-tb-scroll .hs-tb-group{break-after:avoid}
  .hs-tb-scroll tfoot td,.hs-tb-scroll tfoot th{background:#e6eff8;font-weight:800;border-block-end:0}
  .hs-tb-checks{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:12px;margin-top:9px}
  .hs-tb-mobile{display:none}
  @media(max-width:740px){#rout .hs-tb-mobile{display:block;color:#536a80;font-size:12px;margin:6px 0}#rout .hs-tb-scroll .hs-tb-acct{width:126px}}
  .inv .hs-tb-scroll{overflow:visible}.inv .hs-tb-scroll table{min-width:0}
  .inv .hs-tb-scroll .hs-tb-acct{position:static;width:128px}
- @media print{.hs-tb-scroll{overflow:visible}.hs-tb-scroll table{min-width:0}.hs-tb-scroll thead{display:table-header-group}.hs-tb-scroll tr{break-inside:avoid}.hs-tb-scroll .hs-tb-acct{position:static}}
+ .inv .hs-tb-scroll th,.inv .hs-tb-scroll td{padding:3px 6px;line-height:1.2}
+ @media print{.hs-tb-scroll{overflow:visible}.hs-tb-scroll table{min-width:0}.hs-tb-scroll thead{display:table-header-group}.hs-tb-scroll tfoot{display:table-row-group}.hs-tb-scroll tr{break-inside:avoid}.hs-tb-scroll .hs-tb-acct{position:static}}
  </style>`;
- return css+'<p>'+lang('الفترة من','Period from')+' <bdi>'+a+'</bdi> '+lang('إلى','to')+' <bdi>'+b+'</bdi></p>'+cohortNote+'<p class="hs-tb-mobile">'+lang('مرّر الجدول أفقيًا لعرض باقي الأعمدة.','Swipe the table sideways to see all columns.')+'</p><div class="hs-tb-scroll" role="region" tabindex="0" aria-label="'+lang('ميزان المراجعة','Trial balance')+'"><table class="rt"><thead><tr><th rowspan="2" scope="col" class="hs-tb-acct">'+lang('الحساب','Account')+'</th>'+headings+'</tr><tr>'+headings2+'</tr></thead><tbody>'+(rows||'<tr><td colspan="7">'+lang('لا توجد أرصدة أو حركات حتى آخر الفترة.','No balances or movements through the period end.')+'</td></tr>')+'</tbody><tfoot><tr class="tt"><th scope="row" class="hs-tb-acct">'+lang('الإجمالي','Total')+'</th>'+total.map(cell).join('')+'</tr></tfoot></table></div><div class="hs-tb-checks" role="status">'+labels+'</div>';
+ return css+'<p>'+lang('الفترة من','Period from')+' <bdi>'+a+'</bdi> '+lang('إلى','to')+' <bdi>'+b+'</bdi></p>'+cohortNote+'<p class="hs-tb-mobile">'+lang('مرّر الجدول أفقيًا لعرض باقي الأعمدة.','Swipe the table sideways to see all columns.')+'</p><div class="hs-tb-scroll" role="region" tabindex="0" aria-label="'+lang('ميزان المراجعة','Trial balance')+'"><table class="rt"><thead><tr><th rowspan="2" scope="col" class="hs-tb-acct">'+lang('الحساب','Account')+'</th>'+headings+'</tr><tr>'+headings2+'</tr></thead>'+(rows||'<tbody><tr><td colspan="7">'+lang('لا توجد أرصدة أو حركات حتى آخر الفترة.','No balances or movements through the period end.')+'</td></tr></tbody>')+'<tfoot><tr class="tt"><th scope="row" class="hs-tb-acct">'+lang('الإجمالي','Total')+'</th>'+total.map(cell).join('')+'</tr></tfoot></table></div><div class="hs-tb-checks" role="status">'+labels+'</div>';
 };
 Object.defineProperty(SRC,"tb",{get:()=>HSL18('من دفتر الأستاذ: رصيد أول المدة من القيود قبل بداية الفترة، مع عرض الأرصدة المستوردة المعتمدة في الافتتاح عند وجودها. رصيد آخر المدة هو الصافي بعد حركة الفترة.','From the ledger: opening uses earlier entries and displays the approved import as opening where applicable. Closing is the balance after the selected period’s movements.')});
 X.gl=(a,b)=>{const L=LG();let out="";for(const A of COA){const lines=[];for(const e of L.J)for(const l of e.lines)if(l.a==A[0])lines.push({e,l});const op=sm(lines.filter(x=>D(x.e.d)<a),x=>x.l.dr-x.l.cr),pr=lines.filter(x=>D(x.e.d)>=a&&D(x.e.d)<=b);if(!pr.length&&Math.abs(op)<0.005)continue;let run=op;out+=`<h4 style="margin:16px 0 6px">${A[0]} - ${A[1]}</h4>`+tbl(["التاريخ","المرجع","البيان","مدين","دائن","الرصيد"],[["","","رصيد افتتاحي","","",mm(run)],...pr.map(x=>{run+=x.l.dr-x.l.cr;return[D(x.e.d),x.e.ref,esc(x.e.memo||""),x.l.dr?m(x.l.dr):"",x.l.cr?m(x.l.cr):"",mm(run)]})],["","","الإجمالي والرصيد الختامي",m(sm(pr,x=>x.l.dr)),m(sm(pr,x=>x.l.cr)),mm(run)],[3,4,5])}return out||"<p>لا توجد قيود في الفترة</p>"};
