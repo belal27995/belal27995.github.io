@@ -581,6 +581,11 @@ window.HSAggregate=Object.freeze({bucket:aggregateBucket,canLock:aggregateLockSa
  [dir=ltr] #main .card:has(#sc) .pos-h3 :is(#cu,#pm2),[dir=ltr] #main .hs-purchase-form .hp-pos-party :is(#hp-sup-choice,#hp-pay){background-position:right 3px center}
 }
 </style>
+<style data-hs-journal-account-picker>
+#ssp[data-journal-accounts] li[data-i]{min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;align-content:center}
+.hs-jv .jv-account-warning{margin:0;padding:8px 10px;border:1px solid #eab974;border-radius:8px;color:#793d03;background:#fff5e5;line-height:1.5;font-size:13px}
+.hs-jv .jv-save:disabled{opacity:.57;cursor:not-allowed}
+</style>
 </head><body><style>
 #land{display:none;position:fixed;inset:0;z-index:9000;overflow:auto;background:#f4f7fc;color:#0e1b33;font-family:'Cairo','Montserrat',Tahoma,Arial,sans-serif;direction:rtl;-webkit-overflow-scrolling:touch}
 #land *{box-sizing:border-box}
@@ -2132,7 +2137,7 @@ cedit(code){initCOA();const u=isUA(code);if(code!="1110"&&CASHA.includes(code))r
 if(u){const a=db.coax.find(x=>x.code==code);a.name=t;if(nc!=code){db.coax.forEach(x=>{if(x.parent==code)x.parent=nc});a.code=nc}}else{db.acct=db.acct||{};db.acct.nm=db.acct.nm||{};db.acct.nm[code]=t}save();initCOA();R.acc()},
 cdel(code){initCOA();if(!isUA(code))return;if(acUsed().has(code))return alert("الحساب عليه حركة ولا يمكن حذفه");if(db.coax.some(x=>x.parent==code))return alert("الحساب له حسابات فرعية، احذفها الأول");if(!confirm("حذف الحساب "+AN[code]+"؟"))return;db.coax=db.coax.filter(x=>x.code!=code);save();initCOA();R.acc()},
 jrnCenterAdd:addJournalCenter,
-jrnCenterManage(){if(!window.__hsAccPerm?.('costcenters'))return;const modified=$('#jn')?.value||$('#ja')?.value||$('#jcc')?.value||$('#jccn')?.value||$('#jd')?.value!==td()||$('#jdr')?.selectedIndex!==0||$('#jcr')?.selectedIndex!==1;if(modified&&!confirm(HSL('فتح إدارة المراكز هيسيّب مسودة القيد من غير حفظ. تكمّل؟','Opening center management will discard this unsaved journal draft. Continue?')))return;AC.tab('costcenters')},
+jrnCenterManage(){if(!window.__hsAccPerm?.('costcenters'))return;const modified=$('#jn')?.value||$('#ja')?.value||$('#jcc')?.value||$('#jccn')?.value||$('#jd')?.value!==td()||$('#jdr')?.value!=='1110'||$('#jcr')?.value!=='1120';if(modified&&!confirm(HSL('فتح إدارة المراكز هيسيّب مسودة القيد من غير حفظ. تكمّل؟','Opening center management will discard this unsaved journal draft. Continue?')))return;AC.tab('costcenters')},
 jrnAdd(){if(accTab!=='jrn'||!window.__hsAccPerm?.('jrn'))return;initCOA();const amount=+$('#ja').value,dr=$('#jdr').value,cr=$('#jcr').value;
 if(!Number.isFinite(amount)||r2(amount)<=0)return alert('اكتب مبلغاً صحيحاً');if(dr===cr||!AT[dr]||!AT[cr]||CTRL.includes(dr)||CTRL.includes(cr))return alert('اختر حسابين مختلفين مسموحين للقيد');
 const element=$('#jcc'),id=element?element.value:'',center=id===''?null:(db.cc||[]).find(c=>String(c.id)===id);if(id!==''&&!center)return alert('مركز التكلفة المختار غير موجود. راجع القيد قبل تسجيله.');
@@ -2242,6 +2247,31 @@ ${coaCard(o,lst)}
 const TYN={A:"أصول",L:"خصوم",Q:"حقوق ملكية",I:"إيرادات",C:"إيرادات (مخصوم)",X:"مصروفات"};
 const GRP=[["A","الأصول",["A"]],["L","الخصوم",["L"]],["Q","حقوق الملكية",["Q"]],["I","الإيرادات",["I","C"]],["X","المصروفات",["X"]]];
 const CTRL=["1510","1590","5300","1150","2150","1210","1310","1410","2110","2210","4100","4190","4200","5100"];
+function journalAccountOptions(side){
+ const defaultCode=side==='dr'?'1110':'1120';
+ const route={
+  1210:['مستندات العملاء','Customer documents'],2110:['مستندات الموردين','Supplier documents'],
+  1310:['حركات المخزون','Inventory transactions'],5100:['حركات المخزون','Inventory transactions'],
+  1410:['مستندات الضريبة','VAT documents'],2210:['مستندات الضريبة','VAT documents'],
+  1510:['سجل الأصول','Fixed asset register'],1590:['سجل الأصول','Fixed asset register'],5300:['سجل الأصول','Fixed asset register'],
+  1150:['الشيكات','Cheques'],2150:['الشيكات','Cheques'],
+  4100:['مستندات المبيعات','Sales documents'],4190:['مستندات المبيعات','Sales documents'],4200:['مستندات المرتجعات','Return documents']
+ };
+ const rows=new Map(COA.map(a=>[String(a[0]),a]));
+ return [...rows].sort(([a],[b])=>a.localeCompare(b,'en',{numeric:true})).map(([code,a])=>{
+  const blocked=CTRL.includes(code), lane=route[code]||['المستند المختص','The related document'];
+  const label=code+' - '+(AN[code]||a[1])+(blocked?' · '+HSL(...lane):'');
+  return `<option value="${esc(code)}"${code===defaultCode?' selected':''}>${esc(label)}</option>`;
+ }).join('');
+}
+window.journalAccountSelectionCheck=function(){
+ const debit=$('#jdr'), credit=$('#jcr'), save=$('#jv-save'), warning=$('#jv-account-warning');
+ if(!debit||!credit||!save||!warning)return;
+ const blocked=CTRL.includes(debit.value)||CTRL.includes(credit.value);
+ save.disabled=blocked;
+ warning.hidden=!blocked;
+}
+;
 let coaClosed=new Set();
 const acUsed=()=>{const st=new Set();for(const e of LG().J)for(const l of e.lines)st.add(l.a);return st};
 const natB=(o,a)=>{const t=AT[a],x=o[a]||{dr:0,cr:0};return(t=="A"||t=="X"||t=="C")?x.dr-x.cr:x.cr-x.dr};
@@ -2310,8 +2340,8 @@ return `<div class="card" style="margin-top:14px"><h3>شجرة الحسابات<
 }
 </style><div class="jv-head"><span class="jv-eyebrow">${HSL('المحاسبة','Accounting')}</span><h3>${HSL('قيد يومية يدوي','Manual journal entry')}</h3><p>${HSL('سجّل حركة بين حسابين، واربطها بمركز تكلفة عند الحاجة.','Record a movement between two accounts and choose a cost center if needed.')}</p></div>
 <section class="jv-panel" aria-labelledby="jv-meta-title"><h4 class="jv-title" id="jv-meta-title">${HSL('بيانات القيد','Entry details')}</h4><div class="jv-details"><label class="jv-field">التاريخ<input id="jd" type="date" value="${td()}"></label><label class="jv-field">المبلغ<input id="ja" type="number" step="0.01"></label><label class="jv-field jv-note">البيان<input id="jn"></label></div></section>
-<section class="jv-panel" aria-labelledby="jv-lines-title"><h4 class="jv-title" id="jv-lines-title">${HSL('طرفا القيد','Accounts')}</h4><div class="jv-accounts"><label class="jv-field jv-side"><span class="jv-side-label">مدين</span><select id="jdr">${COA.filter(a=>!CTRL.includes(a[0])).map(a=>`<option value="${a[0]}">${a[0]} - ${esc(AN[a[0]])}</option>`).join("")}</select></label><label class="jv-field jv-side"><span class="jv-side-label">دائن</span><select id="jcr">${COA.filter(a=>!CTRL.includes(a[0])).map((a,i)=>`<option value="${a[0]}" ${i==1?"selected":""}>${a[0]} - ${esc(AN[a[0]])}</option>`).join("")}</select></label></div></section>
-${journalCenterPicker()}<div class="jv-actions"><button class="btn g jv-save" onclick="AC.jrnAdd()">تسجيل القيد</button>${window.__hsAccPerm?.("costcenters")?`<button class="btn s" type="button" onclick="AC.jrnCenterManage()">${HSL("إدارة المراكز","Manage centers")}</button>`:""}</div><p class="jv-help">القيد دائماً متوازن: مدين = دائن. حسابات العملاء والموردين والمخزون والضريبة والمبيعات لها مستنداتها ولا تظهر هنا.</p>
+<section class="jv-panel" aria-labelledby="jv-lines-title"><h4 class="jv-title" id="jv-lines-title">${HSL('طرفا القيد','Accounts')}</h4><div class="jv-accounts"><label class="jv-field jv-side"><span class="jv-side-label">مدين</span><select id="jdr" data-journal-accounts data-nosearch onchange="journalAccountSelectionCheck()" aria-describedby="journal-account-help jv-account-warning">${journalAccountOptions('dr')}</select></label><label class="jv-field jv-side"><span class="jv-side-label">دائن</span><select id="jcr" data-journal-accounts data-nosearch onchange="journalAccountSelectionCheck()" aria-describedby="journal-account-help jv-account-warning">${journalAccountOptions('cr')}</select></label></div></section>
+<p class="jv-account-warning" id="jv-account-warning" role="status" hidden>${HSL('الحساب ده مرتبط بمستند. تقدر تختاره للمراجعة، لكن الترحيل بيتم من المستند المختص عشان الأرصدة تفضل مطابقة.','This account is linked to a document. You can select it for review, but posting must go through the related document to keep balances in sync.')}</p>${journalCenterPicker()}<div class="jv-actions"><button class="btn g jv-save" id="jv-save" aria-describedby="jv-account-warning" onclick="AC.jrnAdd()">تسجيل القيد</button>${window.__hsAccPerm?.("costcenters")?`<button class="btn s" type="button" onclick="AC.jrnCenterManage()">${HSL("إدارة المراكز","Manage centers")}</button>`:""}</div><p class="jv-help" id="journal-account-help">${HSL('كل حسابات الدليل بتظهر هنا، وأي حساب جديد يظهر تلقائياً.','All chart accounts are listed, including newly added accounts.')}</p>
 ${db.jrn.length?`<section class="jv-history" aria-labelledby="jv-history-title"><h4 id="jv-history-title" class="jv-title">${HSL('أحدث القيود','Recent entries')}</h4>${lst("jrn",x=>esc((AN[x.dr]||x.dr)+" ← "+(AN[x.cr]||x.cr)+(x.note?" - "+x.note:""))+journalCenterSuffix(x.cc,x.ccName))}</section>`:''}</div>`}
 let accTab="coa";
 const ACT=[["coa","شجرة الحسابات",[10]],["jrn","قيد يومية يدوي",[11]],["vrc","سند قبض",[]],["vpy","سند صرف / مصروفات",[]],["sp","دفعة لمورد",[7]],["chq","الشيكات",[]],["bnk","البنوك والصندوق",[]],["eq","رأس المال",[6]],["fa","الأصول الثابتة",[]],["ob","أرصدة افتتاحية",[8]],["st","كشف حساب",[1]],["rec","مطابقة البنك",[3]],["chk","الفحوصات",[0]],["bak","نسخة احتياطية",[9]],["costcenters","مراكز التكلفة",[]],["periodlock","قفل الفترة المحاسبية",[]]];
@@ -3692,7 +3722,7 @@ let cs=null,cb=null,cidx=0,cl=[];
 const lab=s=>{const o=s.options[s.selectedIndex];return o?o.text:""};
 function render(){const q=norm(pop.querySelector("input").value),ul=pop.querySelector("ul");cl=[];[...cs.options].forEach((o,i)=>{if(o.disabled&&!o.text)return;if(!q||norm(o.text+" "+o.value).includes(q))cl.push(i)});
 if(cidx>=cl.length)cidx=0;ul.innerHTML=cl.length?cl.map((i,k)=>`<li data-i="${i}" class="${k==cidx?"on":""} ${i==cs.selectedIndex?"cur":""}">${E(cs.options[i].text)||"&nbsp;"}</li>`).join(""):`<li class="no">${T("لا توجد نتائج","No results")}</li>`;const on=ul.querySelector("li.on");if(on&&on.scrollIntoView)on.scrollIntoView({block:"nearest"})}
-function openP(sel,btn){cs=sel;cb=btn;const r=btn.getBoundingClientRect(),w=Math.max(r.width,230);pop.style.display="flex";pop.style.width=w+"px";let l=EN()?r.left:r.right-w;l=Math.max(6,Math.min(l,innerWidth-w-6));pop.style.left=l+"px";const below=innerHeight-r.bottom;if(below<330&&r.top>below){pop.style.top="";pop.style.bottom=(innerHeight-r.top+4)+"px"}else{pop.style.bottom="";pop.style.top=(r.bottom+4)+"px"}
+function openP(sel,btn){cs=sel;cb=btn;pop.toggleAttribute("data-journal-accounts",sel.hasAttribute("data-journal-accounts"));const r=btn.getBoundingClientRect(),w=Math.max(r.width,230);pop.style.display="flex";pop.style.width=w+"px";let l=EN()?r.left:r.right-w;l=Math.max(6,Math.min(l,innerWidth-w-6));pop.style.left=l+"px";const below=innerHeight-r.bottom;if(below<330&&r.top>below){pop.style.top="";pop.style.bottom=(innerHeight-r.top+4)+"px"}else{pop.style.bottom="";pop.style.top=(r.bottom+4)+"px"}
 const inp=pop.querySelector("input");inp.value="";inp.placeholder=T("اكتب للبحث...","Type to search...");cidx=Math.max(0,sel.selectedIndex);render();cidx=Math.max(0,cl.indexOf(sel.selectedIndex));render();setTimeout(()=>inp.focus(),0)}
 function closeP(){pop.style.display="none";cs=null;cb=null}
 function pick(i){const s=cs,b=cb;if(!s)return;closeP();s.selectedIndex=i;s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}));if(b)b.textContent=lab(s)||"\u00a0";if(b&&b.focus)b.focus()}
@@ -3702,7 +3732,7 @@ pop.querySelector("input").addEventListener("keydown",e=>{if(e.key=="ArrowDown")
 document.addEventListener("mousedown",e=>{if(pop.style.display!="none"&&!pop.contains(e.target)&&!(cb&&cb.contains(e.target)))closeP()},true);
 document.addEventListener("scroll",e=>{if(cs&&!pop.contains(e.target))closeP()},true);
 function enhance(sel){if(sel.dataset.sc||sel.multiple||sel.size>1||sel.options.length<5||sel.hasAttribute("data-nosc")||sel.closest("#login"))return;
-const b=document.createElement("button");b.type="button";b.className="scb "+sel.className;const st=sel.getAttribute("style")||"";if(st)b.setAttribute("style",st.replace(/display\s*:[^;]*;?/g,""));b.textContent=lab(sel)||"\u00a0";b._s=sel;b.disabled=sel.disabled;
+const b=document.createElement("button");b.type="button";b.className="scb "+sel.className;if(sel.hasAttribute("data-journal-accounts")){b.setAttribute("aria-describedby","journal-account-help jv-account-warning");b.setAttribute("aria-label",sel.id==="jdr"?T("الحساب المدين","Debit account"):T("الحساب الدائن","Credit account"));}const st=sel.getAttribute("style")||"";if(st)b.setAttribute("style",st.replace(/display\s*:[^;]*;?/g,""));b.textContent=lab(sel)||"\u00a0";b._s=sel;b.disabled=sel.disabled;
 b.addEventListener("click",()=>{if(b.disabled)return;if(cs==sel){closeP();return}openP(sel,b)});
 sel.dataset.sc="1";sel.style.display="none";sel.parentNode.insertBefore(b,sel.nextSibling)}
 function scan(){document.querySelectorAll("select:not([data-sc])").forEach(enhance)}
