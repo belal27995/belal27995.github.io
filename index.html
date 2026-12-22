@@ -62,7 +62,7 @@ function legacyAssetValues(plan,through){
 function through(entry, now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:entry.zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(now);}
  window.HSLegacyAssets=Object.freeze({futureAssetCharges,values:legacyAssetValues,through});
 })();</script>
-<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797976206";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797979471";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -995,19 +995,54 @@ function supAdd(n){n=(n||"").trim();if(n&&!db.suppliers.some(s=>(s.name||"").tri
 function addStock(p,q,c){if(!(q>0)){alert("الكمية لازم تكون أكبر من صفر");return false}if(buyPay=="credit"&&!(buySup||"").trim()){alert("اكتب اسم المورد للشراء الآجل");return false}{const sv=p.stock*p.cost+q*c,sn=p.stock+q;if(sn>0&&sv>0)p.cost=sv/sn;else if(sn>0)p.cost=c;p.stock=sn}db.purchases.push({date:new Date().toISOString(),name:p.name,qty:q,cost:c,vat:q*c*vr(),sup:buySup,pay:buyPay});supAdd(buySup)}
 function buyScan(v){v=(v||"").trim();if(!v)return;if(!db.products.some(x=>String(x.code)==v)&&/^inv\d+$/i.test(v)&&window.hsOpenInv)return hsOpenInv(v.slice(3));const p=db.products.find(x=>String(x.code)==v);if(p){if(p.ser){buyMsg=HSL("الصنف ده بالسيريال: اكتب السيريالات في التوريد اليدوي تحت","This is a serial item: enter the serials in the manual receive card below");return R.buy()}buyNew=null;buyStage=p.code;buyMsg=HSL("اتسكان: ","Scanned: ")+p.name+HSL(" — أكمل المورد والكمية وطريقة الدفع ثم اضغط ترحيل للمخزون"," — complete supplier, qty and payment, then press Post to inventory")}else{buyNew=v;buyStage=null;buyMsg="باركود جديد، أكمل بيانات الصنف"}R.buy()}
 let _csT=null,_csSt=null,_csRAF=0,_csOn=false,_csZX=null;
-function camScan(t){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return alert(HSL("الكاميرا مش متاحة على الجهاز ده","Camera is not available on this device"));_csT=t;
-const m=document.createElement("div");m.id="csm";m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px";
-m.innerHTML=`<video id="csv" playsinline muted style="width:100%;max-width:560px;max-height:70vh;border-radius:14px;background:#000"></video><div style="color:#fff;font-size:16px;font-weight:700">${HSL("وجّه الكاميرا ناحية الباركود","Point the camera at the barcode")}</div><button class="btn r" type="button" onclick="camStop()">${HSL("إلغاء","Cancel")}</button>`;
-document.body.appendChild(m);_csOn=true;
-if(window.BarcodeDetector){navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false}).then(st=>{_csSt=st;const v=document.getElementById("csv");if(!v)return camStop();v.srcObject=st;v.play().catch(()=>{});_csNat(v)}).catch(()=>{camStop();alert(HSL("مقدرناش نوصل للكاميرا. تأكد إنك سمحت بالوصول","Could not access the camera. Check the permission"))})}
-else{const sc2=document.createElement("script");sc2.src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";sc2.integrity="sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB";sc2.crossOrigin="anonymous";sc2.onload=()=>_csZXgo();sc2.onerror=()=>{camStop();alert(HSL("المتصفح ده مش بيدعم مسح الباركود بالكاميرا","This browser does not support camera barcode scanning"))};document.head.appendChild(sc2)}}
-function _csNat(v){let det;try{det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","codabar","itf","qr_code"]})}catch(e){det=new BarcodeDetector()}const tick=()=>{if(!_csOn)return;det.detect(v).then(r=>{if(!_csOn)return;if(r&&r.length)camDone(String(r[0].rawValue||""));else _csRAF=requestAnimationFrame(tick)}).catch(()=>{if(_csOn)_csRAF=requestAnimationFrame(tick)})};tick()}
-function _csZXgo(){try{if(!_csZX)_csZX=new ZXing.BrowserMultiFormatReader();const v=document.getElementById("csv"),cb=(res,err)=>{if(res&&_csOn)camDone(res.getText())};const p=_csZX.decodeFromConstraints?_csZX.decodeFromConstraints({video:{facingMode:{ideal:"environment"}},audio:false},v,cb):_csZX.decodeFromVideoDevice(undefined,v,cb);if(p&&p.catch)p.catch(()=>{camStop();alert(HSL("مقدرناش نوصل للكاميرا. تأكد إنك سمحت بالوصول","Could not access the camera. Check the permission"))})}catch(e){camStop()}}
+let _csLoad=null;
+function _csDecoder(){
+ if(window.ZXing?.BrowserMultiFormatReader)return Promise.resolve(window.ZXing);
+ if(!_csLoad)_csLoad=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+  script.integrity='sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB';script.crossOrigin='anonymous';
+  script.onload=()=>window.ZXing?.BrowserMultiFormatReader?resolve(window.ZXing):reject(new Error('decoder'));
+  script.onerror=()=>{script.remove();reject(new Error('decoder'));};document.head.appendChild(script);
+ }).catch(e=>{_csLoad=null;throw e;});
+ return _csLoad;
+}
+function camScan(t){
+ if(!navigator.mediaDevices?.getUserMedia)return alert(HSL('الكاميرا مش متاحة على الجهاز ده','Camera is not available on this device'));
+ if(_csOn)return;
+ _csT=t;
+ const panel=document.createElement('div');panel.id='csm';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','hs-camera-label');
+ panel.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px';
+ panel.innerHTML=`<video id="csv" playsinline muted style="width:100%;max-width:560px;max-height:70vh;border-radius:14px;background:#000"></video><div id="hs-camera-label" style="color:#fff;font-size:16px;font-weight:700">${HSL('وجّه الكاميرا ناحية الباركود','Point the camera at the barcode')}</div><button class="btn r" type="button" onclick="camStop()">${HSL('إلغاء','Cancel')}</button>`;
+ document.body.appendChild(panel);_csOn=true;
+ const active=()=>_csOn&&panel.isConnected&&document.getElementById('csm')===panel, video=panel.querySelector('video');
+ panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();camStop();}});
+ const fail=message=>{if(!active())return;camStop();alert(message);};
+ // Request camera access directly from the tap, before waiting for Safari's fallback library.
+ navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false}).then(async stream=>{
+  if(!active()){stream.getTracks().forEach(track=>track.stop());return;}
+  _csSt=stream;
+  if(window.BarcodeDetector){
+   let det=null;try{det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','codabar','itf','qr_code']});}catch{try{det=new BarcodeDetector();}catch{}}
+   if(det){video.srcObject=stream;video.play().catch(()=>{});
+    const tick=()=>{if(!active())return;det.detect(video).then(results=>{
+     if(!active())return;const raw=String(results?.[0]?.rawValue||'');if(raw)camDone(raw);else _csRAF=requestAnimationFrame(tick);
+    }).catch(()=>{if(active())_csRAF=requestAnimationFrame(tick);});};tick();return;
+   }
+  }
+  let library;
+  try{library=await _csDecoder();}catch{return fail(HSL('تعذر تحميل قارئ الباركود. اكتب الباركود أو اختار الصنف يدوياً.','Could not load the barcode reader. Enter the barcode or pick the item manually.'));}
+  if(!active())return;
+  _csZX=new library.BrowserMultiFormatReader();
+  await _csZX.decodeFromStream(stream,video,result=>{const raw=result?.getText();if(raw&&active())camDone(String(raw));});
+ }).catch(()=>fail(HSL('مقدرناش نوصل للكاميرا. تأكد إنك سمحت بالوصول','Could not access the camera. Check the permission')));
+}
 function camDone(val){if(!_csOn||!val)return;const t=_csT;camStop();try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const a=new AC(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();setTimeout(()=>{try{o.stop();a.close()}catch(e){}},120)}}catch(e){}
 if(t=="pos"){const i=document.getElementById("sc");if(i){i.value=val;addSc(val);i.focus()}}
+else if(t=="quote"){hsQuoteLookup(val)}
+else if(t=="hp-pick"){document.getElementById("hs-purchase-camera")?.receiveBarcode?.(val)}
 else if(t=="buy"){const i=document.getElementById("bsc");if(i){buyScan(val);i.value="";i.focus()}}
 else if(t=="prod"){const i=document.getElementById("pb");if(i){i.value=val;i.focus()}}else if(t=="hpline"){const ri=window.__hpScanRow|0,sel=document.getElementById("hp-code"+ri),p=db.products.find(x=>String(x.code)===String(val));if(sel&&p){sel.value=String(p.code);sel.dispatchEvent(new Event("change",{bubbles:true}))}else alert(HSL("الباركود ده مش مسجل كصنف عندك","No product with this barcode"))}else if(t=="inv"){const mi=String(val).match(/^inv(\d+)$/i);if(mi&&window.hsOpenInv)hsOpenInv(mi[1]);else{const q=document.getElementById("invq");if(q){q.value=val;q.dispatchEvent(new Event("input",{bubbles:true}))}}}}
-function camStop(){_csOn=false;if(_csRAF)cancelAnimationFrame(_csRAF);_csRAF=0;if(_csSt){_csSt.getTracks().forEach(x=>x.stop());_csSt=null}if(_csZX){try{_csZX.reset()}catch(e){}}const m=document.getElementById("csm");if(m)m.remove()}
+function camStop(){_csOn=false;if(_csRAF)cancelAnimationFrame(_csRAF);_csRAF=0;if(_csSt){_csSt.getTracks().forEach(x=>x.stop());_csSt=null}if(_csZX){try{_csZX.reset()}catch(e){}_csZX=null}const m=document.getElementById("csm");if(m)m.remove()}
 function saveNew(){const n=$("#nn").value.trim();if(!n)return alert("اكتب اسم الصنف");const q=+$("#nq").value||0,c=+$("#nc").value||0;if(db.products.some(x=>String(x.code)==buyNew))return alert("الباركود موجود");if(q>0&&buyPay=="credit"&&!(buySup||"").trim())return alert("اكتب اسم المورد للشراء الآجل");const p={code:buyNew,name:n,price:+$("#np").value||0,cost:c,stock:0,min:3};db.products.push(p);if(q>0)addStock(p,q,c);save();buyMsg="تم إنشاء الصنف وإضافة "+q+" للمخزن: "+n;buyNew=null;R.buy()}
 function buy(){const p=db.products.find(x=>x.code==$("#bp").value);if(!p)return;if(p.ser)return buySer(p);const q=+$("#bq").value||0,c=+$("#bc").value||p.cost;buySup=$("#bs").value;if(buySup=="__new")buySup=($("#bsn")?$("#bsn").value:"");if(addStock(p,q,c)===false)return;save();buyStage=null;buyMsg="";R.buy()}
 function backStock(p,q,lc){q=+q||0;lc=+lc||0;const sv=p.stock*p.cost+q*lc,sn=p.stock+q;if(sn>0&&sv>0)p.cost=sv/sn;p.stock=sn}
@@ -3569,19 +3604,44 @@ db.quotes=db.quotes||[];
 let qt={lines:[],cid:"",name:"",valid:7,notes:""};
 const qtot=l=>{let sub=0,d=0,n=0;for(const x of l){const b=x.qty*x.price;sub+=b;d+=+x.disc||0;n+=Math.max(b-(+x.disc||0),0)}const vat=n*vr();return{sub,d,n,vat,total:n+vat}};
 const nett=p=>db.settings.incl?p/(1+vr()):p;
+function hsQuoteLine(l,i){return `<div class="hp-row"><div class="hp-one"><label>${HSL('الكود','Code')}<span class="hp-cchip" dir="ltr">${E(String(l.code))}</span></label><label>${HSL('الصنف','Item')}<span class="hp-cchip">${E(l.name)}</span></label><label>${HSL('الكمية','Qty')}<input type="number" min="1" value="${l.qty}" onchange="qt_set(${i},'qty',this.value)"></label><label>${HSL('السعر','Price')}<input type="number" step="0.01" value="${(+l.price).toFixed(2)}" onchange="qt_set(${i},'price',this.value)"></label><label>${HSL('خصم','Disc.')}<input type="number" step="0.01" min="0" value="${(+l.disc||0).toFixed(2)}" onchange="qt_set(${i},'disc',this.value)"></label><label>${HSL('الإجمالي','Total')}<span class="hp-cchip"><b>${m(Math.max(l.qty*l.price-(+l.disc||0),0)*(1+vr()))}</b></span></label><button class="btn s r hp-rm" type="button" aria-label="${HSL('حذف الصنف','Remove item')}" onclick="qt_rm(${i})">×</button></div></div>`}
+window.hsQuoteLookup=function(scanned=false){
+ const field=$('#hs-q-scan');if(!field||cur!=='quotes')return;
+ const raw=String(scanned===false?field.value:scanned).trim(),k=raw.normalize('NFKC').toLowerCase();
+ const message=$('#hs-q-scan-msg'),selector=$('#q_p');
+ if(!raw){message.textContent=HSL('اكتب الباركود أو اختار الصنف من القائمة.','Enter a barcode or select an item from the list.');return;}
+ const exact=db.products.filter(p=>String(p.code)===raw),names=scanned!==false||exact.length?[]:db.products.filter(p=>String(p.name).trim().normalize('NFKC').toLowerCase()===k);
+ const found=exact.length?exact:names;
+ if(found.length!==1){message.textContent=found.length>1?HSL('فيه أكتر من صنف مطابق. اختار من القائمة.','More than one item matches. Select from the list.'):HSL('الصنف مش موجود. راجع الباركود أو اختار من القائمة.','Item not found. Check the barcode or use the list.');return;}
+ selector.value=String(found[0].code);$('#q_q').value='1';QT.add();
+ const result=$('#hs-q-scan-msg');result.textContent=HSL('اتضاف: ','Added: ')+found[0].name;
+ // Keep camera users in the flow without raising the keyboard after a scan.
+ if(scanned===false)$('#hs-q-scan').focus();
+};
+function hsQuoteScreen(t){
+ const H=HSL,curLabel=E(db.settings.cur||''), cam=H('مسح الباركود بالكاميرا','Scan barcode with camera');
+ return `<div class="hs-pos-totals" id="hs-quote-totals" role="group" aria-label="${H('إجماليات عرض السعر','Quotation totals')}">${[[H('الإجمالي قبل الضريبة','Total before VAT'),t.n],[H('الضريبة','VAT'),t.vat],[H('الإجمالي شامل الضريبة','Total incl. VAT'),t.total]].map(([label,value])=>`<div class="hs-pos-sum"><small>${label}</small><b>${m(value)} <span class="hs-pos-currency">${curLabel}</span></b></div>`).join('')}</div>
+ <div class="card hs-quote-compose"><h3>${H('عرض سعر جديد','New quotation')}</h3>
+ <div class="hs-quote-scanbar"><label for="hs-q-scan">${H('امسح الباركود أو اكتب اسم الصنف ثم Enter','Scan barcode or enter the item name')}</label><div><input id="hs-q-scan" autocomplete="off" enterkeyhint="go" spellcheck="false"><button class="btn" type="button" onclick="camScan('quote')" aria-label="${cam}" title="${cam}">📷</button><button class="btn g" type="button" onclick="hsQuoteLookup()">${H('إضافة','Add')}</button></div><small id="hs-q-scan-msg" role="status"></small></div>
+ <div class="hs-quote-party"><label>${H('العميل','Customer')}<select id="q_c" onchange="QT.cust()"><option value="">${H('عميل بدون حساب','Customer without an account')}</option>${db.customers.map(c=>`<option value="${E(String(c.id))}" ${qt.cid==c.id?'selected':''}>${E(c.name)}</option>`).join('')}</select></label><label>${H('اسم العميل','Customer name')}<input id="q_n" value="${E(qt.name)}" oninput="qtv('name',this.value)"></label><label>${H('صلاحية العرض (أيام)','Valid for (days)')}<input id="q_v" type="number" value="${qt.valid}" onchange="qtv('valid',+this.value||7)"></label></div>
+ <details class="hs-quote-picker"><summary>${H('اختار صنف من القائمة','Pick an item from the list')}</summary><div><label>${H('الصنف','Item')}<select id="q_p">${db.products.map(p=>`<option value="${E(p.code)}">${E(p.name)} (${p.stock})</option>`).join('')}</select></label><label>${H('الكمية','Qty')}<input id="q_q" type="number" value="1" min="1"></label><button class="btn" type="button" onclick="QT.add()">${H('إضافة للعرض','Add to quotation')}</button></div></details>
+ <div id="hs-quote-lines">${qt.lines.map(hsQuoteLine).join('')}</div>
+ <label class="hs-quote-note">${H('ملاحظات / شروط','Notes / terms')}<input id="q_nt" value="${E(qt.notes)}" oninput="qtv('notes',this.value)"></label>
+ <div class="hp-summary hs-quote-summary"><small>${H('الإجمالي قبل الخصم','Subtotal')}: ${m(t.sub)} | ${H('خصم','Discount')}: ${m(t.d)}${TX()?` | ${H('الضريبة','VAT')}: ${m(t.vat)}`:''}</small><b>${H('الإجمالي','Total')}: <bdi>${m(t.total)} ${curLabel}</bdi></b></div>
+ <div class="hs-quote-actions"><button class="btn g" type="button" onclick="QT.save(0)">${H('حفظ عرض السعر','Save quotation')}</button><button class="btn" type="button" onclick="QT.save(1)">${H('حفظ وطباعة','Save and print')}</button><button class="btn s" type="button" onclick="QT.reset()">${H('مسح','Clear')}</button></div></div>`;
+}
 R.quotes=()=>{db.quotes=db.quotes||[];const t=qtot(qt.lines);
-$("#main").innerHTML=`<div class="card"><h3>عرض سعر جديد</h3><div class="row"><label>العميل<select id="q_c" onchange="QT.cust()"><option value="">عميل بدون حساب</option>${db.customers.map(c=>`<option value="${c.id}" ${qt.cid==c.id?"selected":""}>${E(c.name)}</option>`).join("")}</select></label><label>اسم العميل<input id="q_n" value="${E(qt.name)}" onchange="qtv('name',this.value)"></label><label>صلاحية العرض (أيام)<input id="q_v" type="number" value="${qt.valid}" onchange="qtv('valid',+this.value||7)"></label></div>
-<div class="row"><label>الصنف<select id="q_p">${db.products.map(p=>`<option value="${E(p.code)}">${E(p.name)} (${p.stock})</option>`).join("")}</select></label><label>الكمية<input id="q_q" type="number" value="1" min="1" style="width:5ch"></label><button class="btn" onclick="QT.add()">+ إضافة للعرض</button></div>
-<div style="overflow-x:auto"><table class="rt"><tr><th>الكود</th><th>الصنف</th><th>الكمية</th><th>السعر${TX()?" (قبل الضريبة)":""}</th><th>خصم</th><th class="n">الإجمالي</th><th></th></tr>${qt.lines.map((l,i)=>`<tr><td dir="ltr">${E(String(l.code))}</td><td>${E(l.name)}</td><td><input type="number" min="1" value="${l.qty}" style="width:5ch" onchange="qt_set(${i},'qty',this.value)"></td><td><input type="number" step="0.01" value="${(+l.price).toFixed(2)}" style="width:10ch" onchange="qt_set(${i},'price',this.value)"></td><td><input type="number" step="0.01" min="0" value="${(+l.disc||0).toFixed(2)}" style="width:8ch" onchange="qt_set(${i},'disc',this.value)"></td><td class="n">${m(Math.max(l.qty*l.price-(+l.disc||0),0)*(1+vr()))}</td><td><button class="btn s r" onclick="qt_rm(${i})">×</button></td></tr>`).join("")||`<tr><td colspan="6">لم تضف أصنافاً بعد</td></tr>`}</table></div>
-<div class="kpi" style="margin-top:10px"><div>الإجمالي قبل الضريبة<b>${m(t.n)}</b></div>${TX()?`<div>الضريبة<b>${m(t.vat)}</b></div>`:""}<div>الإجمالي<b>${m(t.total)}</b></div></div>
-<div class="row"><label style="flex:1">ملاحظات / شروط<input id="q_nt" value="${E(qt.notes)}" onchange="qtv('notes',this.value)"></label></div><div class="row"><button class="btn g" onclick="QT.save(0)">حفظ عرض السعر</button><button class="btn" onclick="QT.save(1)">حفظ وطباعة</button><button class="btn s" onclick="QT.reset()">مسح</button></div></div>
-<div class="card" style="margin-top:14px"><h3>عروض الأسعار المحفوظة</h3><div style="overflow-x:auto"><table class="rt"><tr><th>الرقم</th><th>التاريخ</th><th>العميل</th><th class="n">الإجمالي</th><th>الحالة</th><th></th></tr>${db.quotes.slice().reverse().map(q=>`<tr><td>${q.no}</td><td>${new Date(q.date).toISOString().slice(0,10)}</td><td>${E(q.name||"-")}</td><td class="n">${m(qtot(q.lines).total)}</td><td>${q.conv?(q.saleNo?HSL("تم التحويل لفاتورة "+q.saleNo,"Converted to invoice "+q.saleNo):HSL("تحويل قديم، رقم الفاتورة غير مؤكد","Legacy conversion, invoice not verified")):(Date.now()>new Date(q.date).getTime()+q.valid*864e5?"منتهي":"ساري")}</td><td style="white-space:nowrap"><button class="btn s" onclick="QT.print(${q.id})">طباعة</button> ${can("pos")&&!q.conv?`<button class="btn s" onclick="QT.conv(${q.id})">تحويل إلى فاتورة</button> `:""}${!q.conv?`<button class="btn s r" onclick="QT.del(${q.id})">حذف</button>`:""}</td></tr>`).join("")||`<tr><td colspan="6">لا توجد عروض</td></tr>`}</table></div></div>`};
+$("#main").innerHTML=hsQuoteScreen(t)+`<div class="card hs-quote-archive" style="margin-top:14px"><h3>عروض الأسعار المحفوظة</h3><div style="overflow-x:auto"><table class="rt"><tr><th>الرقم</th><th>التاريخ</th><th>العميل</th><th class="n">الإجمالي</th><th>الحالة</th><th></th></tr>${db.quotes.slice().reverse().map(q=>`<tr><td>${q.no}</td><td>${new Date(q.date).toISOString().slice(0,10)}</td><td>${E(q.name||"-")}</td><td class="n">${m(qtot(q.lines).total)}</td><td>${q.conv?(q.saleNo?HSL("تم التحويل لفاتورة "+q.saleNo,"Converted to invoice "+q.saleNo):HSL("تحويل قديم، رقم الفاتورة غير مؤكد","Legacy conversion, invoice not verified")):(Date.now()>new Date(q.date).getTime()+q.valid*864e5?"منتهي":"ساري")}</td><td style="white-space:nowrap"><button class="btn s" onclick="QT.print(${q.id})">طباعة</button> ${can("pos")&&!q.conv?`<button class="btn s" onclick="QT.conv(${q.id})">تحويل إلى فاتورة</button> `:""}${!q.conv?`<button class="btn s r" onclick="QT.del(${q.id})">حذف</button>`:""}</td></tr>`).join("")||`<tr><td colspan="6">لا توجد عروض</td></tr>`}</table></div></div>`;
+ const header=document.querySelector('#hbar')?.closest('header');
+ $('#hs-quote-totals').style.setProperty('--hs-invoice-top',Math.max(0,Math.ceil(header?.getBoundingClientRect().height||0))+'px');
+ $('#hs-q-scan').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();hsQuoteLookup();}});
+};
 window.qtv=(k,v)=>{qt[k]=v};
 window.qt_set=(i,k,v)=>{qt.lines[i][k]=k=="qty"?Math.max(+v||1,1):(+v||0);R.quotes()};
 window.qt_rm=i=>{qt.lines.splice(i,1);R.quotes()};
 const qhtml=q=>{const st=db.settings,t=qtot(q.lines);return `<div class="inv a4"><div style="text-align:center"><h2>${E(st.name)}</h2>${st.addr?E(st.addr)+"<br>":""}${st.phone?"هاتف: "+E(st.phone)+"<br>":""}${st.tax?"الرقم الضريبي: "+E(st.tax):""}<h3>عرض سعر رقم ${q.no}</h3></div>التاريخ: ${new Date(q.date).toLocaleDateString("ar-EG")} | ساري لمدة ${q.valid} يوم${q.name?"<br>العميل: "+E(q.name):""}<table style="width:100%;margin-top:10px"><tr><th>الكود</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>خصم</th><th>الإجمالي</th></tr>${q.lines.map(l=>`<tr><td dir="ltr">${E(String(l.code))}</td><td>${E(l.name)}</td><td>${l.qty}</td><td>${m(l.price)}</td><td>${m(l.disc||0)}</td><td>${m(Math.max(l.qty*l.price-(+l.disc||0),0)*(1+vr()))}</td></tr>`).join("")}</table><p>${TX()?"الإجمالي قبل الضريبة: "+m(t.n)+" | الضريبة: "+m(t.vat)+" | ":""}<b>الإجمالي: ${m(t.total)}</b></p>${q.notes?"<p>ملاحظات: "+E(q.notes)+"</p>":""}</div>`};
 window.QT={
-cust(){const c=db.customers.find(x=>x.id==$("#q_c").value);qt.cid=c?c.id:"";if(c)qt.name=c.name;R.quotes()},
+cust(redraw=true){const c=db.customers.find(x=>x.id==$("#q_c").value);qt.cid=c?c.id:"";if(c)qt.name=c.name;if(redraw)R.quotes();else $("#q_n").value=qt.name;},
 add(){const p=db.products.find(x=>x.code==$("#q_p").value),q=Math.max(+$("#q_q").value||1,1);if(!p)return alert("اختر صنفاً");const ex=qt.lines.find(l=>l.code==p.code);if(ex)ex.qty+=q;else qt.lines.push({code:p.code,name:p.name,qty:q,price:+nett(p.price).toFixed(2),cost:p.cost,disc:0});R.quotes()},
 reset(){qt={lines:[],cid:"",name:"",valid:7,notes:""};R.quotes()},
 save(pr){if(!qt.lines.length)return alert("أضف أصنافاً للعرض");const nm=$("#q_n")?$("#q_n").value:qt.name;const mx=Math.max(0,...db.quotes.map(x=>+String(x.no).replace(/\D/g,"")||0));const q={id:Date.now(),no:"QT-"+String(mx+1).padStart(4,"0"),date:new Date().toISOString(),cid:qt.cid,name:nm,valid:qt.valid||7,notes:($("#q_nt")||{}).value||qt.notes,lines:qt.lines.map(l=>({...l})),conv:false};db.quotes.push(q);save();qt={lines:[],cid:"",name:"",valid:7,notes:""};if(pr)QT.print(q.id);else{alert("تم حفظ عرض السعر "+q.no)}R.quotes()},
@@ -4706,7 +4766,9 @@ function nextPurchaseItem(root){
  const inp=document.createElement('input');inp.id='hp-next-item';inp.autocomplete='off';inp.inputMode='text';inp.setAttribute('aria-controls','hp-next-results');inp.setAttribute('aria-expanded','false');
  const menu=document.createElement('div');menu.id='hp-next-results';menu.hidden=true;lab.append(inp,menu);
  const addBtn=document.createElement('button');addBtn.type='button';addBtn.className='btn g';addBtn.textContent=L('إضافة','Add');
- const msg=document.createElement('div');msg.id='hp-pos-scm';msg.setAttribute('role','status');field.append(lab,addBtn,msg);card.querySelector('h3').after(field);
+ const camera=document.createElement('button');camera.type='button';camera.id='hs-purchase-camera';camera.className='btn';camera.textContent='📷';camera.title=L('مسح الباركود بالكاميرا','Scan barcode with camera');camera.setAttribute('aria-label',camera.title);camera.onclick=()=>{if(can()&&!locked&&draft===d)camScan('hp-pick');};
+ const msg=document.createElement('div');msg.id='hp-pos-scm';msg.setAttribute('role','status');field.append(lab,camera,addBtn,msg);card.querySelector('h3').after(field);
+ camera.receiveBarcode=raw=>{const found=db.products.filter(p=>String(p.code)===String(raw));if(found.length===1)pick(found[0],false);else{msg.className='low';msg.textContent=L('الباركود مش مطابق لصنف مسجل.','The barcode does not match one saved item.');}};
  const norm=s=>String(s).toLowerCase().normalize('NFKC').replace(/[\u064b-\u065f\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
  const items=key=>db.products.filter(p=>String(p.code||'')&&(!key||norm(p.name).includes(key)||norm(p.code).includes(key)));
  let menuTimer;
@@ -4715,7 +4777,7 @@ function nextPurchaseItem(root){
   for(const p of found.slice(0,60)){const button=document.createElement('button');button.type='button';button.className='pi';const name=document.createElement('span');name.textContent=p.name;const meta=document.createElement('small');meta.textContent=m(p.cost)+' | '+String(p.stock);button.append(name,meta);button.addEventListener('pointerdown',ev=>ev.preventDefault());button.onclick=()=>pick(p);menu.append(button)}
   if(!found.length||found.length>60){const hint=document.createElement('div');hint.className='em';hint.textContent=!found.length?(db.products.length?L('لا توجد نتائج','No results'):L('لا توجد أصناف بعد','No products yet')):L('اكتب للتصفية...','Type to filter...');menu.append(hint)}
  }
- function pick(p){
+ function pick(p,focus=true){
   if(!p||locked||!can()||draft!==d)return;
   const code=String(p.code),existing=d.lines.find(x=>x.code===code&&!x.newProduct);
   if(existing){const next=Number(existing.qty||0)+1;if(!Number.isFinite(next)||next>1e8){msg.textContent=L('راجع الكمية','Check quantity');return}existing.qty=String(next)}
@@ -4723,7 +4785,7 @@ function nextPurchaseItem(root){
    if(i<0){if(d.lines.length>=100){msg.textContent=L('الفاتورة فيها الحد الأقصى من البنود','Invoice has the maximum number of lines');return}i=d.lines.length;d.lines.push(row())}
    Object.assign(d.lines[i],{code,cost:String(p.cost)});
   }
-  lines();inp.value='';inp.focus({preventScroll:true});hide();msg.className='';msg.textContent=L('تمت إضافة: ','Added: ')+p.name;
+  lines();inp.value='';if(focus)inp.focus({preventScroll:true});hide();msg.className='';msg.textContent=L('تمت إضافة: ','Added: ')+p.name;
  }
  function commit(){const raw=inp.value.trim();if(!raw)return;const key=norm(raw),found=items(key),p=found.find(x=>norm(x.code)===key)||found.find(x=>norm(x.name)===key)||(found.length===1?found[0]:null);if(p)return pick(p);msg.className='low';msg.textContent=found.length?L('اختار الصنف من القائمة أو اكتب الاسم كامل','Select a result or enter the full item name'):L('لا يوجد صنف بهذا الكود أو الاسم','No item found with that code or name');show()}
  addBtn.onclick=commit; for(const event of ['focus','click','input'])inp.addEventListener(event,show);
@@ -5903,6 +5965,50 @@ R.acc=function(){
  #main .card:has(#sc) #hs-pos-add-customer{position:absolute;inset-inline-end:0;inset-block-start:0}
 }
 </style>
+<style data-hs-quotation-layout>
+#main>.hs-quote-compose{max-inline-size:1260px;margin-inline:auto;min-width:0}
+.hs-quote-compose label{display:grid;gap:3px;min-width:0;margin:0}
+.hs-quote-compose input,.hs-quote-compose select{box-sizing:border-box;min-width:0;width:100%;min-height:44px;font-size:16px}
+.hs-quote-compose button,.hs-quote-picker summary{min-height:44px;margin:0}
+.hs-quote-scanbar{display:grid;gap:4px;padding:8px;border:1px solid #dce8f5;border-radius:9px;background:#f0f5fc;margin-block:8px}
+.hs-quote-scanbar>div{display:grid;grid-template-columns:minmax(0,1fr) 44px auto;gap:5px;align-items:center}
+.hs-quote-scanbar button{padding-inline:8px;white-space:nowrap}
+#hs-q-scan-msg:empty{display:none}#hs-q-scan-msg{font-size:.8rem;color:#31445c;overflow-wrap:anywhere}
+.hs-quote-party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
+#hs-quote-customer-group{display:grid;gap:6px;align-self:start;min-width:0}#hs-quote-add-customer{justify-self:start;padding-inline:9px}
+.hs-quote-party:has(#hs-quote-customer-panel:not([hidden])) #hs-quote-customer-group{grid-column:1/-1}
+#hs-quote-customer-panel:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;margin:4px 0;background:#edf5fb;border:1px solid #d9e6f3;border-radius:9px;min-width:0}
+#hs-quote-customer-panel>small,#hs-quote-customer-panel>div{grid-column:1/-1}
+#hs-quote-customer-panel [role=alert]:empty{display:none}#hs-quote-customer-panel [role=alert]{color:#8c1d19}#hs-quote-customer-status:not([hidden]){display:block;color:#176337}
+.hs-quote-picker{margin:8px 0;border:1px solid #dce8f5;border-radius:8px;padding-inline:7px}
+.hs-quote-picker summary{align-content:center;cursor:pointer}.hs-quote-picker>div{display:grid;gap:5px;grid-template-columns:minmax(0,1fr) 58px auto;align-items:end;padding-block:0 7px}
+#hs-quote-lines .hp-one{display:grid;grid-template-columns:105px minmax(0,1fr) repeat(4,minmax(74px,1fr)) 44px;gap:6px;align-items:end;min-width:0}
+#hs-quote-lines .hp-cchip{display:flex;align-items:center;min-height:44px;padding-inline:6px;font-size:.85rem;overflow-wrap:anywhere;line-height:1.2}
+#hs-quote-lines input{text-align:center;padding-inline:2px;font-variant-numeric:tabular-nums}
+#hs-quote-lines button{width:44px;padding:0}
+#hs-quote-lines .hp-row{margin-block:5px}
+.hs-quote-note{margin-block:8px!important}.hs-quote-summary{display:grid;gap:3px}.hs-quote-summary b{font-size:1.06rem}
+.hs-quote-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:8px}.hs-quote-actions button{padding-inline:9px}
+.hs-quote-archive .rt{min-width:515px}.hs-quote-archive .rt td:nth-child(2){white-space:nowrap}
+@media(max-width:580px){.hs-quote-party{grid-template-columns:repeat(2,minmax(0,1fr))}#hs-quote-customer-group{grid-column:1/-1}}
+@media(max-width:650px){#hs-quote-lines .hp-one{grid-template-columns:40px minmax(50px,1fr) minmax(45px,.8fr) minmax(62px,1fr) 44px}#hs-quote-lines .hp-one label:first-child{grid-column:1/3}#hs-quote-lines .hp-one label:nth-child(2){grid-column:3/-1}}
+@media(max-width:359px){.hs-quote-picker>div{grid-template-columns:minmax(0,1fr) 52px}.hs-quote-picker>div button{grid-column:1/-1;justify-self:start}}
+
+#main .hs-purchase-form .hp-pos-search:has(#hs-purchase-camera){grid-template-columns:minmax(0,1fr) auto auto}
+#main .hs-purchase-form .hp-pos-search #hs-purchase-camera{padding-inline:8px}
+@media(max-width:580px){#main .hs-purchase-form .hp-pos-search:has(#hs-purchase-camera){grid-template-columns:54px minmax(0,1fr)}#main .hs-purchase-form .hp-pos-search:has(#hs-purchase-camera)>button{grid-column:auto}}
+#hs-quote-lines .hp-one label:nth-child(6) .hp-cchip{white-space:nowrap;overflow:visible;justify-content:center;font-variant-numeric:tabular-nums}
+@media(max-width:650px){
+ #hs-quote-lines .hp-one{grid-template-columns:minmax(29px,.65fr) minmax(61px,1.08fr) minmax(40px,.76fr) minmax(57px,1.35fr) 44px;gap:4px}
+ #hs-quote-lines .hp-one label:first-child{grid-area:1/1/2/3}
+ #hs-quote-lines .hp-one label:nth-child(2){grid-area:1/3/2/6}
+ #hs-quote-lines .hp-one label:nth-child(3){grid-area:2/1/3/2}
+ #hs-quote-lines .hp-one label:nth-child(4){grid-area:2/2/3/3}
+ #hs-quote-lines .hp-one label:nth-child(5){grid-area:2/3/3/4}
+ #hs-quote-lines .hp-one label:nth-child(6){grid-area:2/4/3/5}
+ #hs-quote-lines .hp-one button{grid-area:2/5/3/6}
+}
+</style>
 <style data-hs-inline-sales-customer>
 #hs-pos-customer-group{display:grid;min-width:0;gap:6px;align-self:start}#hs-pos-customer-group>label{min-width:0}.pos-h3:has(#hs-pos-customer-panel:not([hidden]))>label{align-self:start}#hs-pos-add-customer{min-height:44px;white-space:normal;justify-self:start;text-align:start}#hs-pos-customer-status:not([hidden]){display:block;color:#176337}@media(max-width:580px){#hs-pos-customer-group{grid-column:1/-1}}#hs-pos-customer-panel:not([hidden]){display:grid;gap:8px;padding:10px;margin:4px 0;background:#edf5fb;border:1px solid #d9e6f3;border-radius:9px;min-width:0}#hs-pos-customer-panel input{display:block;width:100%;min-width:0;min-height:44px;font-size:16px}#hs-pos-customer-panel button{min-height:44px}#hs-pos-customer-panel [role=alert]:empty{display:none}#hs-pos-customer-panel [role=alert]{color:#8c1d19}#hs-pos-customer-panel,#hs-pos-add-customer{scroll-margin-top:155px}@media print{#hs-pos-customer-panel,#hs-pos-add-customer{display:none!important}}
 </style>
@@ -5910,40 +6016,42 @@ R.acc=function(){
 (()=>{
 'use strict';
 const tr=(ar,en)=>window.HSL?window.HSL(ar,en):ar;
-const allowed=()=>window.BAS_can?.('pos')&&window.BAS_can?.('cust');
+const allowed=quote=>window.BAS_can?.(quote?'quotes':'pos')&&window.BAS_can?.('cust');
 const el=(tag,text,id)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(id)n.id=id;return n};
-function attach(){
- const sel=document.querySelector('#main #cu'), label=sel?.closest('label');if(!label||!allowed()||document.getElementById('hs-pos-add-customer'))return;
- const box=el('section','','hs-pos-customer-panel');box.hidden=true;box.setAttribute('aria-label',tr('بيانات العميل الجديد','New customer details'));
- const toggle=el('button',tr('+ عميل جديد','+ New customer'),'hs-pos-add-customer');toggle.type='button';toggle.className='btn';toggle.setAttribute('aria-controls',box.id);toggle.setAttribute('aria-expanded','false');
- const nameLabel=el('label',tr('اسم العميل','Customer name'));const name=el('input','','hs-pos-customer-name');name.maxLength=160;name.autocomplete='off';nameLabel.append(name);
- const telLabel=el('label',tr('تليفون (اختياري)','Phone (optional)'));const tel=el('input','','hs-pos-customer-phone');tel.type='tel';tel.maxLength=40;tel.autocomplete='off';telLabel.append(tel);
- const taxLabel=el('label',tr('الرقم الضريبي (اختياري)','Tax number (optional)'));const tax=el('input','','hs-pos-customer-tax');tax.maxLength=40;tax.autocomplete='off';tax.dir='ltr';taxLabel.append(tax);
- const addrLabel=el('label',tr('العنوان (اختياري)','Address (optional)'));const address=el('input','','hs-pos-customer-address');address.maxLength=160;address.autocomplete='off';addrLabel.append(address);
- const note=el('small',tr('حفظ العميل بيضيفه لقائمة العملاء من غير ما يحفظ الفاتورة.','Saving adds the customer to Customers without saving the invoice.'));
- const actions=el('div');const submit=el('button',tr('حفظ العميل','Save customer'),'hs-pos-customer-save');submit.type='button';submit.className='btn g';
- const cancel=el('button',tr('إلغاء','Cancel'),'hs-pos-customer-cancel');cancel.type='button';cancel.className='btn';actions.append(submit,' ',cancel);
- const err=el('small','','hs-pos-customer-error');err.setAttribute('role','alert');box.append(nameLabel,telLabel,taxLabel,addrLabel,note,actions,err);
- const status=el('small','','hs-pos-customer-status');status.setAttribute('role','status');status.hidden=true;
- const group=el('div','','hs-pos-customer-group');label.before(group);group.append(label,toggle,box,status);
+function attach(quote=false){
+ const scope=quote?"hs-quote-":"hs-pos-",id=key=>scope+key;
+ const sel=document.querySelector(quote?'#main #q_c':'#main #cu'), label=sel?.closest('label');if(!label||!allowed(quote)||document.getElementById(id('add-customer')))return;
+ const box=el('section','',id('customer-panel'));box.hidden=true;box.setAttribute('aria-label',tr('بيانات العميل الجديد','New customer details'));
+ const toggle=el('button',tr('+ عميل جديد','+ New customer'),id('add-customer'));toggle.type='button';toggle.className='btn';toggle.setAttribute('aria-controls',box.id);toggle.setAttribute('aria-expanded','false');
+ const nameLabel=el('label',tr('اسم العميل','Customer name'));const name=el('input','',id('customer-name'));name.maxLength=160;name.autocomplete='off';nameLabel.append(name);
+ const telLabel=el('label',tr('تليفون (اختياري)','Phone (optional)'));const tel=el('input','',id('customer-phone'));tel.type='tel';tel.maxLength=40;tel.autocomplete='off';telLabel.append(tel);
+ const taxLabel=el('label',tr('الرقم الضريبي (اختياري)','Tax number (optional)'));const tax=el('input','',id('customer-tax'));tax.maxLength=40;tax.autocomplete='off';tax.dir='ltr';taxLabel.append(tax);
+ const addrLabel=el('label',tr('العنوان (اختياري)','Address (optional)'));const address=el('input','',id('customer-address'));address.maxLength=160;address.autocomplete='off';addrLabel.append(address);
+ const note=el('small',quote?tr('حفظ العميل بيضيفه لقائمة العملاء من غير ما يحفظ العرض.','Saving adds the customer to Customers without saving the quotation.'):tr('حفظ العميل بيضيفه لقائمة العملاء من غير ما يحفظ الفاتورة.','Saving adds the customer to Customers without saving the invoice.'));
+ const actions=el('div');const submit=el('button',tr('حفظ العميل','Save customer'),id('customer-save'));submit.type='button';submit.className='btn g';
+ const cancel=el('button',tr('إلغاء','Cancel'),id('customer-cancel'));cancel.type='button';cancel.className='btn';actions.append(submit,' ',cancel);
+ const err=el('small','',id('customer-error'));err.setAttribute('role','alert');box.append(nameLabel,telLabel,taxLabel,addrLabel,note,actions,err);
+ const status=el('small','',id('customer-status'));status.setAttribute('role','status');status.hidden=true;
+ const group=el('div','',id('customer-group'));label.before(group);group.append(label,toggle,box,status);
  const collapse=()=>{box.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.focus()};
- toggle.onclick=()=>{if(!box.hidden)return collapse();status.hidden=true;name.value=sel.value?'':document.querySelector('#main #cn')?.value||'';tel.value=sel.value?'':document.querySelector('#main #cph2')?.value||'';tax.value='';address.value='';err.textContent='';box.hidden=false;toggle.setAttribute('aria-expanded','true');name.focus()};for(const field of [name,tel,tax,address])field.addEventListener('input',()=>{err.textContent='' });cancel.onclick=collapse;
+ toggle.onclick=()=>{if(!box.hidden)return collapse();status.hidden=true;name.value=sel.value?'':document.querySelector(quote?'#main #q_n':'#main #cn')?.value||'';tel.value=sel.value?'':document.querySelector('#main #cph2')?.value||'';tax.value='';address.value='';err.textContent='';box.hidden=false;toggle.setAttribute('aria-expanded','true');name.focus()};for(const field of [name,tel,tax,address])field.addEventListener('input',()=>{err.textContent='' });cancel.onclick=collapse;
  box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();collapse()}else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();submit.click()}});
  const clean=x=>String(x||'').trim().replace(/\s+/gu,' '), nk=x=>clean(x).normalize('NFKC').toLowerCase(), pk=x=>String(x||'').replace(/[^+\p{Nd}]/gu,'');
  submit.onclick=()=>{
   const fail=(ar,en)=>{err.textContent=tr(ar,en)};err.textContent='';
-  if(!allowed()||!sel.isConnected)return fail('إضافة عملاء مش متاحة بالحساب ده.','This account cannot add customers.');
+  if(!allowed(quote)||!sel.isConnected)return fail('إضافة عملاء مش متاحة بالحساب ده.','This account cannot add customers.');
   const nm=clean(name.value),phone=tel.value.trim();if(!nm)return fail('اكتب اسم العميل.','Enter a customer name.');
   if(db.customers.some(c=>nk(c.name)===nk(nm)&&(!phone||!c.phone||pk(c.phone)===pk(phone))))return fail('العميل ده موجود. اختاره من القائمة.','That customer already exists. Select them from the list.');
   try{const raw=localStorage.getItem('shopdb');if(raw){const persisted=JSON.parse(raw);if(JSON.stringify(persisted.customers||[])!==JSON.stringify(db.customers)||(Number(persisted.cseq)||1)!==(Number(db.cseq)||1))return fail('قائمة العملاء اتغيرت. افتح أحدث نسخة قبل الإضافة.','Customers changed. Open the latest version before adding.')}}catch{return fail('تعذر قراءة قائمة العملاء المحفوظة.','Could not read the saved customer list.')}
-  const old=db.cseq;const id=db.customers.reduce((next,c)=>Math.max(next,(Number(c.id)||0)+1),Math.max(1,Number(old)||1));if(!Number.isSafeInteger(id)||id>=Number.MAX_SAFE_INTEGER)return fail('تعذر تخصيص رقم للعميل.','Could not assign a customer ID.');
-  const record={id,name:nm,phone,tax:tax.value.trim(),addr:address.value.trim(),notes:'',limit:0};db.customers.push(record);db.cseq=id+1;
+  const old=db.cseq;const recordId=db.customers.reduce((next,c)=>Math.max(next,(Number(c.id)||0)+1),Math.max(1,Number(old)||1));if(!Number.isSafeInteger(recordId)||recordId>=Number.MAX_SAFE_INTEGER)return fail('تعذر تخصيص رقم للعميل.','Could not assign a customer ID.');
+  const record={id:recordId,name:nm,phone,tax:tax.value.trim(),addr:address.value.trim(),notes:'',limit:0};db.customers.push(record);db.cseq=recordId+1;
   try{if(!save())throw new Error('save declined')}catch{db.customers.pop();db.cseq=old;return fail('العميل ما اتحفظش. راجع الاتصال وحاول تاني.','The customer was not saved. Check the connection and try again.')}
-  sel.add(new Option(nm,String(id)));sel.value=String(id);const ph=document.querySelector('#main #cph2');if(ph)ph.value=phone;sel.dispatchEvent(new Event('change',{bubbles:true}));
-  status.textContent=tr('العميل اتضاف واتحدد على الفاتورة.','Customer added and selected on this invoice.');status.hidden=false;collapse();
+  sel.add(new Option(nm,String(recordId)));sel.value=String(recordId);if(quote){QT.cust(false);}else{const ph=document.querySelector('#main #cph2');if(ph)ph.value=phone;sel.dispatchEvent(new Event('change',{bubbles:true}));}
+  status.textContent=quote?tr('العميل اتضاف واتحدد على العرض.','Customer added and selected on this quotation.'):tr('العميل اتضاف واتحدد على الفاتورة.','Customer added and selected on this invoice.');status.hidden=false;collapse();
  };
 }
-const render=R.pos;R.pos=function(){const result=render.apply(this,arguments);attach();return result};attach();
+const render=R.pos;R.pos=function(){const result=render.apply(this,arguments);attach();return result};
+const quoteRender=R.quotes;R.quotes=function(){const result=quoteRender.apply(this,arguments);attach(true);return result};attach();
 })();
 </script>
 <style data-hs-purchase-sales-shared>#hp-lines.hp-pos-basket .hp-one{min-width:600px;grid-template-columns:118px minmax(96px,1fr) 52px 90px 62px 82px auto}#hp-lines.hp-pos-basket .hp-one .hp-pos-item .hp-cchip{white-space:normal;line-height:1.35;word-break:break-word}#hp-lines.hp-pos-basket .hp-one label:first-child .hp-cchip{white-space:nowrap;overflow:visible}#hp-lines.hp-pos-basket .hp-one .hp-cchip{padding-inline:4px}#hp-lines.hp-pos-basket .hp-one input{text-align:center;padding-inline:6px}#hp-lines.hp-pos-basket .hp-one .hp-pos-item .hp-cchip{text-align:start}
