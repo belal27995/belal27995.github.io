@@ -1660,18 +1660,40 @@ function trialBalancePresentationOrder(rows,chart,cashCodes,companyProfile){
 X.tb=(a,b)=>{
  if(!fsDatesOK(a,b))return fsDateError();
  const L=LG(),cohort=trialBalanceOpeningCohort(db,L,D,a,b),period=trialBalancePeriod(L,COA,D,a,b,cohort),lang=HSL18;
- const groups=[lang('رصيد أول المدة','Opening balance'),lang('الحركة خلال الفترة','Period movement'),lang('رصيد آخر المدة','Closing balance')];
+ const groups=[lang('رصيد اول المده','Opening balance'),lang('الحركة خلال المدة','Period movement'),lang('رصيد اخر المدة','Closing balance')];
  const sides=[lang('مدين','Debit'),lang('دائن','Credit')];
  const fmt=c=>'<bdi dir="ltr">'+m(c/100)+'</bdi>';
  const cell=(v,i)=>'<td class="n'+(i%2===0?' hs-tb-pair':'')+'">'+fmt(v)+'</td>';
  const headings=groups.map(v=>'<th colspan="2" scope="colgroup" class="hs-tb-pair">'+v+'</th>').join('');
  const headings2=groups.map(()=>sides.map((v,i)=>'<th scope="col" class="n'+(i===0?' hs-tb-pair':'')+'">'+v+'</th>').join('')).join('');
- const accountRow=r=>'<tr><th scope="row" class="hs-tb-acct"><span>'+esc(reportAccountName(r.code,r.name))+'</span> <bdi dir="ltr" class="hs-tb-code">'+esc(r.code)+'</bdi></th>'+r.cents.map(cell).join('')+'</tr>';
- const companyProfile=(()=>{if(window.__hsCust)return Number(window.__hsCust.id)===35;try{const saved=JSON.parse(localStorage.getItem('hs_cloud_cust')||'null');return !!db.liveOpeningAdjustment?.native?.legacyAssetBucket&&(Number(saved?.id)===35||saved?.user==='company1');}catch{return false;}})();
- const groupLabels={noncurrentAssets:lang('الأصول غير المتداولة','Non-current assets'),currentAssets:lang('الأصول المتداولة','Current assets'),assetsPending:lang('أصول تحتاج إلى تحديد التصنيف','Assets pending classification'),equity:lang('حقوق الملكية','Equity'),noncurrentLiabilities:lang('الالتزامات غير المتداولة','Non-current liabilities'),currentLiabilities:lang('الالتزامات المتداولة','Current liabilities'),liabilitiesPending:lang('التزامات تحتاج إلى تحديد التصنيف','Liabilities pending classification'),income:lang('الإيرادات','Revenue'),expenses:lang('التكاليف والمصروفات','Costs and expenses'),accountsPending:lang('حسابات تحتاج إلى تحديد التصنيف','Accounts pending classification')};
- const grouped=trialBalancePresentationOrder(period.rows,COA,new Set(CASHA),companyProfile);
- const headerCells=Array.from({length:6},(_,i)=>'<td aria-hidden="true" class="n'+(i%2===0?' hs-tb-pair':'')+'"></td>').join('');
- const rows=grouped.map(g=>'<tbody data-group="'+g.group+'"><tr class="hs-tb-group"><th scope="rowgroup" class="hs-tb-acct">'+groupLabels[g.group]+'</th>'+headerCells+'</tr>'+g.rows.map(accountRow).join('')+'</tbody>').join('');
+ // Report presentation only. Keep all real source rows and debit/credit cents intact.
+ const rank={1510:1,1310:6,1210:10,1150:18,1110:26,1120:28,1130:29,3100:31,3200:32,3400:33,1590:37,2110:41,2150:43,1410:44,2210:44.1,5300:57,5100:64,4100:65,4190:65.1,4200:65.2};
+ const type=new Map(COA.map(([code,n,t])=>[String(code),t]));
+ const custom=new Map(db.coax.map(o=>[String(o.code),o]));
+ const native=new Set(BASE.map(x=>String(x[0])));
+ const cash=new Set(CASHA);
+ const chartOrder=new Map(COA.map(([c],i)=>[String(c),i]));
+ const family=(r)=>{
+   let code=r.code,t=type.get(code),depth=0;const ancestry=new Set([code]),path=[chartOrder.get(code)??0];
+   // Follow actual chart linkage. Do not use labels, addresses or guessed numeric patterns.
+   while(custom.has(code)){
+      const parent=String(custom.get(code)?.parent||'');
+      if(!parent)return {rank:99,depth:0,path:[chartOrder.get(r.code)??0]};
+      if(ancestry.has(parent)||!type.has(parent)||type.get(parent)!==t)return {rank:99,depth:0,path:[chartOrder.get(r.code)??0]};
+      ancestry.add(parent);code=parent;depth++;path.unshift(chartOrder.get(code)??0);
+   }
+   if(cash.has(code))return {rank:rank[code]??28.5,depth,path};
+   if(native.has(code)||(code==='3400'&&t==='Q'))return {rank:rank[code]??(t==='X'?55:t==='I'?68:99),depth,path};
+   return {rank:99,depth:0,path:[chartOrder.get(r.code)??0]};
+ };
+ const liveLabel=(r,depth)=>'<span class="hs-tb-name" style="--hs-tb-indent:'+Math.min(3,depth)+'">'+esc(reportAccountName(r.code,r.name))+'</span> <bdi dir="ltr" class="hs-tb-code">'+esc(r.code)+'</bdi>';
+ const row=(r,i,depth)=>'<tr><td class="hs-tb-serial"><bdi>'+i+'</bdi></td><th scope="row" class="hs-tb-acct">'+liveLabel(r,depth)+'</th>'+r.cents.map(cell).join('')+'</tr>';
+ const cmpPath=(a,b)=>{for(let i=0;i<Math.min(a.length,b.length);i++)if(a[i]!==b[i])return a[i]-b[i];return a.length-b.length;};
+ const entries=period.rows.map(r=>({r,...family(r)})).sort((a,b)=>a.rank-b.rank||cmpPath(a.path,b.path));
+ const matched=entries.filter(e=>e.rank<99),unmatched=entries.filter(e=>e.rank===99);
+ const heading=(title)=>'<tr class="hs-tb-group hs-tb-unmapped-head"><td class="hs-tb-serial" aria-hidden="true"></td><th class="hs-tb-acct" scope="rowgroup">'+title+'</th><td colspan="6" aria-hidden="true"></td></tr>';
+ const missingInventoryRoot=!matched.some(e=>e.r.code==='1310'),firstInventoryChild=missingInventoryRoot?matched.find(e=>e.rank===6):null;
+ const rows=(matched.length?'<tbody>'+matched.map((e,i)=>(e===firstInventoryChild?heading(lang('المخزون','Inventory')):'')+row(e.r,i+1,e.depth)).join('')+'</tbody>':'')+(unmatched.length?'<tbody data-unmapped>'+heading(lang('حسابات الدفتر الأخرى','Other ledger accounts'))+unmatched.map((e,i)=>row(e.r,matched.length+i+1,e.depth)).join('')+'</tbody>':'');
  const total=period.totals;
  const labels=groups.map((g,i)=>'<span class="'+(total[i*2]===total[i*2+1]?'ok':'bad')+'">'+g+': '+(total[i*2]===total[i*2+1]?lang('متوازن','Balanced'):lang('غير متوازن','Out of balance'))+'</span>').join('');
  const cohortNote=cohort?'<p class="hs-tb-opening-note">'+lang('الرصيد الافتتاحي يتضمّن الأرصدة المستوردة المثبتة بتاريخ','Opening includes the imported balances established on')+' <bdi dir="ltr">'+cohort.date+'</bdi>. '+lang('العمليات الفعلية داخل الفترة تظهر في الحركة.','Operating entries in the selected period remain in movement.')+'</p>':'';
@@ -1688,6 +1710,11 @@ X.tb=(a,b)=>{
  .hs-tb-scroll .rt .n:not(.hs-tb-pair){border-inline-start:1px solid #b9cadb}
  .hs-tb-scroll .rt .hs-tb-pair{direction:inherit;border-inline-start:3px solid #536f8b}
  .hs-tb-scroll .hs-tb-acct{width:151px;text-align:start;position:sticky;inset-inline-start:0;z-index:1;overflow-wrap:anywhere}
+ .hs-tb-scroll .hs-tb-serial{width:30px;text-align:center;color:#536a80;font-size:11px;font-variant-numeric:tabular-nums;position:sticky;inset-inline-start:0;z-index:2;background:#fff}
+ .hs-tb-scroll thead .hs-tb-serial{background:#d5e5f4}.hs-tb-scroll tr:nth-child(even)>.hs-tb-serial{background:#f5f8fc}.hs-tb-scroll tfoot .hs-tb-serial{background:#e6eff8}
+ .hs-tb-scroll .hs-tb-acct{inset-inline-start:30px}.hs-tb-scroll .hs-tb-name{margin-inline-start:calc(var(--hs-tb-indent,0) * 9px)}
+ .hs-tb-scroll .hs-tb-slot-unmapped td.n{color:#536a80}.hs-tb-scroll .hs-tb-live-break{display:block;color:#536a80;line-height:1.15;font-size:10px;font-weight:400;margin-top:2px}
+ .hs-tb-layout-notice{font-size:12px;color:#304f6d;line-height:1.35;margin:6px 0 10px}.hs-tb-scroll tbody .hs-tb-unmapped-head th,.hs-tb-scroll tbody .hs-tb-unmapped-head td{background:#dceaf6;text-align:start}
  .hs-tb-scroll tbody .hs-tb-acct{background:#fff;font-weight:600}
  .hs-tb-scroll tbody td.n bdi,.hs-tb-scroll tbody th.hs-tb-acct[scope="row"]>span{font-weight:700;color:#173451}.hs-tb-scroll .hs-tb-group>th{letter-spacing:normal}.hs-tb-scroll tfoot td,.hs-tb-scroll tfoot th{border-block-start:2px solid #536f8b}
  .hs-tb-scroll tbody tr:nth-child(even)>*{background:#f5f8fc}
@@ -1700,11 +1727,11 @@ X.tb=(a,b)=>{
  .hs-tb-mobile{display:none}
  @media(max-width:740px){#rout .hs-tb-mobile{display:block;color:#536a80;font-size:12px;margin:6px 0}#rout .hs-tb-scroll .hs-tb-acct{width:126px}}
  .inv .hs-tb-scroll{overflow:visible}.inv .hs-tb-scroll table{min-width:0}
- .inv .hs-tb-scroll .hs-tb-acct{position:static;width:128px}
+ .inv .hs-tb-scroll .hs-tb-serial{position:static}.inv .hs-tb-scroll .hs-tb-acct{position:static;width:142px}
  .inv .hs-tb-scroll th,.inv .hs-tb-scroll td{padding:3px 6px;line-height:1.2}
- @media print{.hs-tb-scroll{overflow:visible}.hs-tb-scroll table{min-width:0}.hs-tb-scroll thead{display:table-header-group}.hs-tb-scroll tfoot{display:table-row-group}.hs-tb-scroll tr{break-inside:avoid}.hs-tb-scroll .hs-tb-acct{position:static}}
+ @media print{.hs-tb-scroll{overflow:visible}.hs-tb-scroll table{min-width:0}.hs-tb-scroll thead{display:table-header-group}.hs-tb-scroll tfoot{display:table-row-group}.hs-tb-scroll tr{break-inside:avoid}.hs-tb-scroll .hs-tb-acct,.hs-tb-scroll .hs-tb-serial{position:static}}
  </style>`;
- return css+'<p>'+lang('الفترة من','Period from')+' <bdi>'+a+'</bdi> '+lang('إلى','to')+' <bdi>'+b+'</bdi></p>'+cohortNote+'<p class="hs-tb-mobile">'+lang('مرّر الجدول أفقيًا لعرض باقي الأعمدة.','Swipe the table sideways to see all columns.')+'</p><div class="hs-tb-scroll" role="region" tabindex="0" aria-label="'+lang('ميزان المراجعة','Trial balance')+'"><table class="rt"><thead><tr><th rowspan="2" scope="col" class="hs-tb-acct">'+lang('الحساب','Account')+'</th>'+headings+'</tr><tr>'+headings2+'</tr></thead>'+(rows||'<tbody><tr><td colspan="7">'+lang('لا توجد أرصدة أو حركات حتى آخر الفترة.','No balances or movements through the period end.')+'</td></tr></tbody>')+'<tfoot><tr class="tt"><th scope="row" class="hs-tb-acct">'+lang('الإجمالي','Total')+'</th>'+total.map(cell).join('')+'</tr></tfoot></table></div><div class="hs-tb-checks" role="status">'+labels+'</div>';
+ return css+'<p>'+lang('الفترة من','Period from')+' <bdi>'+a+'</bdi> '+lang('إلى','to')+' <bdi>'+b+'</bdi></p>'+cohortNote+'<p class="hs-tb-layout-notice">'+lang('يعرض الميزان الحسابات الموجودة في الدفتر من غير عدد ثابت. حسابات الدفتر الأخرى ظاهرة قبل الإجمالي ومحتسبة فيه.','The trial balance lists posted ledger accounts without a fixed row limit. Other ledger accounts appear before and are included in the total.')+'</p><p class="hs-tb-mobile">'+lang('مرّر الجدول أفقيًا لعرض باقي الأعمدة.','Swipe the table sideways to see all columns.')+'</p><div class="hs-tb-scroll" role="region" tabindex="0" aria-label="'+lang('ميزان المراجعة','Trial balance')+'"><table class="rt"><thead><tr><th rowspan="2" scope="col" class="hs-tb-serial">'+lang('م','No.')+'</th><th rowspan="2" scope="col" class="hs-tb-acct">'+lang('بيان','Description')+'</th>'+headings+'</tr><tr>'+headings2+'</tr></thead>'+(rows||'<tbody><tr><td colspan="8">'+lang('لا توجد أرصدة أو حركات حتى آخر الفترة.','No balances or movements through the period end.')+'</td></tr></tbody>')+'<tfoot><tr class="tt"><td class="hs-tb-serial"></td><th scope="row" class="hs-tb-acct">'+lang('الإجمالي','Total')+'</th>'+total.map(cell).join('')+'</tr></tfoot></table></div><div class="hs-tb-checks" role="status">'+labels+'</div>';
 };
 Object.defineProperty(SRC,"tb",{get:()=>HSL18('من دفتر الأستاذ: رصيد أول المدة من القيود قبل بداية الفترة، مع عرض الأرصدة المستوردة المعتمدة في الافتتاح عند وجودها. رصيد آخر المدة هو الصافي بعد حركة الفترة.','From the ledger: opening uses earlier entries and displays the approved import as opening where applicable. Closing is the balance after the selected period’s movements.')});
 X.gl=(a,b)=>{const L=LG();let out="";for(const A of COA){const lines=[];for(const e of L.J)for(const l of e.lines)if(l.a==A[0])lines.push({e,l});const op=sm(lines.filter(x=>D(x.e.d)<a),x=>x.l.dr-x.l.cr),pr=lines.filter(x=>D(x.e.d)>=a&&D(x.e.d)<=b);if(!pr.length&&Math.abs(op)<0.005)continue;let run=op;out+=`<h4 style="margin:16px 0 6px">${A[0]} - ${esc(reportAccountName(A[0],A[1]))}</h4>`+tbl(["التاريخ","المرجع","البيان","مدين","دائن","الرصيد"],[["","","رصيد افتتاحي","","",mm(run)],...pr.map(x=>{run+=x.l.dr-x.l.cr;return[D(x.e.d),x.e.ref,esc(x.e.memo||""),x.l.dr?m(x.l.dr):"",x.l.cr?m(x.l.cr):"",mm(run)]})],["","","الإجمالي والرصيد الختامي",m(sm(pr,x=>x.l.dr)),m(sm(pr,x=>x.l.cr)),mm(run)],[3,4,5])}return out||"<p>لا توجد قيود في الفترة</p>"};
