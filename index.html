@@ -1417,6 +1417,9 @@ function fsLedgerPosition(a,b,company1,currentAssetsNote=false,liquidityOnly=fal
  groups.noncurrentAssets.push([H('الأصول الثابتة بالصافي','Net fixed assets'),...fixed,'fixed']);
  const cash=new Set(CASHA),builtIn=new Map(BASE.map(([k,n,t])=>[k,t]));
  const sort=trialBalancePresentationOrder(raw,COA,cash,company1);
+ // Reference slots are presentation-only; assignments follow verified existing accounts.
+ const positionSlot={currentAssets:{1310:0,1210:10,1150:20,1410:30,1500:31,1501:32,1502:33},equity:{3100:0,3200:70},currentLiabilities:{2110:20,2150:21,2210:35}};
+ const orderRows=Object.fromEntries(groupKeys.map(k=>[k,new Map()]));
  // Only the app's built-in working-capital controls and configured cash accounts get shared maturity labels.
  // Untyped custom entries remain visible in their balance-sheet class without inferring maturity from a name or number.
  const tradeTrusted={1210:true,2110:true};
@@ -1437,7 +1440,10 @@ function fsLedgerPosition(a,b,company1,currentAssetsNote=false,liquidityOnly=fal
   const note=notes[r.code]||(CASHA.includes(r.code)?'cash':null);
   const label=r.code==='3100'?H('رأس المال والأرصدة الافتتاحية','Capital and opening balances'):company1&&r.code==='1502'&&['اصول متداولة','أصول متداولة'].includes(r.name.trim())?H('أمانات','Amounts held in custody'):r.code==='1210'?H('العملاء حسب الدفتر','Trade receivables per ledger'):r.code==='2110'?H('الموردون حسب الدفتر','Suppliers per ledger'):r.name;
   const row=['&nbsp;&nbsp;<span>'+esc(label)+'</span> <small class="fs-hint"><bdi>'+esc(r.code)+'</bdi></small>',...r.amounts,note];
-  if(nz(row))groups[section].push(row);
+  if(nz(row)){
+   groups[section].push(row);
+   orderRows[section].set(row,section==='currentAssets'&&cash.has(r.code)?90:positionSlot[section]?.[r.code]??40);
+  }
  }
  const profitCodes=new Set(COA.filter(([,n,t])=>['I','C','X'].includes(t)).map(([k])=>String(k)));
  const result=(end,bs)=>{
@@ -1447,29 +1453,34 @@ function fsLedgerPosition(a,b,company1,currentAssetsNote=false,liquidityOnly=fal
   return [brought/100,r2(bs.earn-brought/100)];
  };
  const now=result(b,p),prior=result(C.q,q);
- groups.equity.push(...[
+ const earnedRows=[
   [H('صافي إيرادات ومصروفات مرحّلة ضمن الأرصدة الافتتاحية','Net income and expenses brought in with opening balances'),now[0],prior[0]],
   [H('باقي الأرباح والخسائر المتراكمة حسب الدفتر','Other accumulated earnings and losses per ledger'),now[1],prior[1]]
- ].filter(nz));
+ ];
+ earnedRows.forEach((row,i)=>{if(nz(row)){groups.equity.push(row);orderRows.equity.set(row,50+i);}});
+ const displayRows=key=>groups[key].slice().sort((a,b)=>(orderRows[key].get(a)??0)-(orderRows[key].get(b)??0));
  const combine=keys=>[1,2].map(i=>r2(sm(keys,k=>add(groups[k],i))));
  const assets=combine(groupKeys.slice(0,3)),liabs=combine(groupKeys.slice(4)),eq=sums(groups.equity);
  const expectedAssets=paired(z=>r2(z.ta)),expectedLiabs=paired(z=>r2(z.tl)),expectedEquity=paired(z=>r2(z.te));
  if([assets,liabs,eq].some((r,i)=>r.some((n,j)=>n!==[expectedAssets,expectedLiabs,expectedEquity][i][j])))return liquidityOnly?null:currentAssetsNote?'':fsTemplateFallback(fsPreviousBSLayout(a,b));
  if(liquidityOnly)return {available:C.now,assets:add(groups.currentAssets,1),liabs:add(groups.currentLiabilities,1),pending:[...groups.assetsPending,...groups.liabilitiesPending].some(r=>Math.abs(r[1])>0.004)};
  if(currentAssetsNote)return fsDisplay(C,false,groups.currentAssets.map(r=>r.slice(0,3)),[fsBold('إجمالي الأصول المتداولة','Total current assets'),...sums(groups.currentAssets)]);
- const block=(key,ar,en,tar,ten)=>[['<strong class="fs-bs-section">'+H(ar,en)+'</strong>'],...groups[key],[fsBold(tar,ten),...sums(groups[key]),company1&&key==='currentAssets'?'currentAssets':null]];
+ const head=(ar,en,major=false)=>['<strong class="fs-bs-section'+(major?' hs-position-major':'')+'">'+H(ar,en)+'</strong>'];
+ const subtotal=(ar,en)=>'<b class="hs-position-subtotal">'+H(ar,en)+'</b>';
+ const block=(key,ar,en,tar,ten)=>[head(ar,en),...displayRows(key),[subtotal(tar,ten),...sums(groups[key]),company1&&key==='currentAssets'?'currentAssets':null]];
  const rows=[...block('noncurrentAssets','الأصول غير المتداولة','Non-current assets','إجمالي الأصول غير المتداولة','Total non-current assets'),
   ...block('currentAssets','الأصول المتداولة','Current assets','إجمالي الأصول المتداولة','Total current assets'),
   ...(groups.assetsPending.length?block('assetsPending','أصول تحتاج إلى تحديد التصنيف','Assets pending classification','إجمالي الأصول التي تحتاج إلى تصنيف','Total assets pending classification'):[]),
-  [fsBold('إجمالي الأصول','Total assets'),...expectedAssets],
+  ['<b class="hs-position-grand">'+H('إجمالي الأصول','Total assets')+'</b>',...expectedAssets],
+  
   ...block('equity','حقوق الملكية','Equity','إجمالي حقوق الملكية','Total equity'),
   ...block('noncurrentLiabilities','الالتزامات غير المتداولة','Non-current liabilities','إجمالي الالتزامات غير المتداولة','Total non-current liabilities'),
   ...block('currentLiabilities','الالتزامات المتداولة','Current liabilities','إجمالي الالتزامات المتداولة','Total current liabilities'),
   ...(groups.liabilitiesPending.length?block('liabilitiesPending','التزامات تحتاج إلى تحديد التصنيف','Liabilities pending classification','إجمالي الالتزامات التي تحتاج إلى تصنيف','Total liabilities pending classification'):[])];
  const classificationHint=(groups.assetsPending.length||groups.liabilitiesPending.length)?fsTemplateCheck('الأرصدة التي لم تتحدد مدتها تظهر في قسم مستقل وتدخل في الإجماليات العامة. مجاميع الأقسام تشمل الأرصدة المصنفة فيها فقط.','Balances without a confirmed maturity are shown separately and stay in grand totals. Section totals include only the balances classified within them.'):'';
- const foot=[fsBold('إجمالي الالتزامات وحقوق الملكية','Total liabilities and equity'),...paired(z=>r2(z.tl+z.te))];
+ const foot=[fsBold('إجمالي حقوق الملكية والالتزامات','Total equity and liabilities'),...paired(z=>r2(z.tl+z.te))];
  const badges=[[p,b,C.now],[q,C.q,C.prev]].filter(x=>x[2]).map(([z,t])=>{const ok=r2(z.ta-z.tl-z.te)===0;return '<p class="'+(ok?'ok':'bad')+'"><bdi>'+t+'</bdi>: '+H(ok?'الأصول = الالتزامات + حقوق الملكية':'عدم تطابق إجمالي المركز المالي',ok?'Assets = liabilities + equity':'Financial position totals do not match')+'</p>'}).join('');
- return '<style>.fs-company-position tr:has(.fs-bs-section) td{background:#e5eff8;color:#123654;padding-top:7px;padding-bottom:7px}.fs-company-position td.n bdi{font-variant-numeric:tabular-nums}@media print{.fs-company-position tr{break-inside:avoid}.fs-company-position tr:has(.fs-bs-section){break-after:avoid}.inv .fs-company-position table th,.inv .fs-company-position table td{padding:3px 5px;line-height:1.2}}</style><section class="fs-company-position">'+fsDisplay(C,false,rows,foot)+classificationHint+badges+'</section>';
+ return '<style>.fs-company-position tr:has(.fs-bs-section) td{background:#e5eff8;color:#123654;padding-top:7px;padding-bottom:7px}.fs-company-position tr:has(.fs-bs-section) td{border-block-start:1px solid #b3cce0}.fs-company-position tr:has(.hs-position-subtotal) td{background:#f0f6fb;color:#16395b;font-weight:700;border-top:1px solid #6e90b2}.fs-company-position tr:has(.hs-position-grand) td,.fs-company-position tr.tt td{background:#e5eff8;color:#123654;font-weight:750;border-top:2px solid #466e95}.fs-company-position td.n bdi{font-variant-numeric:tabular-nums}.fs-company-position td:first-child{overflow-wrap:normal}.fs-company-position td:first-child small bdi{white-space:nowrap}@media print{.fs-company-position tr{break-inside:avoid}.fs-company-position tr:has(.fs-bs-section){break-after:avoid}.fs-company-position tr:has(+ tr .hs-position-subtotal){break-after:avoid}.inv .fs-company-position table th,.inv .fs-company-position table td{padding:3px 5px;line-height:1.2}}</style><section class="fs-company-position">'+fsDisplay(C,false,rows,foot).replace(/<tr><td class="">(<strong class="fs-bs-section[^"]*">[^<]*<\/strong>)<\/td>((?:<td class="(?:n)?"><\/td>){2,3})<\/tr>/g,(_full,title,rest)=>'<tr><td colspan="'+(1+(rest.match(/<td/g)||[]).length)+'">'+title+'</td></tr>')+classificationHint+badges+'</section>';
 }
 let bsDetails=false;
 X.bs=(a,b)=>{
