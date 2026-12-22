@@ -62,7 +62,7 @@ function legacyAssetValues(plan,through){
 function through(entry, now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:entry.zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(now);}
  window.HSLegacyAssets=Object.freeze({futureAssetCharges,values:legacyAssetValues,through});
 })();</script>
-<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797878009";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
+<meta name="google" content="notranslate"><meta http-equiv="Cache-Control" content="no-cache"><script>window.HS_BUILD="1797963474";window.HS_HIDE_FAV=1;(function(){try{if(location.protocol=="file:")return;var cur=window.HS_BUILD,last=0,busy=0;
 function go(b){try{if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+"?v="+b+location.hash)},300)}
 function bar(b){if(document.getElementById("hsUpd"))return;var d=document.createElement("div");d.id="hsUpd";d.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#022047;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 28px rgba(0,0,0,.4);font:700 15px Cairo,Tahoma,sans-serif";d.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button style="background:#01ace9;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:800 15px Cairo,Tahoma,sans-serif;cursor:pointer">حدّث الآن</button>';d.querySelector("button").onclick=function(){this.textContent="جاري التحديث...";go(b)};(document.body||document.documentElement).appendChild(d)}
 function chk(force,first){var n=Date.now();if(busy||(!force&&n-last<300000))return Promise.resolve(0);busy=1;last=n;return fetch(location.pathname+"?nc="+n,{cache:"no-store",headers:{Range:"bytes=0-799"}}).then(function(r){return r.text()}).then(function(t){busy=0;var m=t.match(/window\.HS_BUILD="(\d+)"/);if(m&&m[1]!=cur){if(first&&!sessionStorage.getItem("hs_ubdone")){sessionStorage.setItem("hs_ubdone","1");go(m[1])}else bar(m[1]);return 1}return 0}).catch(function(){busy=0;return -1})}
@@ -2141,6 +2141,21 @@ return `<div class="card" style="margin-top:14px"><h3>شجرة الحسابات<
 .hs-jv .jv-history td:last-child button{min-height:32px}
 @media(max-width:660px){.hs-jv .jv-details{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.hs-jv .jv-note{grid-column:1/-1}.hs-jv .jv-accounts,.hs-jv .jv-centre-grid{grid-template-columns:minmax(0,1fr);gap:8px}.hs-jv .jv-panel{padding:10px 11px;margin-bottom:10px}.hs-jv .jv-history :is(th,td){font-size:12px;padding:5px 4px}.hs-jv .jv-history td:first-child{white-space:nowrap}}
 @media(max-width:390px){.hs-jv .jv-add{grid-template-columns:minmax(0,1fr)}.hs-jv .jv-actions .jv-save{flex:1;min-width:134px}.hs-jv .jv-actions .btn.s{flex:1;min-width:105px}}
+
+/* Irrelevant to posting: spacing and readability on the original journal form only. */
+@media(max-width:660px){
+ .hs-jv .jv-head{margin-bottom:9px}
+ .hs-jv .jv-eyebrow{margin-bottom:2px}
+ .hs-jv .jv-panel{padding:8px 9px;margin-bottom:8px}
+ .hs-jv .jv-title{margin-bottom:7px}
+ .hs-jv label.jv-field{gap:4px;font-size:14px}
+ .hs-jv label.jv-field :is(input,select,.scb){font-size:16px;min-height:44px}
+ .hs-jv .jv-accounts{gap:6px}
+ .hs-jv label.jv-field.jv-side{padding:4px 6px}
+ .hs-jv .jv-side-label{padding-inline:7px}
+ .hs-jv .jv-field button.scb{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;line-height:1.3}
+ .hs-jv .jv-actions{margin:9px 0 7px}
+}
 </style><div class="jv-head"><span class="jv-eyebrow">${HSL('المحاسبة','Accounting')}</span><h3>${HSL('قيد يومية يدوي','Manual journal entry')}</h3><p>${HSL('سجّل حركة بين حسابين، واربطها بمركز تكلفة عند الحاجة.','Record a movement between two accounts and choose a cost center if needed.')}</p></div>
 <section class="jv-panel" aria-labelledby="jv-meta-title"><h4 class="jv-title" id="jv-meta-title">${HSL('بيانات القيد','Entry details')}</h4><div class="jv-details"><label class="jv-field">التاريخ<input id="jd" type="date" value="${td()}"></label><label class="jv-field">المبلغ<input id="ja" type="number" step="0.01"></label><label class="jv-field jv-note">البيان<input id="jn"></label></div></section>
 <section class="jv-panel" aria-labelledby="jv-lines-title"><h4 class="jv-title" id="jv-lines-title">${HSL('طرفا القيد','Accounts')}</h4><div class="jv-accounts"><label class="jv-field jv-side"><span class="jv-side-label">مدين</span><select id="jdr">${COA.filter(a=>!CTRL.includes(a[0])).map(a=>`<option value="${a[0]}">${a[0]} - ${esc(AN[a[0]])}</option>`).join("")}</select></label><label class="jv-field jv-side"><span class="jv-side-label">دائن</span><select id="jcr">${COA.filter(a=>!CTRL.includes(a[0])).map((a,i)=>`<option value="${a[0]}" ${i==1?"selected":""}>${a[0]} - ${esc(AN[a[0]])}</option>`).join("")}</select></label></div></section>
