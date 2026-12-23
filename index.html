@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798027850";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798028548";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -5107,6 +5107,7 @@ window.hsCloud.startBlankTrialBooks=async()=>{
 const dirAccess=()=>connected()&&!gated&&!lockReason()&&navigator.onLine&&!!window.BAS_me?.().admin&&window.hsTokRole?.()!=='staff';
 let pendingDirectory=null;
 const stockOwner=()=>dirAccess()&&window.__hsCust?.id===35;
+window.hsCloud.hrmDemo=async(employee)=>{if(!dirAccess()||window.__hsCust?.id!==13||window.__hsCust?.plan!=="demo")return null;const token=gh(K.tok),j=await call('/api/hrm-demo/'+(employee?'issue':'owner-state'),employee?{method:'POST',body:{employee}}:{});return token===gh(K.tok)&&dirAccess()&&window.__hsCust?.id===13?j:null;};
 const stockCanon=x=>Array.isArray(x)?[0,x.map(stockCanon)]:x&&typeof x==='object'?[1,Object.keys(x).sort().map(k=>[k,stockCanon(x[k])])]:[2,x];
 const stockSynced=async(raw,v,token)=>{
  if(hh(raw)===gh(K.hash))return true;
@@ -6958,6 +6959,26 @@ queueMicrotask(()=>{
  };}
  ['rpt','acc','dash','bnk'].forEach(wrap);
 });
+</script>
+<script data-hs-demo-hrm>
+(()=>{'use strict';
+const t=(a,e)=>window.HSL(a,e),mk=(tag,txt)=>{const n=document.createElement(tag);n.textContent=txt||'';return n;};
+function install(){const host=document.querySelector('#main');if(!host||host.querySelector('#hs-demo-hrm'))return;
+ const bridge=window.hsCloud?.hrmDemo;if(!bridge)return;bridge().then(data=>{if(!data?.ok||!host.isConnected||typeof window.BAS_me!=='function'||!window.BAS_me()?.admin||window.__hsCust?.id!==13||window.hsTokRole?.()==='staff'||typeof cur!=='string'||cur!=='set'||host.querySelector('#hs-demo-hrm'))return;
+ const box=mk('section');box.id='hs-demo-hrm';box.className='card';box.setAttribute('translate','no');box.style.cssText='border:1px solid #acc7de;overflow-wrap:anywhere';
+ box.append(mk('h3',t('الموظفين: تجربة الحضور والانصراف','Employees: attendance demo')),mk('p',t('تجربة بموقع محاكى وموظفين وهميين فقط. مفيش GPS حقيقي ولا تأثير على الحسابات أو المرتبات.','Simulated location and sample employees only. No real GPS, book or payroll changes.')));
+ const link=mk('a',t('افتح دخول الموظف','Open employee sign-in'));link.href='/attendance.html';link.target='_blank';link.rel='noopener noreferrer';box.append(link);
+ for(const person of data.employees){const el=mk('div');el.style.cssText='margin-top:12px;padding-top:9px;border-top:1px solid #d8e3ee';el.append(mk('strong',person.country==='SA'?t('موظف تجريبي • السعودية','Sample employee • Saudi Arabia'):t('موظف تجريبي • مصر','Sample employee • Egypt')));
+ const summary=mk('p',person.recent.length?t('آخر الحركات: ','Recent punches: ')+person.recent.slice(0,4).map(r=>(r.kind==='in'?t('حضور','In'):t('انصراف','Out'))+' '+new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-GB':'ar-EG',{timeZone:person.tz,dateStyle:'short',timeStyle:'short'}).format(new Date(r.at))).join(' · '):t('مفيش حركات متسجلة لسه.','No punches recorded yet.'));el.append(summary);
+ const issue=mk('button',t('طلّع كود دخول الموظف','Generate employee sign-in code'));issue.type='button';issue.className='btn';issue.style.minHeight='46px';el.append(issue);const output=mk('p');output.setAttribute('role','status');el.append(output);let current='';
+ issue.onclick=async()=>{issue.disabled=true;current='';output.replaceChildren();try{if(!box.isConnected)return;const j=await bridge(person.id);if(!box.isConnected)return;if(!j?.ok){output.textContent=t('الكود ما طلعش. حاول تاني.','No code was generated. Try again.');return}current=j.code;const code=mk('code',current);code.dir='ltr';code.style.userSelect='all';const copy=mk('button',t('انسخ الكود','Copy code'));copy.type='button';copy.className='btn s';copy.style.minHeight='44px';copy.onclick=async()=>{try{await navigator.clipboard.writeText(current);copy.textContent=t('اتنسخ','Copied')}catch{code.focus()}};output.append(mk('span',t('الكود صالح ١٠ دقايق ولمرة واحدة. طلوع كود جديد بينهي الجلسة القديمة. ','This code lasts 10 minutes and works once. Generating a new code ends the previous session. ')),code,document.createElement('br'),copy)}finally{issue.disabled=false}};box.append(el);
+ }
+ const cloud=host.querySelector('#hsCloudCard');if(cloud)cloud.after(box);else host.prepend(box);
+ }).catch(()=>{});
+}
+if(typeof R?.set==='function'){const old=R.set;R.set=function(...args){const r=old.apply(this,args);install();return r;};}
+})();
+
 </script>
 </body></html>
 
