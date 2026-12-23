@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798035782";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798042266";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -2010,7 +2010,7 @@ function fsLedgerPosition(a,b,company1,currentAssetsNote=false,liquidityOnly=fal
  const assets=combine(groupKeys.slice(0,3)),liabs=combine(groupKeys.slice(4)),eq=sums(groups.equity);
  const expectedAssets=[p,q].map((z,i)=>r2(z.ta+advances[i])),expectedLiabs=[p,q].map((z,i)=>r2(z.tl+advances[i])),expectedEquity=paired(z=>r2(z.te));
  if([assets,liabs,eq].some((r,i)=>r.some((n,j)=>n!==[expectedAssets,expectedLiabs,expectedEquity][i][j])))return liquidityOnly?null:currentAssetsNote?'':fsTemplateFallback(fsPreviousBSLayout(a,b));
- if(liquidityOnly)return {available:C.now,assets:add(groups.currentAssets,1),liabs:add(groups.currentLiabilities,1),pending:[...groups.assetsPending,...groups.liabilitiesPending].some(r=>Math.abs(r[1])>0.004)};
+ if(liquidityOnly)return {available:C.now,assets:add(groups.currentAssets,1),liabs:add(groups.currentLiabilities,1),inventory:net(p.o,'1310'),tradeReceivables:tradeTrusted['1210']?net(p.o,'1210'):null,supplierPayables:supplier[0]?supplier[0].pay:null,fixedAssets:groups.assetsPending.some(r=>Math.abs(r[1])>0.004)?null:fixed[0],totalAssets:expectedAssets[0],totalLiabilities:expectedLiabs[0],equity:expectedEquity[0],pending:[...groups.assetsPending,...groups.liabilitiesPending].some(r=>Math.abs(r[1])>0.004)};
  if(currentAssetsNote)return fsDisplay(C,false,groups.currentAssets.map(r=>r.slice(0,3)),[fsBold('إجمالي الأصول المتداولة','Total current assets'),...sums(groups.currentAssets)]);
  const head=(ar,en,major=false)=>['<strong class="fs-bs-section'+(major?' hs-position-major':'')+'">'+H(ar,en)+'</strong>'];
  const subtotal=(ar,en)=>'<b class="hs-position-subtotal">'+H(ar,en)+'</b>';
@@ -2494,7 +2494,7 @@ function form(x){const box=q('#ga-form'),disabled=x?'disabled':'';box.innerHTML=
 queueMicrotask(()=>{const old=R.acc;R.acc=()=>{old();if(!window.reviewShopScope?.()||!window.BAS_can('acc'))return;const title=[...q('#main').querySelectorAll('h3')].find(n=>n.textContent==='شجرة الحسابات');if(!title)return;const b=document.createElement('button');b.id='ga-open';b.type='button';b.className='btn g';b.textContent='الدليل المحاسبي';b.onclick=show;title.after(b);}});
 })();
 
-window.XR={tg(i){ro=ro===i?-1:i;R.rpt()},par(v){rpar=v;R.rpt()},set(k){if(!window.__hsRepOk(k))return;rk=k;rpar="";R.rpt();setTimeout(()=>{const e=document.getElementById("rcard");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},80)},rng(t){const n=new Date();if(t=="d")rx1=rx2=iso(n);else if(t=="m"){rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}else{rx1=iso(new Date(n.getFullYear(),0,1));rx2=iso(n)}R.rpt()},apply(){rx1=$("#x1").value;rx2=$("#x2").value;R.rpt()},print(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2 translate="no">${esc(db.settings.name)}</h2><h3>${rk==='evat14'?hsEgyVatExportTitle():NAME[rk]}</h3>${['mca','evat14'].includes(rk)?'<span dir="ltr">'+rx1+' → '+rx2+'</span>':rx1+' - '+rx2}</div>${h}</div>`;setTimeout(()=>print(),100)},pdf(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2 translate="no">${esc(db.settings.name)}</h2><h3>${rk==='evat14'?hsEgyVatExportTitle():NAME[rk]}</h3>${['mca','evat14'].includes(rk)?'<span dir="ltr">'+rx1+' → '+rx2+'</span>':rx1+' - '+rx2}</div>${h}</div>`;window.__hsRepPdfGo&&window.__hsRepPdfGo(NAME[rk],rx1,rx2)}};
+window.XR={tg(i){ro=ro===i?-1:i;R.rpt()},par(v){rpar=v;R.rpt()},set(k){if(!window.__hsRepOk(k))return;rk=k;rpar="";R.rpt();setTimeout(()=>{const e=document.getElementById("rcard");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},80)},rng(t){const n=new Date();if(t=="d")rx1=rx2=iso(n);else if(t=="m"){rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}else{rx1=iso(new Date(n.getFullYear(),0,1));rx2=iso(n)}R.rpt()},apply(){rx1=$("#x1").value;rx2=$("#x2").value;R.rpt()},print(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2 translate="no">${esc(db.settings.name)}</h2><h3>${rk==='evat14'?hsEgyVatExportTitle():NAME[rk]}</h3>${['mca','evat14','efx','dpc','wcp','ra'].includes(rk)?'<span dir="ltr">'+rx1+' → '+rx2+'</span>':rx1+' - '+rx2}</div>${h}</div>`;setTimeout(()=>print(),100)},pdf(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2 translate="no">${esc(db.settings.name)}</h2><h3>${rk==='evat14'?hsEgyVatExportTitle():NAME[rk]}</h3>${['mca','evat14','efx','dpc','wcp','ra'].includes(rk)?'<span dir="ltr">'+rx1+' → '+rx2+'</span>':rx1+' - '+rx2}</div>${h}</div>`;window.__hsRepPdfGo&&window.__hsRepPdfGo(NAME[rk],rx1,rx2)}};
 window.XR.bsview=function(v){if(rk!=='bs'||!window.__hsRepOk('bs')||!window.__hsRepPerm('bs')||(v!=='face'&&v!=='detail'))return;bsDetails=v==='detail';R.rpt();const target=document.getElementById('fs-bs-switch');target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'})};
 window.XR.cfmode=function(v){if(rk!=='cf'||!window.__hsRepOk('cf')||!window.__hsRepPerm('cf')||(v!=='direct'&&v!=='indirect'))return;cfMethod=v;R.rpt();document.getElementById('hs-cf-method')?.focus({preventScroll:true})};
 window.XR.note=function(key){if(!Object.hasOwn(FSNOTES,key)||!fsNoteAccess())return;XR.set('nts');setTimeout(function(){if(rk!=='nts'||!fsNoteAccess())return;const target=document.getElementById('hs-note-'+key);if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start'})}},160)};
@@ -2502,8 +2502,8 @@ window.hsReportDateLabel=function(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||'
 let hsTbViewport=false;
 R.rpt=()=>{if(!rx1){const n=new Date();rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}
 if(!window.__hsRepPerm(rk)||!window.__hsRepOk(rk)){let f=null;GR.forEach(g=>g[1].forEach(r=>{if(!f&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]))f=r[0]}));if(!f&&window.__hsRepOk("ex")&&window.__hsRepPerm("ex"))f="ex";if(!f){$("#main").innerHTML='<div class="card"><h3>التقارير</h3><p>لا توجد تقارير مسموحة لهذا المستخدم.</p></div>';return}rk=f;ro=""}
-if(window.hsVp&&screen.width<=600){if(['tb','mca','evat14'].includes(rk)){hsTbViewport=true;window.hsVp(0);}else if(hsTbViewport){hsTbViewport=false;window.hsVp(780);}}
-$("#main").innerHTML=`<div class="card"><h3>التقارير</h3>${hsReportMonthControl()}<div class="row"${rk==='mca'?' hidden style="display:none"':''}><label>من<input id="x1" type="date" value="${rx1}" oninput="this.nextElementSibling.textContent=hsReportDateLabel(this.value)"><output class="hs-readable-date" for="x1" dir="auto">${hsReportDateLabel(rx1)}</output></label><label>إلى<input id="x2" type="date" value="${rx2}" oninput="this.nextElementSibling.textContent=hsReportDateLabel(this.value)"><output class="hs-readable-date" for="x2" dir="auto">${hsReportDateLabel(rx2)}</output></label><button class="btn" onclick="XR.apply()">عرض</button><button class="btn s" onclick="XR.rng('d')">اليوم</button><button class="btn s" onclick="XR.rng('m')">هذا الشهر</button><button class="btn s" onclick="XR.rng('y')">هذه السنة</button></div><style>#rcard{scroll-margin-top:72px}.rtb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rtb button,.rsb button{border:0!important;background:#e8eef7!important;color:#022047!important;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:14.5px;font-weight:800!important;cursor:pointer}.rtb button.on,.rsb button.on{background:#01ace9!important;color:#fff!important}.rtb button.ex{background:linear-gradient(135deg,#022047,#0a6fb8)!important;color:#fff!important}.rtb button.ex.on{box-shadow:0 0 0 2px #01ace9}.rsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px 12px;background:#f3f6fb;border-radius:12px}.rsb button{background:#fff!important;border:1px solid #cfd9e8!important;font-size:14px}.rsb button.on{border-color:#01ace9!important}</style>${hsQuickMenu()}<div class="rtb">${window.__hsRepOk("ex")&&window.__hsRepPerm("ex")?`<button class="ex ${rk=="ex"?"on":""}" onclick="XR.set('ex')">${HSL("الملخص التنفيذي","Executive summary")}</button>`:""}${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return`<button class="${op?"on":""}" onclick="XR.tg(${gi})">${g[0]}</button>`}).join("")}</div>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return op?`<div class="rsb">${rs.map(r=>`<button class="${r[0]==rk?"on":""}" onclick="XR.set('${r[0]}')">${r[1]}</button>`).join("")}</div>`:""}).join("")}</div><div class="card" id="rcard" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${NAME[rk]}</h3><button class="btn" onclick="XR.print()">طباعة / حفظ PDF</button><button class="btn s" onclick="XR.pdf()">تحميل PDF</button></div><div class="rn">${SRC[rk]}</div><div id="rout">${['bs','nts','tb','gl','pl','is','cf','eqs','ex','mca'].includes(rk)?aggregateReportDisclosure(rx2):''}${X[rk](rx1,rx2)}</div></div>`};
+if(window.hsVp&&screen.width<=600){if(['tb','mca','evat14','efx','dpc','wcp'].includes(rk)){hsTbViewport=true;window.hsVp(0);}else if(hsTbViewport){hsTbViewport=false;window.hsVp(780);}}
+$("#main").innerHTML=`<div class="card"><h3>التقارير</h3>${hsReportMonthControl()}<div class="row"${['mca','efx','dpc'].includes(rk)?' hidden style="display:none"':''}><label>من<input id="x1" type="date" value="${rx1}" oninput="this.nextElementSibling.textContent=hsReportDateLabel(this.value)"><output class="hs-readable-date" for="x1" dir="auto">${hsReportDateLabel(rx1)}</output></label><label>إلى<input id="x2" type="date" value="${rx2}" oninput="this.nextElementSibling.textContent=hsReportDateLabel(this.value)"><output class="hs-readable-date" for="x2" dir="auto">${hsReportDateLabel(rx2)}</output></label><button class="btn" onclick="XR.apply()">عرض</button><button class="btn s" onclick="XR.rng('d')">اليوم</button><button class="btn s" onclick="XR.rng('m')">هذا الشهر</button><button class="btn s" onclick="XR.rng('y')">هذه السنة</button></div><style>#rcard{scroll-margin-top:72px}.rtb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rtb button,.rsb button{border:0!important;background:#e8eef7!important;color:#022047!important;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:14.5px;font-weight:800!important;cursor:pointer}.rtb button.on,.rsb button.on{background:#01ace9!important;color:#fff!important}.rtb button.ex{background:linear-gradient(135deg,#022047,#0a6fb8)!important;color:#fff!important}.rtb button.ex.on{box-shadow:0 0 0 2px #01ace9}.rsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px 12px;background:#f3f6fb;border-radius:12px}.rsb button{background:#fff!important;border:1px solid #cfd9e8!important;font-size:14px}.rsb button.on{border-color:#01ace9!important}</style>${hsQuickMenu()}<div class="rtb">${window.__hsRepOk("ex")&&window.__hsRepPerm("ex")?`<button class="ex ${rk=="ex"?"on":""}" onclick="XR.set('ex')">${HSL("الملخص التنفيذي","Executive summary")}</button>`:""}${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return`<button class="${op?"on":""}" onclick="XR.tg(${gi})">${g[0]}</button>`}).join("")}</div>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return op?`<div class="rsb">${rs.map(r=>`<button class="${r[0]==rk?"on":""}" onclick="XR.set('${r[0]}')">${r[1]}</button>`).join("")}</div>`:""}).join("")}</div><div class="card" id="rcard" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${NAME[rk]}</h3><button class="btn" onclick="XR.print()">طباعة / حفظ PDF</button><button class="btn s" onclick="XR.pdf()">تحميل PDF</button></div><div class="rn">${SRC[rk]}</div><div id="rout">${['bs','nts','tb','gl','pl','is','cf','eqs','ex','mca','dpc'].includes(rk)?aggregateReportDisclosure(rx2):''}${X[rk](rx1,rx2)}</div></div>`};
 /* ---- profit summary report (daily / monthly) ---- */
 let pfG="d";
 {const grp=[null,[["pf",null]]],tt=()=>HSL("ملخص الأرباح (يومي / شهري)","Profit summary (daily / monthly)");Object.defineProperty(grp,0,{get:()=>HSL("الأرباح","Profit")});Object.defineProperty(grp[1][0],1,{get:tt});GR.unshift(grp);Object.defineProperty(NAME,"pf",{get:tt});Object.defineProperty(SRC,"pf",{get:()=>HSL("صافي المبيعات وتكلفة البضاعة والمصروفات وصافي الربح لكل يوم أو شهر في الفترة المختارة، من دفتر الحسابات.","Net sales, cost of goods, expenses and net profit for each day or month in the selected period, from the ledger.")})}
@@ -3015,7 +3015,7 @@ window.walOpts=walOpts;{const _bk=R.bnk;SUBF={bnk:()=>{R.acc0();const mn=$("#mai
 var HSL18=window.HSL||function(a,b){return (window.db&&db.settings&&db.settings.lang==='en')?b:a};
 SRC.cf=HSL18('حركة النقدية من القيود المسجلة. اختر العرض بالطريقة المباشرة أو غير المباشرة.','Cash movements from recorded journal entries. Choose the direct or indirect presentation.');
 GR.splice(0,GR.length,
- [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['eqs',HSL18('قائمة التغيرات في حقوق الملكية','Statement of changes in equity')],['nts',HSL18('الإيضاحات المرفقة بالقوائم المالية','Notes to the financial statements')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['pc',HSL18('مقارنة الفترات','Period comparison')],['ra',HSL18('التحليل المالي','Ratio analysis')],['be',HSL18('نقطة التعادل','Break-even point')],['bud',HSL18('الموازنات التقديرية','Budgets')],['fr',HSL18('التقرير المالي','Financial report')]]],
+ [HSL18('تقارير مالية','Financial reports'),[['pl',HSL18('قائمة الدخل (الربح والخسارة)','Income statement (P&L)')],['bs',HSL18('قائمة المركز المالي (الميزانية العمومية)','Balance sheet')],['eqs',HSL18('قائمة التغيرات في حقوق الملكية','Statement of changes in equity')],['nts',HSL18('الإيضاحات المرفقة بالقوائم المالية','Notes to the financial statements')],['cf',HSL18('قائمة التدفقات النقدية','Cash flow statement')],['tb',HSL18('ميزان المراجعة','Trial balance')],['gl',HSL18('دفتر الأستاذ العام','General ledger')],['pg',HSL18('دفتر أستاذ الشركاء','Partners ledger')],['ba',HSL18('كشف حساب صندوق / بنك / محفظة','Cash / bank / wallet statement')],['tx',HSL18('تقرير ضريبة القيمة المضافة','VAT report')],['pc',HSL18('مقارنة الفترات','Period comparison')],['ra',HSL18('التحليل المالي','Ratio analysis')],['wcp',HSL18('رأس المال العامل','Working capital')],['be',HSL18('نقطة التعادل','Break-even point')],['bud',HSL18('الموازنات التقديرية','Budgets')],['fr',HSL18('التقرير المالي','Financial report')]]],
  [HSL18('تقارير تشغيلية','Operational reports'),[['sl',HSL18('ملخص المبيعات','Sales summary')],['pb',HSL18('تقرير المشتريات','Purchases report')],['ar',HSL18('أعمار ديون العملاء (المتأخر المدين)','Customer debt aging')],['ap',HSL18('مستحقات الموردين المتأخرة','Supplier dues aging')],['iv',HSL18('تقييم المخزون','Inventory valuation')],['im',HSL18('حركة الأصناف (كارت صنف)','Item movement (item card)')],['cc',HSL18('مراكز التكلفة','Cost centers')]]],
  [HSL18('تقارير بيعية','Sales analytics'),[['sli',HSL18('المبيعات حسب الصنف','Sales by item')],['ia',HSL18('تحليل الفاتورة','Invoice analysis')],['an',HSL18('تقرير تحليلي','Analytical report')],['pf',HSL18('ملخص الأرباح (يومي / شهري)','Profit summary (daily / monthly)')],['gp',HSL18('تحليل الربحية المتقدم','Advanced profitability')],['sf',HSL18('التنبؤ بالمبيعات','Sales forecast')]]],
  [HSL18('تقارير أخرى','Other reports'),[['br',HSL18('تقارير الفروع','Branch reports')],['co',HSL18('التقارير المجمعة للشركات','Consolidated company reports')]]]
@@ -3855,12 +3855,12 @@ function vat14(rows){
   return out;
 }
 /* Read-only reporting extension, no persisted changes. */
-const hsLocalQuick=Object.freeze({sales:['sl','month'],purchase:['pb','month'],cashDay:['ba','day'],cashMonth:['ba','month'],accounts:['mca','month'],vat:['evat14','month']});
-const hsQuickName={sales:['المبيعات الشهرية','Monthly sales'],purchase:['المشتريات الشهرية','Monthly purchases'],cashDay:['حركة الخزنة اليومية','Daily cashbox movement'],cashMonth:['حركة الخزنة الشهرية','Monthly cashbox movement'],accounts:['ملخص حسابات الشركة الشهري','Monthly company accounts summary'],vat:['ضريبة القيمة المضافة ١٤٪ (مصر)','Egypt VAT report at 14%']};
+const hsLocalQuick=Object.freeze({sales:['sl','month'],purchase:['pb','month'],cashDay:['ba','day'],cashMonth:['ba','month'],accounts:['mca','month'],vat:['evat14','month'],expenses:['efx','month'],depreciation:['dpc','month']});
+const hsQuickName={sales:['المبيعات الشهرية','Monthly sales'],purchase:['المشتريات الشهرية','Monthly purchases'],cashDay:['حركة الخزنة اليومية','Daily cashbox movement'],cashMonth:['حركة الخزنة الشهرية','Monthly cashbox movement'],accounts:['ملخص حسابات الشركة الشهري','Monthly company accounts summary'],vat:['ضريبة القيمة المضافة ١٤٪ (مصر)','Egypt VAT report at 14%'],expenses:['المصروفات حسب النشاط','Expenses by function'],depreciation:['الإهلاك حسب استخدام الأصل','Depreciation by use']};
 function hsQuickAllowed(k){return !!(window.hsFinanceRolloutAllowed?.()&&window.BAS_can?.('rpt')&&window.__hsRepOk?.(k)&&window.__hsRepPerm?.(k));}
 function hsQuickMenu(){
  const choices=Object.keys(hsLocalQuick).filter(k=>hsQuickAllowed(hsLocalQuick[k][0]));
- return !choices.length?'':`<div class="hs-rpt-quick" aria-label="${HSL18('اختصارات التقارير','Report shortcuts')}"><style>.hs-rpt-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:7px;margin-top:12px}.hs-rpt-quick .btn{min-height:44px;text-align:start;line-height:1.32;white-space:normal}.hs-rpt-quick .btn[aria-pressed="true"]{outline:2px solid #0a6fb8;outline-offset:-2px}.hs-ro-s{padding:9px 11px;background:#f3f7fb;border-radius:9px;margin:8px 0}.hs-ro-line{display:flex;justify-content:space-between;align-items:start;gap:10px;padding:7px 2px;border-bottom:1px solid #dce5ed}.hs-ro-line:last-child{border-bottom:0}.hs-ro-line bdi{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}.hs-ro-line span{overflow-wrap:anywhere}.hs-ro-note{font-size:13px;line-height:1.55;color:#425775;margin:10px 2px 0}#rcard:has(.hs-ro-s)>div:first-child{flex-wrap:wrap;gap:6px}@media print{.hs-rpt-quick{display:none}}</style>${choices.map(k=>`<button type="button" data-hs-quick="${k}" aria-pressed="${['mca','evat14'].includes(rk)&&hsLocalQuick[k][0]===rk}" class="btn s" onclick="XR.goQuick('${k}')">${HSL18(...hsQuickName[k])}</button>`).join('')}</div>`;
+ return !choices.length?'':`<div class="hs-rpt-quick" aria-label="${HSL18('اختصارات التقارير','Report shortcuts')}"><style>.hs-rpt-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:7px;margin-top:12px}.hs-rpt-quick .btn{min-height:44px;text-align:start;line-height:1.32;white-space:normal}.hs-rpt-quick .btn[aria-pressed="true"]{outline:2px solid #0a6fb8;outline-offset:-2px}.hs-ro-s{padding:9px 11px;background:#f3f7fb;border-radius:9px;margin:8px 0}.hs-ro-line{display:flex;justify-content:space-between;align-items:start;gap:10px;padding:7px 2px;border-bottom:1px solid #dce5ed}.hs-ro-line:last-child{border-bottom:0}.hs-ro-line bdi{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}.hs-ro-line span{overflow-wrap:anywhere}.hs-ro-note{font-size:13px;line-height:1.55;color:#425775;margin:10px 2px 0}#rcard:has(.hs-ro-s)>div:first-child{flex-wrap:wrap;gap:6px}@media print{.hs-rpt-quick{display:none}}</style>${choices.map(k=>`<button type="button" data-hs-quick="${k}" aria-pressed="${['mca','evat14','efx','dpc'].includes(rk)&&hsLocalQuick[k][0]===rk}" class="btn s" onclick="XR.goQuick('${k}')">${HSL18(...hsQuickName[k])}</button>`).join('')}</div>`;
 }
 function hsMonthWindow(month,today){
  if(typeof month!=='string'||!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month)||month<'0101-01'||!hsValidAccountingDay(today)||month>today.slice(0,7))return null;
@@ -3878,13 +3878,13 @@ window.XR.goQuick=function(k){
  return !!period&&hsRenderReportKey(key,...period,key==='ba'?'1110':'');
 };
 window.XR.pickReportMonth=function(){
- if(rk!=='mca'||!hsQuickAllowed('mca'))return false;
+ if(!['mca','efx','dpc'].includes(rk)||!hsQuickAllowed(rk))return false;
  const selector=document.querySelector('#hs-report-month'),today=D(new Date()),period=hsMonthWindow(selector?.value,today);
  if(!period){selector?.reportValidity();return false;}
- return hsRenderReportKey('mca',...period);
+ return hsRenderReportKey(rk,...period);
 };
 function hsReportMonthControl(){
- if(rk!=='mca'||!hsQuickAllowed('mca'))return '';
+ if(!['mca','efx','dpc'].includes(rk)||!hsQuickAllowed(rk))return '';
  const today=D(new Date());if(!hsValidAccountingDay(today))return '';
  const date=hsValidAccountingDay(rx1)?rx1.slice(0,7):today.slice(0,7);
  return `<div class="row" data-hs-report-month-wrap><label>${HSL18('شهر التقرير','Report month')}<input required id="hs-report-month" type="month" value="${date}" min="0101-01" max="${today.slice(0,7)}"></label><button type="button" class="btn" onclick="XR.pickReportMonth()">${HSL18('عرض الشهر','View month')}</button></div>`;
@@ -3898,14 +3898,14 @@ function hsEgyVatExportTitle(){
 }
 const hsReportCurrency=()=>`<p class="hs-ro-note">${HSL18('عملة الدفتر: ','Book currency: ')}<bdi>${esc(String(db.settings?.cur||'').trim()||HSL18('غير محددة','Not specified'))}</bdi></p>`;
 const hsReportNA=()=>HSL18('غير متاح','Not available');
-const hsSummaryMoney=v=>Number.isFinite(v)?esc(m(v)):hsReportNA();
+const hsSummaryMoney=v=>{if(!Number.isFinite(v))return hsReportNA();const shown=m(v);return esc(shown==='-0.00'?m(0):shown);};
 const hsNewRangeOK=(a,b)=>hsValidAccountingDay(a)&&hsValidAccountingDay(b)&&a<=b&&a>='0101-01-01';
 NAME.mca=HSL18(...hsQuickName.accounts);
 SRC.mca=HSL18('ملخص الدفتر والمشتريات لشهر واحد. أرقام الفترة منفصلة عن الأرصدة في نهايتها.','A one-month ledger and purchase summary. Period activity is separated from closing balances.');
 NAME.evat14=HSL18(...hsQuickName.vat);
 SRC.evat14=HSL18('عرض مستقل للمبيعات والمشتريات المسجّل عليها ضريبة مصر ١٤٪. بدون تسوية أو تعديل.','Separate sales and purchases at recorded Egypt VAT of 14%. No settlement or edits.');
 const hsQuickOldSet=XR.set;
-XR.set=function(k){if(k==='mca'||k==='evat14')return XR.goQuick(k==='mca'?'accounts':'vat');return hsQuickOldSet.call(this,k);};
+XR.set=function(k){if(['mca','evat14','efx','dpc'].includes(k))return XR.goQuick(({mca:'accounts',evat14:'vat',efx:'expenses',dpc:'depreciation'})[k]);return hsQuickOldSet.call(this,k);};
 X.mca=(a,b)=>{
  if(!hsQuickAllowed('mca'))return '';
  const today=D(new Date()),month=hsMonthWindow(a.slice(0,7),today);
@@ -3936,6 +3936,180 @@ X.evat14=(a,b)=>{
  pane(HSL18('المشتريات','Purchases'),picked.purchases,HSL18('صافي الأساس بعد المرتجعات المرتبطة','Net base after linked returns'),HSL18('صافي ضريبة المشتريات','Net purchases VAT'))+
  `<p class="hs-ro-note">${HSL18('يدخل هنا المسجّل صراحة لمصر بنسبة ١٤٪ فقط. الضريبة من غير بلد أو نسبة مثبتة، والمعاملات الأخرى، مش داخلة. لو مفيش بيانات مطابقة، الخانة بتظهر غير متاح.','Only entries explicitly recorded as Egypt VAT at 14% are included. Entries missing country or rate, and other treatments, are excluded. No matching data is displayed as unavailable.')}</p>`;
 };
+// Read-only report math. Inputs are existing chart and projected journal entries plus reviewed labels.
+
+function hsWorkingCapitalModel(open,close,flow){
+ const isBalance=x=>!!(x?.available&&Number.isFinite(x.assets)&&Number.isFinite(x.liabs));
+ const asCents=n=>Math.round(n*100);
+ const one=x=>{if(!isBalance(x))return null;const assets=asCents(x.assets),liabs=asCents(x.liabs),inventory=Number.isFinite(x.inventory)?asCents(x.inventory):null;return {assets,liabs,working:assets-liabs,complete:!x.pending,currentRatio:!x.pending&&liabs>0&&assets>=0?assets/liabs:null,quickRatio:!x.pending&&liabs>0&&inventory!==null&&inventory>=0&&inventory<=assets?(assets-inventory)/liabs:null,tradeReceivables:Number.isFinite(x.tradeReceivables)&&x.tradeReceivables>=0?asCents(x.tradeReceivables):null,supplierPayables:Number.isFinite(x.supplierPayables)&&x.supplierPayables>=0?asCents(x.supplierPayables):null};};
+ const start=one(open),end=one(close);
+ const change=start?.complete&&end?.complete?end.working-start.working:null;
+ const ocf=flow?{value:flow.end&&flow.matched&&Number.isSafeInteger(flow.op)?flow.op:null,complete:!!(flow.whole&&flow.matched&&flow.end),hasOpening:!!flow.start,matched:!!flow.matched,unclassified:flow.unCount||0,bankFlag:!!flow.bankFlag}:null;
+ return {start,end,change,ocf};
+}
+
+NAME.wcp=HSL18('رأس المال العامل','Working capital');
+SRC.wcp=HSL18('الأصول المتداولة مطروحًا منها الالتزامات المتداولة، من تصنيف قائمة المركز المالي.','Current assets less current liabilities, using the balance sheet classification.');
+const hsWcFlowAllowed=()=>hsQuickAllowed('wcp')&&hsQuickAllowed('cf');
+XR.wcCashFlow=function(){if(rk!=='wcp'||!hsWcFlowAllowed())return;cfMethod='indirect';XR.set('cf');};
+X.wcp=(a,b)=>{
+ if(!hsQuickAllowed('wcp'))return '';
+ const today=D(new Date());if(!hsNewRangeOK(a,b)||b>today)return fsDateError();
+ const L=LG(),C=fsContext(L,a,b),sc=hsCompany1PositionProfile();
+ const front=fsLedgerPosition(a,b,sc,false,true),back=C.open&&hsValidAccountingDay(C.o)?fsLedgerPosition(C.o,C.o,sc,false,true):null;
+ const r=hsWorkingCapitalModel(back,front,hsWcFlowAllowed()?cfIndirectData(L,a,b):null);
+ const toMoney=c=>Number.isSafeInteger(c)?hsSummaryMoney(c/100):hsReportNA();
+ const H=HSL18;
+ const toRatio=n=>Number.isFinite(n)?hsSummaryMoney(n)+' '+H('مرة','×'):hsReportNA();
+ const rows=(v)=>[
+  [H('الأصول المتداولة حسب التصنيف المتاح','Current assets, as classified'),toMoney(v?.assets)],
+  [H('الالتزامات المتداولة حسب التصنيف المتاح','Current liabilities, as classified'),toMoney(v?.liabs)],
+  [v&&!v.complete?H('رأس المال العامل للأرصدة المصنّفة فقط','Working capital for classified balances only'):H('صافي رأس المال العامل','Net working capital'),toMoney(v?.working)],
+ ];
+ const note=(ar,en)=>`<p class="hs-ro-note">${H(ar,en)}</p>`;
+ const titledDate=(ar,en,d)=>H(ar,en)+' <bdi>'+esc(window.hsReportDateLabel(d))+'</bdi>';
+ const openingTitle=titledDate('رصيد أول الفترة حتى','Opening position through',C.o);
+ const closingTitle=titledDate('رصيد آخر الفترة حتى','Closing position through',b);
+ const opening=r.start?hsSummaryBox(openingTitle,rows(r.start)):note('مفيش رصيد أول فترة مؤكد من قيود أقدم.','No opening balance can be confirmed from earlier entries.');
+ const closing=r.end?hsSummaryBox(closingTitle,rows(r.end)):note('مفيش رصيد آخر فترة مؤكد من الدفتر.','No closing balance can be confirmed from the ledger.');
+ const pending=((r.start&&!r.start.complete)||(r.end&&!r.end.complete))?note('فيه أرصدة تصنيفها أو مدتها مش مؤكّدة. الأرقام تخص الرصيد المصنّف فقط؛ فرق الفترة غير متاح.','Some balances lack verified classification or maturity. Figures are for classified balances only; the period change is unavailable.'):'';
+ const ratios=r.end?hsSummaryBox(H('نسب السيولة آخر الفترة','Closing liquidity ratios'),[[H('نسبة التداول: الأصول المتداولة ÷ الالتزامات المتداولة','Current ratio: current assets ÷ current liabilities'),toRatio(r.end.currentRatio),'wc-current-ratio'],[H('السيولة السريعة: (الأصول المتداولة − المخزون) ÷ الالتزامات المتداولة','Quick ratio: (current assets − inventory) ÷ current liabilities'),toRatio(r.end.quickRatio),'wc-quick-ratio']]):'';
+ const trade=r.end?hsSummaryBox(H('أرصدة العملاء والموردين','Customer and supplier balances'),[[H('رصيد العملاء (باستثناء الشيكات قيد التحصيل)','Trade receivables, excluding cheques pending collection'),toMoney(r.end.tradeReceivables),'wc-receivables'],[H('إجمالي الأرصدة الدائنة للموردين (حسب الأرصدة الموزعة)','Gross payables, allocated to suppliers'),toMoney(r.end.supplierPayables),'wc-payables']])+note('أرصدة العملاء والموردين المعروضة جزء من الأصول والالتزامات وليست إجماليها.','Customer and supplier balances are part of current assets and liabilities, not their totals.'):'';
+ const change=hsSummaryBox(H('فرق أول وآخر الفترة','Change from opening to closing'),[[H('التغيّر في رأس المال العامل','Change in working capital'),toMoney(r.change),'wc-change']]);
+ const ocf=r.ocf;
+ const cash=ocf?hsSummaryBox(H('التدفق النقدي التشغيلي • من قائمة التدفقات','Operating cash flow • from the cash flow statement'),[[ocf.complete?H('صافي النقدية من أنشطة التشغيل','Net operating cash flow'):H('صافي التدفقات التشغيلية المصنّفة فقط','Classified operating cash flows only'),toMoney(ocf.value),'operation-cash']])+
+  (!ocf.complete?note('القائمة غير مكتملة للفترة؛ راجع التسوية وتصنيف الحركات في قائمة التدفقات.','The cash flow statement is incomplete for this period. Review its reconciliation and activity classifications.'):'' )+
+  `<button type="button" class="btn s hs-wc-flow-link" onclick="XR.wcCashFlow()">${H('افتح قائمة التدفقات للفترة','Open cash flow for this period')}</button>`+note('الربح مش هو النقدية. البيع الآجل يدخل في الربح قبل تحصيله، وشراء المخزون ممكن يخرج نقدية قبل بيعه، والإهلاك يقلّل الربح من غير دفع نقدي وقت القيد. قائمة التدفقات توضّح الفروق اللي يدعمها الدفتر.','Profit is not cash. Credit sales count before collection, stock purchases can use cash before the stock is sold, and depreciation reduces profit without a cash payment at posting. The cash flow statement explains the differences supported by the ledger.'):'';
+ return hsWcBoxStyle()+hsReportCurrency()+closing+ratios+trade+opening+pending+change+cash+note('رأس المال العامل أرصدة في تاريخ محدد. تغيّره مش هو التدفق النقدي التشغيلي ولا حركة الخزنة.','Working capital is a point-in-time balance. Its change is not operating cash flow or cashbox movement.');
+};
+const hsWcBoxStyle=()=>'<style>#rout .hs-ro-s,.inv .hs-ro-s{padding:9px 11px;background:#f3f7fb;border-radius:9px;margin:8px 0}#rout .hs-ro-line,.inv .hs-ro-line{display:flex;justify-content:space-between;align-items:start;gap:10px;padding:7px 2px;border-bottom:1px solid #dce5ed}#rout .hs-ro-line span,.inv .hs-ro-line span{overflow-wrap:anywhere}#rout .hs-ro-line bdi,.inv .hs-ro-line bdi{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}#rout .hs-ro-note,.inv .hs-ro-note{font-size:13px;line-height:1.55;color:#425775;margin:10px 2px 0} .inv .hs-wc-flow-link{display:none}.inv .hs-ro-s{padding:6px 10px;margin:5px 0}.inv .hs-ro-s h4{margin:4px 0}.inv .hs-ro-line{padding:4px 2px}.inv .hs-ro-note{line-height:1.4;margin:5px 2px 0}</style>';
+
+function hsReferenceRatios({start,end,sales,inventory,receivables,fixed,totalAssets,totalLiabilities,equity}){
+ const valid=n=>typeof n==='number'&&Number.isFinite(n);
+ const div=(n,d)=>valid(n)&&valid(d)&&n>=0&&d>0?n/d:null;
+ const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)?new Date(x+'T00:00:00Z'):new Date(NaN);
+ const a=date(start),b=date(end), validDay=(d,s)=>Number.isFinite(+d)&&d.toISOString().slice(0,10)===s;
+ const days=validDay(a,start)&&validDay(b,end)&&a<=b?1+Math.round((b-a)/86400000):null;
+ const ann=new Date(+a);ann.setUTCFullYear(ann.getUTCFullYear()+1);
+ const fullYear=days!==null&&(days===365||days===366)&&+ann===+b+86400000;
+ const convention=days===null?null:fullYear?360:days;
+ const receivablesTurnover=div(sales,receivables);
+ return {receivablesTurnover,collectionDays:div(convention,receivablesTurnover),periodDays:days,convention,fullYear,
+  invSales:div(sales,inventory),fixedTurn:div(sales,fixed),assetsTurn:div(sales,totalAssets),debtEquity:div(totalLiabilities,equity)};
+}
+
+const hsLegacyRa=X.ra;
+X.ra=(a,b)=>{
+ const original=hsLegacyRa(a,b),H=HSL18;
+ // No replacement of legacy ratios, no global thresholds, and no source privilege expansion.
+ if(!hsQuickAllowed('ra')||!hsQuickAllowed('bs')||!hsQuickAllowed('pl')||!hsNewRangeOK(a,b)||b>D(new Date()))return original;
+ const L=LG(),c=fsContext(L,a,b),s=fsLedgerPosition(a,b,hsCompany1PositionProfile(),false,true);
+ if(!s?.available)return original;
+ const opening=trialBalanceOpeningCohort(db,L,D,a,b)?.entries;
+ const J=L.J.filter(e=>!opening?.has(e)&&!['trial_opening','live_opening_adjustment','open','obal','stock_opening_reversal'].includes(e.type));
+ const activity=J.some(e=>{const d=D(e.d);return d>=a&&d<=b&&e.lines.length;});
+ const sales=activity?PL({J},a,b).netS:null;
+ const r=hsReferenceRatios({start:a,end:b,sales,inventory:s.inventory,receivables:s.tradeReceivables,fixed:s.fixedAssets,totalAssets:s.totalAssets,totalLiabilities:s.totalLiabilities,equity:s.equity});
+ const value=(n,unit)=>typeof n==='number'&&Number.isFinite(n)?`${hsSummaryMoney(n)} ${H(...unit)}`:hsReportNA();
+ const row=(titleAr,titleEn,fAr,fEn,x,u,key)=>[H(titleAr,titleEn)+`<small style="font-size:12px;color:#425775;display:block;margin-top:3px">${H(fAr,fEn)}</small>`,value(x,u),key];
+ const times=['مرة','×'],days=['يوم','days'];
+ const note=(ar,en)=>`<p class="hs-ro-note">${H(ar,en)}</p>`;
+ return original+hsWcBoxStyle()+'<style>.inv:has(.hs-ra-preview){padding-bottom:12px!important}.inv .hs-ra-preview .hs-ro-s{margin-block:2px;padding-block:2px}.inv .hs-ra-preview .hs-ro-s h4{margin:2px 0}.inv .hs-ra-preview .hs-ro-line{padding:2px 2px}.inv .hs-ra-preview .hs-ro-line small{margin-top:1px!important}.inv .hs-ra-preview .hs-ro-note{margin-top:2px}</style><div class="hs-ra-preview">'+hsSummaryBox(H('نسب إضافية حسب المرجع','Additional reference ratios'),[
+  row('دوران حسابات العملاء','Receivables turnover','صافي مبيعات الفترة ÷ رصيد العملاء المؤكد في نهاية الفترة، بدون شيكات تحت التحصيل','Period net sales ÷ verified closing trade receivables, excluding cheques pending collection',r.receivablesTurnover,times,'receivables-turnover'),
+  row('فترة التحصيل بطريقة المرجع','Collection period, reference basis',r.fullYear?'٣٦٠ ÷ دوران العملاء لسنة كاملة':`${r.periodDays??''} يوم في الفترة ÷ دوران العملاء في نفس الفترة`,r.fullYear?'360 ÷ full-year receivables turnover':`${r.periodDays??''} period days ÷ matching period receivables turnover`,r.collectionDays,days,'collection-reference'),
+  row('دوران المخزون على أساس المبيعات','Sales-based inventory turnover','صافي مبيعات الفترة ÷ مخزون نهاية الفترة. غير نسبة التكلفة الموجودة فوق.','Period net sales ÷ closing inventory. Different from the existing cost-based ratio above.',r.invSales,times,'inventory-sales'),
+  row('دوران الأصول الثابتة','Fixed-asset turnover','صافي مبيعات الفترة ÷ صافي الأصول الثابتة المثبتة في نهاية الفترة','Period net sales ÷ verified closing net fixed assets',r.fixedTurn,times,'fixed-turnover'),
+  row('دوران إجمالي الأصول','Total asset turnover','صافي مبيعات الفترة ÷ إجمالي الأصول في نهاية الفترة','Period net sales ÷ closing total assets',r.assetsTurn,times,'assets-turnover'),
+  row('نسبة الديون إلى حقوق الملكية','Debt to equity','إجمالي الالتزامات ÷ حقوق الملكية في نهاية الفترة','Closing total liabilities ÷ closing equity',r.debtEquity,times,'debt-equity'),
+ ])+note('النسب الإضافية لا تغيّر النسب الأصلية. المقام غير الموجب أو المصدر غير المؤكّد يظهر غير متاح. القيود الافتتاحية لا تدخل في صافي مبيعات الفترة.','The additional ratios leave the original ratios unchanged. Nonpositive denominators or unverified source balances are unavailable. Opening entries are excluded from period net sales.')+'</div>';
+};
+function hsRemainingReport({ledger,chart,day,start,end,expenseLabels,assetUse=[],nativeAssets=[],openingCohort}){
+ const buckets={operating:0,marketing:0,administrative:0,unclassified:0};
+ const depreciation={administrative:0,industrial:0,unclassified:0}, depreciationCounts={administrative:0,industrial:0,unclassified:0};
+ const rows=new Map(), seen=new Set(), codes=new Map();
+ const period={usable:false,expenseCount:0,depreciationCount:0,expenseOpening:0,ignoredOpeningDep:0};
+ const integer=n=>{if(!Number.isSafeInteger(n))throw Error('invalid ledger precision');return n;};
+ const cents=n=>{if(typeof n!=='number'||!Number.isFinite(n)||n<0)throw Error('invalid ledger amount');return integer(Math.round(n*100));};
+ const signed=l=>integer(cents(l.dr)-cents(l.cr));
+ for(const x of chart){const code=String(x[0]);if(codes.has(code))throw Error('duplicate chart code');codes.set(code,{name:x[1],type:x[2]});}
+ function bucketFor(code,name){
+   const picked=expenseLabels.get(code);
+   return picked?.name===name&&['operating','marketing','administrative'].includes(picked.group)?picked.group:'unclassified';
+ }
+ const isOpening=e=>openingCohort?.entries.has(e)||['trial_opening','live_opening_adjustment','open','obal','stock_opening_reversal'].includes(e.type);
+ function assetGroup(e,d){
+  // Scope binding and explicit reviewed effective dates live outside the journal.
+  // Only native receipt keys with a uniquely existing source asset can be tied to use.
+  if(e.type!=='fad')return 'unclassified';
+  const m=/^fd:([1-9]\d*):\d+$/.exec(e.k||'');
+  if(!m||nativeAssets.filter(z=>String(z.id)===m[1]).length!==1)return 'unclassified';
+  const matches=assetUse.filter(row=>String(row.assetId)===m[1]&&['administrative','industrial'].includes(row.use)&&/^\d{4}-\d{2}-\d{2}$/.test(row.effectiveFrom)&&row.effectiveFrom<=d&&(!row.effectiveThrough||(/^\d{4}-\d{2}-\d{2}$/.test(row.effectiveThrough)&&d<=row.effectiveThrough)));
+  return matches.length===1?matches[0].use:'unclassified';
+ }
+ for(const e of ledger.J){
+  const d=day(e.d);if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<start||d>end||!e.lines.length)continue;
+  const isOpen=isOpening(e);
+  if(!isOpen){period.usable=true;if(e.k&&seen.has(e.k))throw Error('duplicate journal entry');if(e.k)seen.add(e.k);}
+  for(const l of e.lines){
+   const code=String(l.a),account=codes.get(code);
+   if(account?.type!=='X'||code==='5100')continue;
+   const val=signed(l);
+   if(isOpen){period.expenseOpening=integer(period.expenseOpening+val);if(code==='5300')period.ignoredOpeningDep=integer(period.ignoredOpeningDep+val);continue;}
+   period.expenseCount++;
+   const g=bucketFor(code,account.name),previous=rows.get(code)||{code,name:account.name,group:g,cents:0,lines:0};
+   previous.cents=integer(previous.cents+val);previous.lines++;rows.set(code,previous);buckets[g]=integer(buckets[g]+val);
+   if(code==='5300'){const g=assetGroup(e,d);depreciation[g]=integer(depreciation[g]+val);depreciationCounts[g]++;period.depreciationCount++;}
+  }
+ }
+ const total=o=>Object.values(o).reduce((s,c)=>integer(s+c),0);
+ const classifiedExpenseGroups=[...new Set([...codes].filter(([,a])=>a.type==='X').map(([code,a])=>bucketFor(code,a.name)).filter(k=>k!=='unclassified'))];
+ return {buckets,depreciation,depreciationCounts,classifiedExpenseGroups,expenseRows:[...rows.values()].sort((a,b)=>a.code.localeCompare(b.code)),expenseTotal:total(buckets),depreciationTotal:total(depreciation),...period};
+}
+
+// Separate report-only views. No charts, saved asset classes or invoice data are modified.
+NAME.efx=HSL18('المصروفات حسب النشاط','Expenses by function');
+NAME.dpc=HSL18('الإهلاك حسب استخدام الأصل','Depreciation by use');
+SRC.efx=HSL18('صافي الحركة من الأستاذ العام، من غير تكلفة المبيعات أو الأرصدة الافتتاحية.','Net ledger activity, excluding cost of sales and opening entries.');
+SRC.dpc=HSL18('عرض للإهلاك المسجّل فقط، من غير ترحيل أو تغيير في التكلفة أو الربح.','Recorded depreciation for information only. No posting, cost or profit change.');
+function hsExpenseLabels(){
+ const m=new Map([['5240',{name:'دعاية وتسويق',group:'marketing'}]]);
+ if(window.reviewShopScope?.()==='shop:35'&&window.__hsCust?.id===35){
+  m.set('5501',{name:'مصروفات تسويقية',group:'marketing'});
+  m.set('5502',{name:'مصروفات عمومية وإدارية',group:'administrative'});
+ }
+ return m;
+}
+const hsR2InlineReason=(label,ar,en)=>label+'<small style="display:block;font-size:12px;color:#425775;line-height:1.45;margin-top:2px">'+HSL18(ar,en)+'</small>';
+const hsR2ExpenseLabels={operating:['تشغيلية','Operating'],marketing:['تسويقية','Marketing'],administrative:['إدارية','Administrative'],unclassified:['غير مصنّفة','Unclassified']};
+function hsR2Report(k,a,b){
+ if(!hsQuickAllowed(k))return '';
+ const p=hsMonthWindow(a.slice(0,7),D(new Date()));
+ if(!hsNewRangeOK(a,b)||!p||p[0]!==a||p[1]!==b)return fsDateError();
+ const L=LG(), cohort=trialBalanceOpeningCohort(db,L,D,a,b);
+ const assetUse=[] /* No authorized use assignments exist in the reviewed books. */;
+ let r;
+ try{r=hsRemainingReport({ledger:L,chart:COA,day:D,start:a,end:b,expenseLabels:hsExpenseLabels(),nativeAssets:db.fa,assetUse,openingCohort:cohort});}
+ catch{return hsReportCurrency()+`<p class="low">${HSL18('تعذّرت مطابقة بيانات الفترة مع الدفتر.','Could not reconcile the period with the ledger.')}</p>`;}
+ const n=v=>hsSummaryMoney(v/100),na=hsReportNA();
+ if(k==='dpc'){
+  const amount=g=>r.depreciationCount&&(g==='unclassified'||r.depreciationCounts[g]||!r.depreciationCounts.unclassified)?n(r.depreciation[g]):na;
+  return hsReportCurrency()+hsSummaryBox(HSL18('صافي حركة حساب الإهلاك خلال الشهر','Net depreciation account movement during the month'),[
+   [HSL18('إهلاك إداري','Administrative depreciation'),amount('administrative'),'dep-admin'],
+   [HSL18('إهلاك صناعي','Industrial depreciation'),amount('industrial'),'dep-industry'],
+   [r.depreciationCounts.unclassified?hsR2InlineReason(HSL18('إهلاك غير مصنّف','Unclassified depreciation'),'الإهلاك مسجّل، لكن القيد مش مربوط باستخدام مؤكّد للأصل.','The charge is recorded, but has no confirmed link to the asset use.'):HSL18('إهلاك غير مصنّف','Unclassified depreciation'),amount('unclassified'),'dep-unclassified'],
+   [HSL18('إجمالي الإهلاك المسجّل في الفترة','Total depreciation recorded in the period'),r.depreciationCount?n(r.depreciationTotal):na,'dep-total']])+
+   `<p class="hs-ro-note">${r.depreciationCount?HSL18('أي قيد من غير استخدام مؤكد للأصل يفضل غير مصنّف. الإهلاك ده داخل المصروفات بالفعل، ومش بند إضافي على قائمة الدخل.','Entries without confirmed asset use remain unclassified. Depreciation is already in expenses and is not an additional income statement line.'):HSL18('لم تُسجّل حركة على حساب الإهلاك للفترة. ده مش معناه إن الإهلاك المستحق صفر.','No depreciation account movement was recorded for this period. This does not mean depreciation due is zero.')}</p>`;
+ }
+ const totals=Object.entries(r.buckets).map(([group,sum])=>[group==='unclassified'&&r.expenseRows.some(row=>row.group===group)?hsR2InlineReason(HSL18(...hsR2ExpenseLabels[group]),'المصروف مسجّل، لكن تصنيف حسابه مش محدّد.','The expense is recorded, but the account has no confirmed function.'):HSL18(...hsR2ExpenseLabels[group]),r.usable&&(group==='unclassified'||r.classifiedExpenseGroups.includes(group))?n(sum):na,`expense-${group}`]);
+ totals.push([HSL18('إجمالي مصروفات الفترة','Total period expenses'),r.usable?n(r.expenseTotal):na,'expense-total']);
+ const rows=r.expenseRows.map(({code,name,group,cents})=>{const label=`${esc(name)} (<bdi>${esc(code)}</bdi>) · ${HSL18(...hsR2ExpenseLabels[group])}`;return [group==='unclassified'?hsR2InlineReason(label,'وظيفة الحساب غير مؤكدة','No confirmed account function'):label,n(cents)];});
+ const opening=r.expenseOpening?`<p class="hs-ro-note">${HSL18('صافي بنود افتتاحية مستبعدة من مصروفات الشهر: ','Net amount carried in through opening entries, excluded from the month: ')}<bdi>${n(r.expenseOpening)}</bdi></p>`:'';
+ return hsReportCurrency()+hsSummaryBox(HSL18('مصروفات الشهر','Month expenses'),totals)+opening+
+  (rows.length?hsSummaryBox(HSL18('تفاصيل الحسابات','Account detail'),rows):'')+
+  `<p class="hs-ro-note">${HSL18('الحسابات التي لا تحمل تصنيفًا واضحًا تظهر كغير مصنّفة. التقرير لا يغيّر حسابًا أو قيدًا.','Accounts with no confirmed classification are shown as unclassified. No accounts or entries are changed.')}</p>`;
+}
+X.efx=(a,b)=>hsR2Report('efx',a,b);
+X.dpc=(a,b)=>hsR2Report('dpc',a,b);
 
 }
 
@@ -4170,7 +4344,7 @@ const adm=()=>{try{return JSON.parse(localStorage.getItem("bas_auth"))||{}}catch
 function hsTokRole(){try{const t=localStorage.getItem("hs_cloud_tok");if(!t)return"";return JSON.parse(atob(t.split(".")[0].replace(/-/g,"+").replace(/_/g,"/"))).role||""}catch(e){return""}}
 const NOCOST=["dash","prod","buy","supp","rep","acc"];
 window.__hsMe=function(){return me()};window.__hsFeat=function(t){var f=(window.__hsCust||{}).features||{};if(t=="chq")return f.cheques!==false;if(t=="fa")return f.fa!==false;return true};window.__hsRepOk=function(k){var c=window.__hsCust||{};if(c.plan!="lite")return true;return k=="sl"||k=="pg"||k=="ex"};window.__hsRepPerm=function(k){try{var u=me();if(!u)return true;if(u.admin)return true;var p=u.perms||[];if(p.indexOf("rep")>-1)return true;return p.indexOf("rpt_"+k)>-1}catch(e){return true}};window.__hsAccPerm=function(t){try{var u=me();if(!u)return true;if(u.admin)return true;var p=u.perms||[];if(p.indexOf("acc")>-1)return true;var m={coa:"acc_coa",jrn:"acc_jrn",vrc:"acc_vrc",vpy:"acc_vpy",sp:"acc_sp",chq:"acc_chq",bnk:"acc_bnk",eq:"acc_eqfa",fa:"acc_eqfa"};var k=m[t];if(!k)return false;return p.indexOf(k)>-1}catch(e){return true}};function me(){const id=sessionStorage.getItem("bas_user");if(!id||id=="admin"){if(hsTokRole()=="staff")return{admin:false,id:"",name:"",perms:[],gone:true};return{admin:true,id:"admin",name:adm().user||"",perms:ALLK}}const u=users().find(x=>x.id==id&&x.active!==false);if(!u)return{admin:false,id,name:"",perms:[],gone:true};return{admin:false,id,name:u.name||u.user,role:u.role,perms:u.role=="accountant"?(u.perms||[]):(u.perms||[]).filter(k=>!NOCOST.includes(k))}}
-const hsReadReportDeps=Object.freeze({mca:['sl','pb','pl','bs','ba'],evat14:['tx']});
+const hsReadReportDeps=Object.freeze({mca:['sl','pb','pl','bs','ba'],evat14:['tx'],efx:['pl'],dpc:['pl'],wcp:['bs']});
 const hsReleaseScope="eligible";
 window.hsFinanceRolloutAllowed=function(){
  const viewer=window.BAS_me?.(),book=window.reviewShopScope?.();
@@ -4179,7 +4353,7 @@ window.hsFinanceRolloutAllowed=function(){
 }
 const hsBaseReportOk=window.__hsRepOk,hsBaseReportPerm=window.__hsRepPerm;
 window.__hsRepOk=k=>Object.hasOwn(hsReadReportDeps,k)?hsReadReportDeps[k].every(x=>hsBaseReportOk(x)):hsBaseReportOk(k);
-window.__hsRepPerm=k=>Object.hasOwn(hsReadReportDeps,k)?hsFinanceRolloutAllowed()&&hsReadReportDeps[k].every(x=>hsBaseReportPerm(x)):hsBaseReportPerm(k);
+window.__hsRepPerm=k=>Object.hasOwn(hsReadReportDeps,k)?hsFinanceRolloutAllowed()&&hsReadReportDeps[k].every(x=>hsBaseReportPerm(x))&&(k!=='dpc'||(window.__hsFeat?.('fa')&&window.BAS_can?.('fa'))):hsBaseReportPerm(k);
 const KEYMAP={rpt:"rep"};
 function can(k){const u=me();if(k==='emp')return !!window.hsCloud?.hrmEmployeesCan();if(k=="bnk"||k=="chq"||k=="vrc"||k=="vpy"||k=="fa"||k=="costcenters"||k=="periodlock")return u.admin||!!window.__hsAccPerm&&window.__hsAccPerm(k);k=KEYMAP[k]||k;if(k=="users")return u.admin;if(u.admin)return true;if(k=="rep"&&(u.perms||[]).some(p=>p.indexOf("rpt_")==0))return true;if(k=="acc"&&(u.perms||[]).some(p=>p.indexOf("acc_")==0))return true;if((k=="hpnew"||k=="hpinv"||k=="pret")&&(u.perms||[]).indexOf("buy")>-1)return true;if(!ALLK.includes(k))return true;return u.perms.includes(k)}
 window.BAS_can=can;window.BAS_me=me;window.hsTokRole=hsTokRole;
