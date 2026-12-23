@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798011580";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798013070";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -1688,6 +1688,15 @@ for(const r of db.returns){const c=rCost(r),cu=r.cid?"c:"+r.cid:"";add(r.date,"�
 db.purchases.forEach((p,i)=>{const c=pC(p),v=pV(p),t=c+v,sp=supK(p),cr=p.pay=="credit"&&sp,acc=pa(p.pay||"cash");const ls=[["1310",p.ret?p.qty*p.avgc:c,0],["1410",v,0]];if(p.ret){const x=r2(p.qty*p.avgc-c);if(x>0.004)ls.push(["4900",0,x]);else if(x<-0.004)ls.push(["5290",-x,0])}
 if(sp){ls.push(["2110",0,t,"s:"+sp]);if(!cr)ls.push(["2110",t,0,"s:"+sp],[acc,0,t])}else ls.push([acc,0,t]);add(p.date,(p.ret?"مرتجع مشتريات ":"توريد ")+(sp||p.name),"purchase",(p.ret?"مرتجع شراء ":"شراء ")+p.name,ls,"pur:"+i)});
 for(const y of db.payments){add(y.date,y.vno||"تحصيل عميل","cpay",(y.refund===1?"رد رصيد لعميل":"تحصيل من عميل")+(y.note?" - "+y.note:""),[[pa(y.method||"cash"),y.amount,0],["1210",0,y.amount,"c:"+y.cid]],"cp:"+y.id)}
+if(!noOpen&&Object.hasOwn(db,'customerRounding')){
+ const receipts=db.customerRounding;
+ if(!Array.isArray(receipts)||receipts.length!==1)bad.push('customer_rounding_integrity');
+ else {
+  const q=receipts[0], keys=['v','type','scope','date','cid','nameAtPost','currency','cents','id'];
+  if(!q||typeof q!=='object'||Object.keys(q).length!==keys.length||!keys.every(k=>Object.hasOwn(q,k))||q.v!==2||q.type!=='customer-rounding'||q.scope!=='customer'||q.cents!==1||q.currency!=='EGP'||!['EGP','ج.م','جنيه مصري'].includes(db.settings.cur)||!hsValidAccountingDay(q.date)||typeof q.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(q.id)||!Number.isSafeInteger(q.cid)||q.cid<1||typeof q.nameAtPost!=='string'||!q.nameAtPost||db.customers.filter(c=>c.id===q.cid).length!==1||COA.filter(a=>String(a[0])==='1210').length!==1||COA.filter(a=>String(a[0])==='5995').length!==1||CASHA.some(a=>['1210','5995'].includes(String(a))))bad.push('customer_rounding_integrity');
+  else add(q.date+'T12:00:00',HSL('تسوية فرق تقريب','Customer rounding adjustment'),'customer_rounding',HSL('تسوية رصيد عميل بدون حركة نقدية','Customer balance adjustment, no cash movement'),[['5995',.01,0],['1210',0,.01,'c:'+q.cid]],'customer-rounding:'+q.id);
+ }
+}
 for(const y of db.spay){add(y.date,y.vno||(y.amount<0?"استرداد مورد":"دفعة مورد"),"spay",(y.amount<0?"استرداد من المورد ":"دفعة للمورد ")+y.sup,[["2110",y.amount,0,"s:"+y.sup.trim()],[pa(y.method||"cash"),0,y.amount]],"sp:"+y.id)}
 for(const e of db.exp){const v=+e.vat||0;add(e.date,e.vno||"مصروف","exp",(AN[e.acc]||"مصروف")+(e.note?" - "+e.note:""),[[e.acc,e.amount,0],["1410",v,0],[pa(e.method||"cash"),0,e.amount+v]],"ex:"+e.id)}
 for(const q of db.eq){const a=pa(q.method||"cash");add(q.date,q.vno||(q.kind=="capital"?"رأس مال":"مسحوبات"),"eq",q.note||"",q.kind=="capital"?[[a,q.amount,0],["3100",0,q.amount]]:[["3200",q.amount,0],[a,0,q.amount]],"eq:"+q.id)}
@@ -2031,7 +2040,7 @@ X.cf=(a,b)=>{const c=CF(LG(),a,b);const nm={o:"الأنشطة التشغيلية
  return caution+tbl(["البند","المبلغ"],rw,["رصيد النقدية آخر الفترة",mm(c.close)],[1])+`<p class="${Math.abs(c.open+c.net-c.close)<0.005?"ok":"bad"}">أول الفترة + الصافي = آخر الفترة</p>`};
 // Optional, read-only cash-flow reconciliation. Unknown journal movements remain outside the three categories.
 const CF_WORKING=['1210','1310','1410','2110','2210'];
-const CF_CLEAN_OP=Object.freeze({sale:['4100','4190','2210','5100','1310','1210'],return:['4200','2210','1210','1310','5100'],cpay:['1210'],purchase:['1310','1410','2110','4900','5290'],spay:['2110'],exp:['5210','5220','5230','5240','5250','1410']});
+const CF_CLEAN_OP=Object.freeze({customer_rounding:['5995','1210'],sale:['4100','4190','2210','5100','1310','1210'],return:['4200','2210','1210','1310','5100'],cpay:['1210'],purchase:['1310','1410','2110','4900','5290'],spay:['2110'],exp:['5210','5220','5230','5240','5250','1410']});
 const CF_INV_PROFIT=['4900','4910','5290','5291'];
 const cfCents=x=>Math.round(x*100);
 function cfIndirectData(L,a,b){
@@ -4589,7 +4598,7 @@ function A(a,e){try{return window.HSL?HSL(a,e):a}catch(x){return a}}
 function demo(){return !!window.HS_DEMO}
 function gh(k){return Storage.prototype.getItem.call(LS,k)}
 function hh(s){s=s||"";var x=5381;for(var i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))|0;return s.length+":"+x}
-function call(path,opt){opt=opt||{};if(window.hsClientVersionBlocked?.()&&!/^(GET|HEAD)$/i.test(opt.method||"GET"))return Promise.resolve({ok:false,error:"update_required",http:426,message:A("لازم تحدّث حساب وان قبل الحفظ","Update HesabOne before saving")});var h={"content-type":"application/json","x-device":devId(),"x-hs-books":"7"};if(aaLocal()){h["x-hs-admin-assets"]="admin-asset-1";}var t=opt.tok||gh(K.tok);if(t&&!opt.anon)h.authorization="Bearer "+t;
+function call(path,opt){opt=opt||{};if(window.hsClientVersionBlocked?.()&&!/^(GET|HEAD)$/i.test(opt.method||"GET"))return Promise.resolve({ok:false,error:"update_required",http:426,message:A("لازم تحدّث حساب وان قبل الحفظ","Update HesabOne before saving")});var h={"content-type":"application/json","x-device":devId(),"x-hs-books":"7","x-hs-customer-rounding":"customer-rounding-2"};if(aaLocal()){h["x-hs-admin-assets"]="admin-asset-1";}var t=opt.tok||gh(K.tok);if(t&&!opt.anon)h.authorization="Bearer "+t;
  return fetch(API+path,{method:opt.method||"GET",headers:h,signal:opt.signal,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){return r.json().then(function(j){j.http=r.status;return j})}).catch(function(){return {ok:false,error:"net",message:A("مفيش اتصال بالإنترنت أو السيرفر مش بيرد","No internet connection or the server is not responding")}})}
 function connected(){return !demo()&&!!gh(K.tok)&&gh(K.on)=="1"}
 /* cloud-only logout: save pending changes, drop the cloud session and return to the landing page. No local login screen. */
