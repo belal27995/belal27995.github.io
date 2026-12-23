@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798031646";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798035782";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -2494,7 +2494,7 @@ function form(x){const box=q('#ga-form'),disabled=x?'disabled':'';box.innerHTML=
 queueMicrotask(()=>{const old=R.acc;R.acc=()=>{old();if(!window.reviewShopScope?.()||!window.BAS_can('acc'))return;const title=[...q('#main').querySelectorAll('h3')].find(n=>n.textContent==='شجرة الحسابات');if(!title)return;const b=document.createElement('button');b.id='ga-open';b.type='button';b.className='btn g';b.textContent='الدليل المحاسبي';b.onclick=show;title.after(b);}});
 })();
 
-window.XR={tg(i){ro=ro===i?-1:i;R.rpt()},par(v){rpar=v;R.rpt()},set(k){if(!window.__hsRepOk(k))return;rk=k;rpar="";R.rpt();setTimeout(()=>{const e=document.getElementById("rcard");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},80)},rng(t){const n=new Date();if(t=="d")rx1=rx2=iso(n);else if(t=="m"){rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}else{rx1=iso(new Date(n.getFullYear(),0,1));rx2=iso(n)}R.rpt()},apply(){rx1=$("#x1").value;rx2=$("#x2").value;R.rpt()},print(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2 translate="no">${esc(db.settings.name)}</h2><h3>${NAME[rk]}</h3>${rx1} - ${rx2}</div>${h}</div>`;setTimeout(()=>print(),100)},pdf(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2 translate="no">${esc(db.settings.name)}</h2><h3>${NAME[rk]}</h3>${rx1} - ${rx2}</div>${h}</div>`;window.__hsRepPdfGo&&window.__hsRepPdfGo(NAME[rk],rx1,rx2)}};
+window.XR={tg(i){ro=ro===i?-1:i;R.rpt()},par(v){rpar=v;R.rpt()},set(k){if(!window.__hsRepOk(k))return;rk=k;rpar="";R.rpt();setTimeout(()=>{const e=document.getElementById("rcard");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},80)},rng(t){const n=new Date();if(t=="d")rx1=rx2=iso(n);else if(t=="m"){rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}else{rx1=iso(new Date(n.getFullYear(),0,1));rx2=iso(n)}R.rpt()},apply(){rx1=$("#x1").value;rx2=$("#x2").value;R.rpt()},print(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2 translate="no">${esc(db.settings.name)}</h2><h3>${rk==='evat14'?hsEgyVatExportTitle():NAME[rk]}</h3>${['mca','evat14'].includes(rk)?'<span dir="ltr">'+rx1+' → '+rx2+'</span>':rx1+' - '+rx2}</div>${h}</div>`;setTimeout(()=>print(),100)},pdf(){const h=$("#rout").innerHTML.replace(/<select[\s\S]*?<\/select>/g,"");$("#print").innerHTML=`<div class="inv a4"><div style="text-align:center"><h2 translate="no">${esc(db.settings.name)}</h2><h3>${rk==='evat14'?hsEgyVatExportTitle():NAME[rk]}</h3>${['mca','evat14'].includes(rk)?'<span dir="ltr">'+rx1+' → '+rx2+'</span>':rx1+' - '+rx2}</div>${h}</div>`;window.__hsRepPdfGo&&window.__hsRepPdfGo(NAME[rk],rx1,rx2)}};
 window.XR.bsview=function(v){if(rk!=='bs'||!window.__hsRepOk('bs')||!window.__hsRepPerm('bs')||(v!=='face'&&v!=='detail'))return;bsDetails=v==='detail';R.rpt();const target=document.getElementById('fs-bs-switch');target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'})};
 window.XR.cfmode=function(v){if(rk!=='cf'||!window.__hsRepOk('cf')||!window.__hsRepPerm('cf')||(v!=='direct'&&v!=='indirect'))return;cfMethod=v;R.rpt();document.getElementById('hs-cf-method')?.focus({preventScroll:true})};
 window.XR.note=function(key){if(!Object.hasOwn(FSNOTES,key)||!fsNoteAccess())return;XR.set('nts');setTimeout(function(){if(rk!=='nts'||!fsNoteAccess())return;const target=document.getElementById('hs-note-'+key);if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start'})}},160)};
@@ -2502,8 +2502,8 @@ window.hsReportDateLabel=function(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||'
 let hsTbViewport=false;
 R.rpt=()=>{if(!rx1){const n=new Date();rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}
 if(!window.__hsRepPerm(rk)||!window.__hsRepOk(rk)){let f=null;GR.forEach(g=>g[1].forEach(r=>{if(!f&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]))f=r[0]}));if(!f&&window.__hsRepOk("ex")&&window.__hsRepPerm("ex"))f="ex";if(!f){$("#main").innerHTML='<div class="card"><h3>التقارير</h3><p>لا توجد تقارير مسموحة لهذا المستخدم.</p></div>';return}rk=f;ro=""}
-if(window.hsVp&&screen.width<=600){if(rk==='tb'){hsTbViewport=true;window.hsVp(0);}else if(hsTbViewport){hsTbViewport=false;window.hsVp(780);}}
-$("#main").innerHTML=`<div class="card"><h3>التقارير</h3><div class="row"><label>من<input id="x1" type="date" value="${rx1}" oninput="this.nextElementSibling.textContent=hsReportDateLabel(this.value)"><output class="hs-readable-date" for="x1" dir="auto">${hsReportDateLabel(rx1)}</output></label><label>إلى<input id="x2" type="date" value="${rx2}" oninput="this.nextElementSibling.textContent=hsReportDateLabel(this.value)"><output class="hs-readable-date" for="x2" dir="auto">${hsReportDateLabel(rx2)}</output></label><button class="btn" onclick="XR.apply()">عرض</button><button class="btn s" onclick="XR.rng('d')">اليوم</button><button class="btn s" onclick="XR.rng('m')">هذا الشهر</button><button class="btn s" onclick="XR.rng('y')">هذه السنة</button></div><style>#rcard{scroll-margin-top:72px}.rtb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rtb button,.rsb button{border:0!important;background:#e8eef7!important;color:#022047!important;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:14.5px;font-weight:800!important;cursor:pointer}.rtb button.on,.rsb button.on{background:#01ace9!important;color:#fff!important}.rtb button.ex{background:linear-gradient(135deg,#022047,#0a6fb8)!important;color:#fff!important}.rtb button.ex.on{box-shadow:0 0 0 2px #01ace9}.rsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px 12px;background:#f3f6fb;border-radius:12px}.rsb button{background:#fff!important;border:1px solid #cfd9e8!important;font-size:14px}.rsb button.on{border-color:#01ace9!important}</style><div class="rtb">${window.__hsRepOk("ex")&&window.__hsRepPerm("ex")?`<button class="ex ${rk=="ex"?"on":""}" onclick="XR.set('ex')">${HSL("الملخص التنفيذي","Executive summary")}</button>`:""}${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return`<button class="${op?"on":""}" onclick="XR.tg(${gi})">${g[0]}</button>`}).join("")}</div>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return op?`<div class="rsb">${rs.map(r=>`<button class="${r[0]==rk?"on":""}" onclick="XR.set('${r[0]}')">${r[1]}</button>`).join("")}</div>`:""}).join("")}</div><div class="card" id="rcard" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${NAME[rk]}</h3><button class="btn" onclick="XR.print()">طباعة / حفظ PDF</button><button class="btn s" onclick="XR.pdf()">تحميل PDF</button></div><div class="rn">${SRC[rk]}</div><div id="rout">${['bs','nts','tb','gl','pl','is','cf','eqs','ex'].includes(rk)?aggregateReportDisclosure(rx2):''}${X[rk](rx1,rx2)}</div></div>`};
+if(window.hsVp&&screen.width<=600){if(['tb','mca','evat14'].includes(rk)){hsTbViewport=true;window.hsVp(0);}else if(hsTbViewport){hsTbViewport=false;window.hsVp(780);}}
+$("#main").innerHTML=`<div class="card"><h3>التقارير</h3>${hsReportMonthControl()}<div class="row"${rk==='mca'?' hidden style="display:none"':''}><label>من<input id="x1" type="date" value="${rx1}" oninput="this.nextElementSibling.textContent=hsReportDateLabel(this.value)"><output class="hs-readable-date" for="x1" dir="auto">${hsReportDateLabel(rx1)}</output></label><label>إلى<input id="x2" type="date" value="${rx2}" oninput="this.nextElementSibling.textContent=hsReportDateLabel(this.value)"><output class="hs-readable-date" for="x2" dir="auto">${hsReportDateLabel(rx2)}</output></label><button class="btn" onclick="XR.apply()">عرض</button><button class="btn s" onclick="XR.rng('d')">اليوم</button><button class="btn s" onclick="XR.rng('m')">هذا الشهر</button><button class="btn s" onclick="XR.rng('y')">هذه السنة</button></div><style>#rcard{scroll-margin-top:72px}.rtb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rtb button,.rsb button{border:0!important;background:#e8eef7!important;color:#022047!important;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:14.5px;font-weight:800!important;cursor:pointer}.rtb button.on,.rsb button.on{background:#01ace9!important;color:#fff!important}.rtb button.ex{background:linear-gradient(135deg,#022047,#0a6fb8)!important;color:#fff!important}.rtb button.ex.on{box-shadow:0 0 0 2px #01ace9}.rsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px 12px;background:#f3f6fb;border-radius:12px}.rsb button{background:#fff!important;border:1px solid #cfd9e8!important;font-size:14px}.rsb button.on{border-color:#01ace9!important}</style>${hsQuickMenu()}<div class="rtb">${window.__hsRepOk("ex")&&window.__hsRepPerm("ex")?`<button class="ex ${rk=="ex"?"on":""}" onclick="XR.set('ex')">${HSL("الملخص التنفيذي","Executive summary")}</button>`:""}${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return`<button class="${op?"on":""}" onclick="XR.tg(${gi})">${g[0]}</button>`}).join("")}</div>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return op?`<div class="rsb">${rs.map(r=>`<button class="${r[0]==rk?"on":""}" onclick="XR.set('${r[0]}')">${r[1]}</button>`).join("")}</div>`:""}).join("")}</div><div class="card" id="rcard" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${NAME[rk]}</h3><button class="btn" onclick="XR.print()">طباعة / حفظ PDF</button><button class="btn s" onclick="XR.pdf()">تحميل PDF</button></div><div class="rn">${SRC[rk]}</div><div id="rout">${['bs','nts','tb','gl','pl','is','cf','eqs','ex','mca'].includes(rk)?aggregateReportDisclosure(rx2):''}${X[rk](rx1,rx2)}</div></div>`};
 /* ---- profit summary report (daily / monthly) ---- */
 let pfG="d";
 {const grp=[null,[["pf",null]]],tt=()=>HSL("ملخص الأرباح (يومي / شهري)","Profit summary (daily / monthly)");Object.defineProperty(grp,0,{get:()=>HSL("الأرباح","Profit")});Object.defineProperty(grp[1][0],1,{get:tt});GR.unshift(grp);Object.defineProperty(NAME,"pf",{get:tt});Object.defineProperty(SRC,"pf",{get:()=>HSL("صافي المبيعات وتكلفة البضاعة والمصروفات وصافي الربح لكل يوم أو شهر في الفترة المختارة، من دفتر الحسابات.","Net sales, cost of goods, expenses and net profit for each day or month in the selected period, from the ledger.")})}
@@ -3799,15 +3799,17 @@ function pbCents(x){return Math.round((Number(x)+Number.EPSILON)*100)}
 function pbMoney(c){var cur=(window.db&&db.settings&&db.settings.cur)||'';return (c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+(cur?' '+cur:'')}
 function pbDk(x){try{return db.liveOpeningAdjustment?.zone?dk(x):new Date(x).toLocaleDateString('en-CA')}catch(e){return''}}
 function pbEsc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function hsPurchasePeriodRows(a,b){var rows=(db.purchases||[]).filter(function(r){var d=pbDk(r.date);return d&&d>=a&&d<=b});return rows;}
+function hsPurchaseReportAmounts(r){var m=r.invoice||{},net,tax,disc,qty=+r.qty||0;
+  if(m.v===1){net=+m.net||0;tax=+m.tax||0;disc=+m.discount||0}
+  else{net=pbCents(qty*(+r.cost||0));tax=pbCents(+r.vat||0);disc=0}return {net,tax,disc,qty};}
 NAME.pb=HSL18('تقرير المشتريات','Purchases report');
 SRC.pb=HSL18('فواتير وتوريدات ومرتجعات المشتريات في الفترة المختارة - ملخص عام وتفصيل بالمورد وبالصنف','Purchase invoices, receipts and returns in the selected period - overall summary, by supplier and by item');
 X.pb=function(a,b){
- var rows=(db.purchases||[]).filter(function(r){var d=pbDk(r.date);return d&&d>=a&&d<=b});
+ var rows=hsPurchasePeriodRows(a,b);
  var docs=new Set(),sups=Object.create(null),items=Object.create(null),T={net:0,tax:0,disc:0},legacyDocs=0,retN=0,retNet=0,retTax=0;
  rows.forEach(function(r){
-  var m=r.invoice||{},net,tax,disc,qty=+r.qty||0;
-  if(m.v===1){net=+m.net||0;tax=+m.tax||0;disc=+m.discount||0}
-  else{net=pbCents(qty*(+r.cost||0));tax=pbCents(+r.vat||0);disc=0}
+  var m=r.invoice||{},{net,tax,disc,qty}=hsPurchaseReportAmounts(r);
   var sup=(r.sup||'').trim()||HSL18('(بدون مورد)','(no supplier)');
   var id=m.v===1&&m.id!=null&&String(m.id).trim()!==''?String(m.id):null;
   if(r.ret){retN++;retNet+=net;retTax+=tax}
@@ -3841,6 +3843,100 @@ X.pb=function(a,b){
   sk.map(function(k){var v=sups[k];return [pbEsc(k),String(v.n+v.docs.size),pbMoney(v.net),pbMoney(v.tax),pbMoney(v.net+v.tax)]}),
   [HSL18('الإجمالي','Total'),String(invN),pbMoney(T.net),pbMoney(T.tax),pbMoney(T.net+T.tax)]);
 };
+function vat14(rows){
+  const out={sales:{base:0,tax:0,present:false},purchases:{base:0,tax:0,present:false}};
+  for(const row of rows){
+    if(row.v?.country!=='EG'||row.v?.kind!=='standard'||row.v?.rateBps!==1400)continue;
+    const side=row.kind==='sale'?'sales':['purchase','purchase-return'].includes(row.kind)?'purchases':null;if(!side)continue;
+    const base=Math.round(row.base*100),tax=Math.round(row.tax*100),x=out[side];
+    if(![base,tax,base+x.base,tax+x.tax].every(Number.isSafeInteger))throw new RangeError('VAT amounts exceed supported precision');
+    x.base+=base;x.tax+=tax;x.present=true;
+  }
+  return out;
+}
+/* Read-only reporting extension, no persisted changes. */
+const hsLocalQuick=Object.freeze({sales:['sl','month'],purchase:['pb','month'],cashDay:['ba','day'],cashMonth:['ba','month'],accounts:['mca','month'],vat:['evat14','month']});
+const hsQuickName={sales:['المبيعات الشهرية','Monthly sales'],purchase:['المشتريات الشهرية','Monthly purchases'],cashDay:['حركة الخزنة اليومية','Daily cashbox movement'],cashMonth:['حركة الخزنة الشهرية','Monthly cashbox movement'],accounts:['ملخص حسابات الشركة الشهري','Monthly company accounts summary'],vat:['ضريبة القيمة المضافة ١٤٪ (مصر)','Egypt VAT report at 14%']};
+function hsQuickAllowed(k){return !!(window.hsFinanceRolloutAllowed?.()&&window.BAS_can?.('rpt')&&window.__hsRepOk?.(k)&&window.__hsRepPerm?.(k));}
+function hsQuickMenu(){
+ const choices=Object.keys(hsLocalQuick).filter(k=>hsQuickAllowed(hsLocalQuick[k][0]));
+ return !choices.length?'':`<div class="hs-rpt-quick" aria-label="${HSL18('اختصارات التقارير','Report shortcuts')}"><style>.hs-rpt-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:7px;margin-top:12px}.hs-rpt-quick .btn{min-height:44px;text-align:start;line-height:1.32;white-space:normal}.hs-rpt-quick .btn[aria-pressed="true"]{outline:2px solid #0a6fb8;outline-offset:-2px}.hs-ro-s{padding:9px 11px;background:#f3f7fb;border-radius:9px;margin:8px 0}.hs-ro-line{display:flex;justify-content:space-between;align-items:start;gap:10px;padding:7px 2px;border-bottom:1px solid #dce5ed}.hs-ro-line:last-child{border-bottom:0}.hs-ro-line bdi{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}.hs-ro-line span{overflow-wrap:anywhere}.hs-ro-note{font-size:13px;line-height:1.55;color:#425775;margin:10px 2px 0}#rcard:has(.hs-ro-s)>div:first-child{flex-wrap:wrap;gap:6px}@media print{.hs-rpt-quick{display:none}}</style>${choices.map(k=>`<button type="button" data-hs-quick="${k}" aria-pressed="${['mca','evat14'].includes(rk)&&hsLocalQuick[k][0]===rk}" class="btn s" onclick="XR.goQuick('${k}')">${HSL18(...hsQuickName[k])}</button>`).join('')}</div>`;
+}
+function hsMonthWindow(month,today){
+ if(typeof month!=='string'||!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month)||month<'0101-01'||!hsValidAccountingDay(today)||month>today.slice(0,7))return null;
+ const day=month+'-01',d=new Date(day+'T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+1,0);
+ const end=d.toISOString().slice(0,10);return [day,end>today?today:end];
+}
+function hsScrollReport(){setTimeout(()=>document.querySelector('#rcard')?.scrollIntoView({behavior:'smooth',block:'start'}),80);}
+function hsRenderReportKey(key,a,b,account=''){
+ if(!hsQuickAllowed(key)||!hsValidAccountingDay(a)||!hsValidAccountingDay(b)||a>b)return false;
+ rk=key;ro='';rx1=a;rx2=b;rpar=account;if(key==='pb')pbT='sum';R.rpt();hsScrollReport();return true;
+}
+window.XR.goQuick=function(k){
+ if(!Object.hasOwn(hsLocalQuick,k))return false;
+ const [key,range]=hsLocalQuick[k],today=D(new Date()),period=range==='day'?[today,today]:hsMonthWindow(today.slice(0,7),today);
+ return !!period&&hsRenderReportKey(key,...period,key==='ba'?'1110':'');
+};
+window.XR.pickReportMonth=function(){
+ if(rk!=='mca'||!hsQuickAllowed('mca'))return false;
+ const selector=document.querySelector('#hs-report-month'),today=D(new Date()),period=hsMonthWindow(selector?.value,today);
+ if(!period){selector?.reportValidity();return false;}
+ return hsRenderReportKey('mca',...period);
+};
+function hsReportMonthControl(){
+ if(rk!=='mca'||!hsQuickAllowed('mca'))return '';
+ const today=D(new Date());if(!hsValidAccountingDay(today))return '';
+ const date=hsValidAccountingDay(rx1)?rx1.slice(0,7):today.slice(0,7);
+ return `<div class="row" data-hs-report-month-wrap><label>${HSL18('شهر التقرير','Report month')}<input required id="hs-report-month" type="month" value="${date}" min="0101-01" max="${today.slice(0,7)}"></label><button type="button" class="btn" onclick="XR.pickReportMonth()">${HSL18('عرض الشهر','View month')}</button></div>`;
+}
+function hsSummaryBox(title,rows){
+ return `<section class="hs-ro-s"><h4>${title}</h4>${rows.map(([label,val,key])=>`<div class="hs-ro-line"${key?' data-point="'+key+'"':''}><span>${label}</span><bdi>${val}</bdi></div>`).join('')}</section>`;
+}
+function hsEgyVatExportTitle(){
+ const words=HSL18(['ضريبة','القيمة','المضافة'],['Value','added','tax']);
+ return `<span dir="${HSL18('rtl','ltr')}" style="font-family:Arial,sans-serif">${words.map(w=>`<span style="display:inline-block;margin-inline:2px">${w}</span>`).join('')} <bdi dir="ltr" style="display:inline-block;margin-inline:3px">14%</bdi> <span style="display:inline-block;margin-inline:2px">${HSL18('(مصر)','(Egypt)')}</span></span>`;
+}
+const hsReportCurrency=()=>`<p class="hs-ro-note">${HSL18('عملة الدفتر: ','Book currency: ')}<bdi>${esc(String(db.settings?.cur||'').trim()||HSL18('غير محددة','Not specified'))}</bdi></p>`;
+const hsReportNA=()=>HSL18('غير متاح','Not available');
+const hsSummaryMoney=v=>Number.isFinite(v)?esc(m(v)):hsReportNA();
+const hsNewRangeOK=(a,b)=>hsValidAccountingDay(a)&&hsValidAccountingDay(b)&&a<=b&&a>='0101-01-01';
+NAME.mca=HSL18(...hsQuickName.accounts);
+SRC.mca=HSL18('ملخص الدفتر والمشتريات لشهر واحد. أرقام الفترة منفصلة عن الأرصدة في نهايتها.','A one-month ledger and purchase summary. Period activity is separated from closing balances.');
+NAME.evat14=HSL18(...hsQuickName.vat);
+SRC.evat14=HSL18('عرض مستقل للمبيعات والمشتريات المسجّل عليها ضريبة مصر ١٤٪. بدون تسوية أو تعديل.','Separate sales and purchases at recorded Egypt VAT of 14%. No settlement or edits.');
+const hsQuickOldSet=XR.set;
+XR.set=function(k){if(k==='mca'||k==='evat14')return XR.goQuick(k==='mca'?'accounts':'vat');return hsQuickOldSet.call(this,k);};
+X.mca=(a,b)=>{
+ if(!hsQuickAllowed('mca'))return '';
+ const today=D(new Date()),month=hsMonthWindow(a.slice(0,7),today);
+ if(!hsNewRangeOK(a,b)||!month||month[0]!==a||month[1]!==b)return fsDateError();
+ const L=LG(),C=fsContext(L,a,b),result=PL(L,a,b),end=BS(L,b).o,purchases=hsPurchasePeriodRows(a,b);
+ let total=0,valid=true;for(const row of purchases){const v=hsPurchaseReportAmounts(row).net;if(!Number.isSafeInteger(v)||!Number.isSafeInteger(total+v)){valid=false;break;}total+=v;}
+ const ledger=v=>C.mov?hsSummaryMoney(v):hsReportNA(),balance=(k,sign=1)=>C.now?hsSummaryMoney(sign*net(end,k)):hsReportNA();
+ // No identity-proven cash-custody account mapping is available in this slice.
+ const date=esc(window.hsReportDateLabel(b));
+ return hsReportCurrency()+hsSummaryBox(HSL18('حركة الشهر','Month activity'),[
+  [HSL18('صافي المبيعات قبل الضريبة','Net sales before VAT'),ledger(result.netS),'sales'],[HSL18('صافي المشتريات قبل الضريبة','Net purchases before VAT'),valid?hsSummaryMoney(total/100):hsReportNA(),'purchase'],
+  [HSL18('تكلفة المبيعات حسب الدفتر','Cost of sales per ledger'),ledger(result.cogs),'cogs'],[HSL18('إيرادات أخرى حسب الدفتر','Other income per ledger'),ledger(result.oth),'other'],
+  [HSL18('إجمالي المصروفات','Total expenses'),ledger(result.te),'expenses'],[HSL18('صافي الربح / الخسارة','Net profit / loss'),ledger(result.np),'profit']])+
+ hsSummaryBox(HSL18('الأرصدة في ','Balances as of ')+date,[
+  [HSL18('الصندوق (نقدية)','Cashbox'),balance('1110'),'cashbox'],[HSL18('العهدة النقدية (رصيد مستقل)','Cash custody (separate balance)'),hsReportNA(),'custody'],
+  [HSL18('صافي حساب العملاء','Net customer control'),balance('1210'),'customers'],[HSL18('صافي حساب الموردين','Net supplier control'),balance('2110',-1),'suppliers'],[HSL18('المخزون حسب الدفتر','Inventory per ledger'),balance('1310'),'inventory']])+
+ `<p class="hs-ro-note">${HSL18('المشتريات مش تكلفة المبيعات. العهدة النقدية لا تظهر كرصيد قبل تأكيد حسابها، ومش ضمن رصيد الصندوق. الملخص مش قائمة تدفقات نقدية.','Purchases are not cost of sales. No cash custody balance is inferred without a confirmed account; custody is not part of the cashbox balance. This summary is not a cash flow statement.')}</p>`;
+};
+X.evat14=(a,b)=>{
+ if(!hsQuickAllowed('evat14'))return '';
+ const today=D(new Date());if(!hsNewRangeOK(a,b)||b>today)return fsDateError();
+ const sales=hsReportSales(a,b),inPeriod=x=>D(x.date)>=a&&D(x.date)<=b;
+ const all=hsVatReportSummary(sales.issues,sales.voids,db.returns.filter(inPeriod),db.purchases.filter(inPeriod));
+ let picked;try{picked=vat14(all);}catch{return `<p class="low">${hsReportNA()}</p>`;}
+ const pane=(title,row,base,tax)=>hsSummaryBox(title,[
+   [base,row.present?hsSummaryMoney(row.base/100):hsReportNA(),'base'],[tax,row.present?hsSummaryMoney(row.tax/100):hsReportNA(),'vat']]);
+ return hsReportCurrency()+pane(HSL18('المبيعات','Sales'),picked.sales,HSL18('صافي الأساس بعد الإلغاء والمرتجعات','Net base after voids and returns'),HSL18('صافي ضريبة المبيعات','Net sales VAT'))+
+ pane(HSL18('المشتريات','Purchases'),picked.purchases,HSL18('صافي الأساس بعد المرتجعات المرتبطة','Net base after linked returns'),HSL18('صافي ضريبة المشتريات','Net purchases VAT'))+
+ `<p class="hs-ro-note">${HSL18('يدخل هنا المسجّل صراحة لمصر بنسبة ١٤٪ فقط. الضريبة من غير بلد أو نسبة مثبتة، والمعاملات الأخرى، مش داخلة. لو مفيش بيانات مطابقة، الخانة بتظهر غير متاح.','Only entries explicitly recorded as Egypt VAT at 14% are included. Entries missing country or rate, and other treatments, are excluded. No matching data is displayed as unavailable.')}</p>`;
+};
+
 }
 
 })();
@@ -4074,6 +4170,16 @@ const adm=()=>{try{return JSON.parse(localStorage.getItem("bas_auth"))||{}}catch
 function hsTokRole(){try{const t=localStorage.getItem("hs_cloud_tok");if(!t)return"";return JSON.parse(atob(t.split(".")[0].replace(/-/g,"+").replace(/_/g,"/"))).role||""}catch(e){return""}}
 const NOCOST=["dash","prod","buy","supp","rep","acc"];
 window.__hsMe=function(){return me()};window.__hsFeat=function(t){var f=(window.__hsCust||{}).features||{};if(t=="chq")return f.cheques!==false;if(t=="fa")return f.fa!==false;return true};window.__hsRepOk=function(k){var c=window.__hsCust||{};if(c.plan!="lite")return true;return k=="sl"||k=="pg"||k=="ex"};window.__hsRepPerm=function(k){try{var u=me();if(!u)return true;if(u.admin)return true;var p=u.perms||[];if(p.indexOf("rep")>-1)return true;return p.indexOf("rpt_"+k)>-1}catch(e){return true}};window.__hsAccPerm=function(t){try{var u=me();if(!u)return true;if(u.admin)return true;var p=u.perms||[];if(p.indexOf("acc")>-1)return true;var m={coa:"acc_coa",jrn:"acc_jrn",vrc:"acc_vrc",vpy:"acc_vpy",sp:"acc_sp",chq:"acc_chq",bnk:"acc_bnk",eq:"acc_eqfa",fa:"acc_eqfa"};var k=m[t];if(!k)return false;return p.indexOf(k)>-1}catch(e){return true}};function me(){const id=sessionStorage.getItem("bas_user");if(!id||id=="admin"){if(hsTokRole()=="staff")return{admin:false,id:"",name:"",perms:[],gone:true};return{admin:true,id:"admin",name:adm().user||"",perms:ALLK}}const u=users().find(x=>x.id==id&&x.active!==false);if(!u)return{admin:false,id,name:"",perms:[],gone:true};return{admin:false,id,name:u.name||u.user,role:u.role,perms:u.role=="accountant"?(u.perms||[]):(u.perms||[]).filter(k=>!NOCOST.includes(k))}}
+const hsReadReportDeps=Object.freeze({mca:['sl','pb','pl','bs','ba'],evat14:['tx']});
+const hsReleaseScope="eligible";
+window.hsFinanceRolloutAllowed=function(){
+ const viewer=window.BAS_me?.(),book=window.reviewShopScope?.();
+ if(!viewer||viewer.gone||typeof book!=='string'||!book.startsWith('shop:')||window.HS_DEMO||window.hsAssetReaderRestricted?.())return false;
+ return hsReleaseScope==='eligible' || (book==='shop:13'&&window.__hsCust?.id===13&&viewer.admin===true&&window.hsTokRole?.()==='customer');
+}
+const hsBaseReportOk=window.__hsRepOk,hsBaseReportPerm=window.__hsRepPerm;
+window.__hsRepOk=k=>Object.hasOwn(hsReadReportDeps,k)?hsReadReportDeps[k].every(x=>hsBaseReportOk(x)):hsBaseReportOk(k);
+window.__hsRepPerm=k=>Object.hasOwn(hsReadReportDeps,k)?hsFinanceRolloutAllowed()&&hsReadReportDeps[k].every(x=>hsBaseReportPerm(x)):hsBaseReportPerm(k);
 const KEYMAP={rpt:"rep"};
 function can(k){const u=me();if(k==='emp')return !!window.hsCloud?.hrmEmployeesCan();if(k=="bnk"||k=="chq"||k=="vrc"||k=="vpy"||k=="fa"||k=="costcenters"||k=="periodlock")return u.admin||!!window.__hsAccPerm&&window.__hsAccPerm(k);k=KEYMAP[k]||k;if(k=="users")return u.admin;if(u.admin)return true;if(k=="rep"&&(u.perms||[]).some(p=>p.indexOf("rpt_")==0))return true;if(k=="acc"&&(u.perms||[]).some(p=>p.indexOf("acc_")==0))return true;if((k=="hpnew"||k=="hpinv"||k=="pret")&&(u.perms||[]).indexOf("buy")>-1)return true;if(!ALLK.includes(k))return true;return u.perms.includes(k)}
 window.BAS_can=can;window.BAS_me=me;window.hsTokRole=hsTokRole;
