@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798061011";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798061866";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -655,7 +655,14 @@ window.HSAggregate=Object.freeze({bucket:aggregateBucket,canLock:aggregateLockSa
 </style>
 <style data-hs-english-print>#print .inv[dir=ltr]{direction:ltr}#print .inv[dir=rtl]{direction:rtl}</style><style data-hs-english-small-header>
 @media(max-width:355px){html[lang=en] header{padding-inline:8px}html[lang=en] #hbar .l,html[lang=en] #hbar .r,html[lang=en] #hbar{gap:4px}html[lang=en] #hbar .out{padding-inline:7px}html[lang=en] #hbar #hsDays{max-width:62px!important;max-inline-size:62px!important;margin-inline-end:0!important;padding-inline:6px!important}}
-</style></head><body><style>
+</style><style>
+.hs-act-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px}.hs-act-tabs .btn{min-height:44px;white-space:normal}#rcard .hs-act-tabs [aria-pressed=true],#rcard .hs-act-all[aria-pressed=true]{background:#086794!important;color:#fff!important}
+#hs-product-activity h4{margin:8px 0;font-size:16px}.hs-act-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0}.hs-act-count{display:flex;flex-direction:column;justify-content:space-between;gap:2px;font-weight:700;border:1px solid #d5e2ec;background:#f3f7fb;padding:8px 9px;border-radius:9px;line-height:1.4}.hs-act-count strong{font-size:20px;font-variant-numeric:tabular-nums;color:#15395d}
+#rcard .hs-act-count{min-height:64px;text-align:start;align-items:flex-start;width:100%;font-size:14px}#rcard .hs-act-count[aria-pressed=true]{background:#086794!important;color:#fff!important}#rcard .hs-act-count[aria-pressed=true] strong{color:white}.hs-act-list-top{display:flex;align-items:center;justify-content:space-between;gap:6px}.hs-act-all{min-height:44px}.hs-act-notes summary{font-size:13px;padding-block:8px;color:#425775;cursor:pointer}
+.hs-act-table{width:100%;table-layout:fixed;white-space:normal!important;margin-block:6px}.hs-act-table th,.hs-act-table td{white-space:normal!important;overflow-wrap:anywhere;padding-inline:7px;vertical-align:middle}.hs-act-table tbody th{font-weight:750;text-align:start;background:transparent;color:#18304a}.hs-act-table bdi{display:block;font-size:12px;color:#425775}.hs-act-tag{display:block;font-size:13px;font-weight:750}.hs-act-open{min-height:44px;margin-block:2px;white-space:normal;font-size:13px}
+@media print{.hs-act-tabs,.hs-act-all,.hs-act-open,.hs-act-notes{display:none!important}}
+</style>
+</head><body><style>
 #land{display:none;position:fixed;inset:0;z-index:9000;overflow:auto;background:#f4f7fc;color:#0e1b33;font-family:'Cairo','Montserrat',Tahoma,Arial,sans-serif;direction:rtl;-webkit-overflow-scrolling:touch}
 #land *{box-sizing:border-box}
 #land a{text-decoration:none;color:inherit}
@@ -3149,6 +3156,95 @@ X.im=function(a,b){
  return sel+warn+h+(data.some(x=>x.estimated)?imLegacyNote():'')+foot;
 };
 function imLegacyNote(){return '<p class="low">'+HSL18('بعض الحركات القديمة اتربطت تقديريًا بالاسم المطابق الوحيد، من غير كود محفوظ.','Some older movements were matched provisionally by unique name, without a stored SKU.')+'</p>';}
+// Read-only classification for the currently listed product catalog, never inferred from balance.
+function hsClassifyProductActivity(book,start,end,{validDay,toBookDay}){
+ if(!validDay(start)||!validDay(end)||start>end)throw new Error('invalid_period');
+ const lists=x=>Array.isArray(x)?x:[], string=x=>String(x??'').trim(), byId=new Map(),idsForName=new Map();
+ const products=lists(book.products).map(p=>({code:string(p.code),name:string(p.name),state:'quiet',sold:false,moved:false,reasons:[]}));
+ for(const p of products){
+  if(!byId.has(p.code))byId.set(p.code,[]);byId.get(p.code).push(p);
+  if(p.name){if(!idsForName.has(p.name))idsForName.set(p.name,new Set());idsForName.get(p.name).add(p.code);}
+ }
+ let unknown=0,globalRisk=false;
+ const risk=(ps,reason)=>{for(const p of ps)if(!p.reasons.includes(reason))p.reasons.push(reason);};
+ for(const [key,ps] of byId)if(!key||ps.length!==1)risk(ps,'catalog');
+ const day=v=>{if(validDay(v))return v;if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}T/.test(v)||!validDay(v.slice(0,10))||!Number.isFinite(Date.parse(v)))return ''; const d=toBookDay(v);return validDay(d)?d:'';};
+ const inRange=d=>d>=start&&d<=end;
+ const apply=(raw,code,name,q,kind,verified=true)=>{
+  const d=day(raw);if(d&&!inRange(d))return;
+  if((typeof q==='number'||typeof q==='string'&&q.trim())&&Number.isFinite(Number(q))&&!Number(q))return;
+  const sku=string(code),exact=sku?byId.get(sku):null;
+  if(sku&&!exact)return; // Explicit identifier of an item not in the current catalog.
+  const byName=Array.from(idsForName.get(string(name))||[],key=>byId.get(key)).flat();
+  if(!d||!verified||!exact||exact.length!==1||!(typeof q==='number'||typeof q==='string'&&q.trim())||!Number.isFinite(Number(q))||kind==='sale'&&Number(q)<=0){
+   unknown++;
+   if(exact||byName.length)risk(exact||byName,!sku?'unlinked':'source');else globalRisk=true;
+   return;
+  }
+  exact[0].moved=true;if(kind==='sale')exact[0].sold=true;
+ };
+ const sku=x=>x.code??x.sku??x.itemCode;
+ const saleIds=new Map(), voidIds=new Set();
+ for(const s of lists(book.vsales)){const id=string(s.no);if(id)voidIds.add(id);}
+ for(const s of lists(book.sales)){const id=string(s.no);if(id)saleIds.set(id,(saleIds.get(id)||0)+1);}
+ for(const s of lists(book.sales))for(const l of lists(s.lines)){
+  const id=string(s.no);apply(s.date,sku(l),l.name,l.qty,'sale',!id||!voidIds.has(id)&&saleIds.get(id)===1);
+ }
+ for(const s of lists(book.vsales))for(const l of lists(s.lines)){
+  const saleDay=day(s.date),voidDay=day(s.vd),consistent=!!(saleDay&&voidDay&&saleDay<=voidDay);
+  apply(s.date,sku(l),l.name,l.qty,voidDay&&voidDay>end?'sale':'stock',consistent);
+  apply(s.vd,sku(l),l.name,l.qty,'stock',consistent);
+ }
+ for(const r of lists(book.returns))for(const l of lists(r.lines))apply(r.date,sku(l),l.name,l.qty,'stock');
+ for(const r of lists(book.purchases))apply(r.date,sku(r),r.name,r.qty,'stock');
+ for(const r of lists(book.adj))if(r.kind==='count'){
+  const name=string(r.name).replace(/^(تعديل رصيد:|Stock adjustment:|حذف صنف:|Delete item:)\s*/,'');
+  apply(r.date,sku(r),name,r.qty,'stock');
+ }
+ const count={sale:0,stock:0,quiet:0,review:0};
+ for(const p of products){
+  if(globalRisk&&!p.sold)risk([p],'unassigned');
+  p.state=p.sold?'sale':p.moved?'stock':p.reasons.length?'review':'quiet';
+  count[p.state]++;
+ }
+ return {products,count,unknown};
+}
+
+const hsActivityStates={all:['كل الأصناف','All products'],sale:['عليه بيع','Recorded sale'],stock:['حركة مخزون، بلا بيع مؤكد','Stock movement, no confirmed sale'],quiet:['بلا حركة مسجلة','No recorded movement'],review:['محتاج مراجعة','Needs review']};
+let hsItemView={key:'',tab:'activity',filter:'all'};
+function hsItemActivityAllowed(){
+ const viewer=window.BAS_me?.(),shop=window.__hsCust?.id,scope=window.reviewShopScope?.(),role=window.hsTokRole?.();
+ return !window.HS_DEMO&&!!window.hsCloud?.connected?.()&&!window.hsAssetReaderRestricted?.()&&
+  /^\d+$/.test(String(shop??''))&&scope==='shop:'+String(shop)&&['customer','staff'].includes(role)&&
+  !!viewer&&!viewer.gone&&!!window.BAS_can?.('rpt')&&['im','sl','pb'].every(k=>window.__hsRepOk?.(k)&&window.__hsRepPerm?.(k));
+}
+function hsItemActivityScope(){const scope=window.reviewShopScope?.()||'',actor=window.BAS_me?.()?.id||'',key=JSON.stringify([scope,actor]);if(hsItemView.key!==key){hsItemView={key,tab:'activity',filter:'all'};imSel='';}return hsItemView;}
+window.XR.itemView=function(mode){if(rk!=='im'||!hsItemActivityAllowed()||!['activity','card'].includes(mode))return;hsItemActivityScope().tab=mode;R.rpt();document.querySelector('#rout [data-hs-item-tab][aria-pressed=true]')?.focus({preventScroll:true});};
+window.XR.itemActivityFilter=function(value){if(rk!=='im'||!hsItemActivityAllowed()||!Object.hasOwn(hsActivityStates,value))return;hsItemActivityScope().filter=value;R.rpt();document.querySelector('#rout [data-hs-activity-filter][aria-pressed=true]')?.focus({preventScroll:true});};
+window.XR.itemActivityOpen=function(control){
+ if(rk!=='im'||!hsItemActivityAllowed()||!control?.closest('#rout #hs-product-activity'))return;
+ const code=control.dataset.code;if(!code||(db.products||[]).filter(p=>String(p.code).trim()===code).length!==1)return;
+ hsItemActivityScope().tab='card';imSel=code;R.rpt();document.querySelector('#rout select')?.focus({preventScroll:true});
+};
+function hsProductActivity(a,b,state){
+ if(!reportValidIsoDay(a)||!reportValidIsoDay(b)||a>b||b>D(new Date()))return `<p class="low">${HSL18('اختار فترة صحيحة تنتهي النهارده أو قبله.','Choose a valid period ending today or earlier.')}</p>`;
+ const info=hsClassifyProductActivity(db,a,b,{validDay:reportValidIsoDay,toBookDay:pbDk});
+ const source=HSL18('الأصناف الموجودة حاليًا في الدفتر. الرصيد الافتتاحي وحده مش حركة. المرتجع وتعديل الجرد ممكن يحرّكوا المخزون من غير بيع جديد.','Products currently in the catalog. Opening stock alone is not activity. Returns and count adjustments can move stock without a new sale.');
+ const sale=HSL18('عليه بيع: فاتورة بيع غير ملغاة لحد نهاية الفترة. المرتجع مش بيع جديد، والتقرير مش مقياس لصافي المبيعات.','Recorded sale means a sale not voided as of the period end. A return is not a new sale. This is not a net sales report.');
+ const review=HSL18('لو الحركة مش مربوطة بكود أو تاريخ مؤكد، عدم ظهور حركة للصنف مش دليل إنه ما اتحركش. الحركة المؤكدة بتفضل ظاهرة حتى لو فيه سجلات تانية ناقصة.','An unconfirmed SKU or date means no verified activity is not proof of inactivity. Confirmed movement is still shown if other records are incomplete.');
+ const count=Object.keys(hsActivityStates).slice(1).map(k=>`<button type="button" class="hs-act-count" data-hs-activity-count="${k}" data-hs-activity-filter="${k}" aria-pressed="${state.filter===k}" onclick="XR.itemActivityFilter('${k}')"><span>${HSL18(...hsActivityStates[k])}</span><strong>${info.count[k]}</strong></button>`).join('');
+ const picked=info.products.filter(p=>state.filter==='all'||p.state===state.filter).sort((x,y)=>x.name.localeCompare(y.name)||x.code.localeCompare(y.code));
+ const identity=new Map();for(const p of info.products)identity.set(p.code,(identity.get(p.code)||0)+1);
+ const rows=picked.map(p=>`<tr data-hs-activity-state="${p.state}"><th scope="row"><span>${pbEsc(p.name||p.code)}</span><bdi>${pbEsc(p.code||HSL18('بدون كود','No SKU'))}</bdi></th><td><span class="hs-act-tag">${HSL18(...hsActivityStates[p.state])}</span>${p.code&&identity.get(p.code)===1?`<button type="button" class="btn s hs-act-open" data-code="${pbEsc(p.code)}" onclick="XR.itemActivityOpen(this)">${HSL18('كارت الصنف','Item card')}</button>`:''}</td></tr>`).join('');
+ return `<section id="hs-product-activity"><h4>${HSL18('نشاط الأصناف خلال الفترة','Product activity during the period')}</h4><p class="hs-ro-note"><bdi dir="ltr">${a}</bdi> ${HSL18('إلى','to')} <bdi dir="ltr">${b}</bdi></p><p class="hs-ro-note hs-act-verified">${HSL18('حركة مؤكدة: ' + (info.count.sale+info.count.stock) + ' من ' + info.products.length + ' صنف', 'Confirmed movement: ' + (info.count.sale+info.count.stock) + ' of ' + info.products.length + ' products')}</p><div class="hs-act-counts">${count}</div>${info.count.review?`<p class="hs-ro-note" id="hs-activity-review">${HSL18('الأصناف المحتاجة مراجعة مفيش حركة مؤكدة ليها، لكن ده مش معناه إنها ما اتحركتش.','We could not confirm movement for items needing review. That does not mean they had no movement.')}</p>`:''}<div class="hs-act-list-top"><p class="hs-ro-note" aria-live="polite">${HSL18(...hsActivityStates[state.filter])} · ${picked.length} ${HSL18('صنف','products')}</p><button type="button" class="btn s hs-act-all" data-hs-activity-filter="all" aria-pressed="${state.filter==='all'}" onclick="XR.itemActivityFilter('all')">${HSL18('الكل','All')}</button></div><details class="hs-act-notes"><summary>${HSL18('إيه اللي بيتحسب حركة؟','What counts as movement?')}</summary><p class="hs-ro-note">${source}</p><p class="hs-ro-note">${sale}</p>${info.count.review?`<p class="hs-ro-note">${review}</p>`:''}</details>${rows?`<table class="hs-act-table"><thead><tr><th scope="col">${HSL18('الصنف / الكود','Product / SKU')}</th><th scope="col">${HSL18('الحالة','Status')}</th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="low">${HSL18('مفيش أصناف في العرض ده.','There are no products in this view.')}</p>`}</section>`;
+}
+const hsOriginalItemCard=X.im;
+X.im=function(a,b){
+ const state=hsItemActivityScope();if(!hsItemActivityAllowed())return hsOriginalItemCard(a,b);
+ const tabs=`<div class="hs-act-tabs" role="group" aria-label="${HSL18('طريقة عرض الأصناف','Product report view')}">${[['activity','نشاط الأصناف','Product activity'],['card','رصيد وكارت الصنف','Balance and item card']].map(([key,ar,en])=>`<button type="button" class="btn s" data-hs-item-tab="${key}" aria-pressed="${state.tab===key}" onclick="XR.itemView('${key}')">${HSL18(ar,en)}</button>`).join('')}</div>`;
+ return tabs+(state.tab==='card'?hsOriginalItemCard(a,b):hsProductActivity(a,b,state));
+};
+
 NAME.pc=HSL18('مقارنة الفترات','Period comparison');
 SRC.pc=HSL18('مقارنة نتائج الفترة المختارة بالفترة السابقة لها بنفس المدة: المبيعات والمرتجعات والتكلفة والمصروفات والأرباح، من القيود المرحلة.','Compares the selected period with the previous period of equal length: sales, returns, cost, expenses and profit, from posted entries.');
 X.pc=function(a,b){
