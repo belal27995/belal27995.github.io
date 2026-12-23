@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798011205";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798011580";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -4135,7 +4135,42 @@ window.lockSave=function(){if(!me().admin)return;const v=($("#lkd").value||"").t
 window.hsRenderPeriodLock=function(mn){if(!mn||!window.__hsAccPerm("periodlock"))return;const canEdit=me().admin;const d=document.createElement("div");d.className="card";d.style.marginTop="14px";d.innerHTML=`<h3>${HSL("قفل الفترة المحاسبية","Accounting period lock")}</h3><small>${HSL("بعد القفل مينفعش إضافة أو تعديل أو إلغاء أي حاجة بتاريخ داخل الفترة. الأرقام في التقارير بتفضل زي ما هي.","After locking, nothing dated inside the period can be added, changed or cancelled. Report figures stay as they are.")}</small><div class="row"><label>${HSL("قفل لحد تاريخ (شامل)","Lock up to (inclusive)")}<input id="lkd" type="date" value="${E(db.settings.lockTo||"")}"${canEdit?"":" disabled"}></label>${canEdit?`<button class="btn" onclick="lockSave()">${HSL("حفظ","Save")}</button>`:`<small>${HSL("تغيير تاريخ القفل متاح لمدير الحساب فقط.","Only the account admin can change the lock date.")}</small>`}</div>`;mn.appendChild(d)};
 /* ---- quotations ---- */
 db.quotes=db.quotes||[];
-let qt={lines:[],cid:"",name:"",valid:7,notes:""};
+const hsNewQuote=()=>({lines:[],cid:"",name:"",valid:7,notes:"",terms:new Set()});
+let qt=hsNewQuote(),hsQuotePrintGeneration=0;
+const hsQuoteShopTerms=()=>Array.isArray(db.settings?.quoteTerms)?db.settings.quoteTerms.filter(x=>typeof x==='string'&&x.trim()).slice(0,20):[];
+const hsQuoteTermsHtml=(list)=>`<fieldset class="hs-quote-terms"><legend>${HSL('شروط عرض السعر','Quotation terms')}</legend><p>${list.length?HSL('علّم على الشروط اللي تظهر في العرض ده بس.','Check the terms to include in this quotation.'):me().admin?HSL('مفيش شروط محفوظة لسه. ضيفها من الإعدادات.','No terms saved yet. Add them in Settings.'):HSL('مفيش شروط محفوظة لسه.','No terms saved yet.')}</p>${list.map((x,i)=>`<label><input type="checkbox" data-hs-quote-term="${i}" ${qt.terms.has(x)?'checked':''}><bdi translate="no">${E(x)}</bdi></label>`).join('')}${!list.length&&me().admin?`<button type="button" class="btn s" onclick="go('set');document.getElementById('hs-quote-terms-settings')?.scrollIntoView({block:'center'})">${HSL('إعدادات الشروط','Terms settings')}</button>`:''}</fieldset>`;
+function hsQuoteTermSettings(){
+ if(!me().admin)return;
+ const m=$('#main');if(!m)return;
+ const card=document.createElement('section');card.className='card hs-quote-terms-settings';card.id='hs-quote-terms-settings';
+ card.innerHTML=`<h3>${HSL('شروط عروض الأسعار','Quotation terms')}</h3><label for="hs-quote-term-text">${HSL('اكتب كل شرط في سطر. الشروط المحفوظة هتظهر للاختيار في عروض الأسعار الجديدة.','Enter one term per line. Saved terms appear as options on new quotations.')}</label><textarea id="hs-quote-term-text" rows="5" maxlength="4020" translate="no"></textarea><button class="btn" type="button">${HSL('حفظ قائمة الشروط','Save terms list')}</button> <small role="status"></small>`;
+ m.appendChild(card);
+ const field=card.querySelector('textarea'),output=card.querySelector('[role=status]');field.value=hsQuoteShopTerms().join('\n');
+ card.querySelector('button').onclick=()=>{
+  if(!me().admin)return;
+  const next=[...new Set(field.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))];
+  if(next.length>20||next.some(x=>x.length>200)){output.textContent=HSL('الحد 20 شرط، وكل شرط لحد 200 حرف.','Use up to 20 terms, with up to 200 characters each.');return;}
+  const previous=db.settings.quoteTerms;
+  if(JSON.stringify(next)===JSON.stringify(hsQuoteShopTerms())){output.textContent=HSL('مفيش تغيير.','No changes.');return;}
+  db.settings.quoteTerms=next;
+  try{if(save()===false)throw Error('save');}
+  catch{if(previous===undefined)delete db.settings.quoteTerms;else db.settings.quoteTerms=previous;output.textContent=HSL('الشروط ما اتحفظتش. حاول تاني بعد المزامنة.','The terms were not saved. Try again after syncing.');return;}
+  field.value=next.join('\n');
+  output.textContent=HSL('تم تحديث قائمة الشروط على الجهاز. راجع علامة المزامنة.','Terms updated on this device. Check the sync indicator.');
+ };
+}
+const hsOldQuoteSettings=R.set;R.set=function(){hsOldQuoteSettings.apply(this,arguments);hsQuoteTermSettings();};
+async function hsQuotePrint(q){
+ const root=$('#print'),ticket=++hsQuotePrintGeneration;
+ root.innerHTML=qhtml(q);
+ const logo=root.querySelector('.plogo');
+ if(logo){
+  const ready=async()=>{try{await logo.decode();}catch{if(!logo.isConnected)return;const fallback=window.hsQuoteFallbackLogo?.();if(fallback&&logo.src!==fallback){logo.src=fallback;try{await logo.decode();}catch{}}}};
+  if(!(logo.complete&&logo.naturalWidth)){let timer;try{await Promise.race([ready(),new Promise(r=>{timer=setTimeout(r,1200)})]);}finally{clearTimeout(timer);}}
+ }
+ if(ticket===hsQuotePrintGeneration&&root.querySelector('[data-hs-quote-print]'))window.print();
+}
+
 const qtot=(l,editing=false)=>{const v=hsVatTotals(l,editing);if(v)return v;let sub=0,d=0,n=0;for(const x of l){const b=x.qty*x.price;sub+=b;d+=+x.disc||0;n+=Math.max(b-(+x.disc||0),0)}const vat=n*vr();return{sub,d,n,vat,total:n+vat}};
 const nett=p=>db.settings.incl?p/(1+vr()):p;
 function hsQuoteLine(l,i,p){return `<div class="hp-row"><div class="hp-one${hsVatItemEnabled()?' hs-vat-items':''}"><label>${HSL('الكود','Code')}<span class="hp-cchip" dir="ltr">${E(String(l.code))}</span></label><label>${HSL('الصنف','Item')}<span class="hp-cchip">${E(l.name)}</span></label><label>${HSL('الكمية','Qty')}<input type="number" min="1" value="${l.qty}" onchange="qt_set(${i},'qty',this.value)"></label><label>${HSL('السعر','Price')}<input type="number" step="0.01" value="${(+l.price).toFixed(2)}" onchange="qt_set(${i},'price',this.value)"></label>${hsVatRowField(l,'quote',i)}<label>${HSL('خصم','Disc.')}<input type="number" step="0.01" min="0" value="${(+l.disc||0).toFixed(2)}" onchange="qt_set(${i},'disc',this.value)"></label><label>${HSL('الإجمالي','Total')}<span class="hp-cchip"><b>${m(p?p.total/100:Math.max(l.qty*l.price-(+l.disc||0),0)*(1+vr()))}</b></span></label><button class="btn s r hp-rm" type="button" aria-label="${HSL('حذف الصنف','Remove item')}" onclick="qt_rm(${i})">×</button></div></div>`}
@@ -4219,7 +4254,8 @@ function hsQuoteScreen(t){
  <div class="hs-quote-scanbar"><label for="hs-q-scan">${H('اكتب اسم الصنف أو امسح الباركود','Enter an item name or scan a barcode')}</label><div><input id="hs-q-scan" role="combobox" aria-autocomplete="list" aria-controls="hs-q-suggestions" aria-expanded="false" autocomplete="off" enterkeyhint="go" spellcheck="false"><button class="btn" type="button" onclick="camScan('quote')" aria-label="${cam}" title="${cam}">📷</button><button class="btn g" type="button" onclick="hsQuoteLookup()">${H('إضافة','Add')}</button></div><ul id="hs-q-suggestions" role="listbox" aria-label="${H('الأصناف المطابقة','Matching items')}" hidden></ul><small id="hs-q-scan-msg" role="status"></small></div>
  <div class="hs-quote-party"><label>${H('العميل','Customer')}<select id="q_c" onchange="QT.cust()"><option value="">${H('عميل بدون حساب','Customer without an account')}</option>${db.customers.map(c=>`<option value="${E(String(c.id))}" ${qt.cid==c.id?'selected':''}>${E(c.name)}</option>`).join('')}</select></label><label>${H('اسم العميل','Customer name')}<input id="q_n" value="${E(qt.name)}" oninput="qtv('name',this.value)"></label><label>${H('صلاحية العرض (أيام)','Valid for (days)')}<input id="q_v" type="number" value="${qt.valid}" onchange="qtv('valid',+this.value||7)"></label></div>
  <div id="hs-quote-lines">${qt.lines.map((line,i)=>hsQuoteLine(line,i,t.posted?.[i])).join('')}</div>
- <label class="hs-quote-note">${H('ملاحظات / شروط','Notes / terms')}<input id="q_nt" value="${E(qt.notes)}" oninput="qtv('notes',this.value)"></label>
+ ${hsQuoteTermsHtml(hsQuoteShopTerms())}
+ <label class="hs-quote-note">${H('ملاحظات إضافية','Additional notes')}<input id="q_nt" value="${E(qt.notes)}" oninput="qtv('notes',this.value)"></label>
  <div class="hp-summary hs-quote-summary"><small>${H('الإجمالي قبل الخصم','Subtotal')}: ${m(t.sub)} | ${H('خصم','Discount')}: ${m(t.d)}${(t.itemVat||TX())?` | ${H('الضريبة','VAT')}: ${m(t.vat)}`:''}</small><b>${H('الإجمالي','Total')}: <bdi>${m(t.total)} ${curLabel}</bdi></b></div>
  <div class="hs-quote-actions"><button class="btn g" type="button" onclick="QT.save(0)">${H('حفظ عرض السعر','Save quotation')}</button><button class="btn" type="button" onclick="QT.save(1)">${H('حفظ وطباعة','Save and print')}</button><button class="btn s" type="button" onclick="QT.reset()">${H('مسح','Clear')}</button></div></div>`;
 }
@@ -4228,18 +4264,20 @@ $("#main").innerHTML=hsQuoteScreen(t)+`<div class="card hs-quote-archive" style=
  const header=document.querySelector('#hbar')?.closest('header');
  $('#hs-quote-totals').style.setProperty('--hs-invoice-top',Math.max(0,Math.ceil(header?.getBoundingClientRect().height||0))+'px');
  hsQuoteBindSearch();
+ const terms=hsQuoteShopTerms();
+ document.querySelectorAll('[data-hs-quote-term]').forEach(input=>input.addEventListener('change',()=>{const x=terms[+input.dataset.hsQuoteTerm];if(x)qt.terms[input.checked?'add':'delete'](x);}));
 };
 window.__hsQuoteVatLine=(i,k)=>{hsVatChoose(qt.lines[i],k,'quote');R.quotes();};
 window.qtv=(k,v)=>{qt[k]=v};
 window.qt_set=(i,k,v)=>{qt.lines[i][k]=k=="qty"?Math.max(+v||1,1):(+v||0);R.quotes()};
 window.qt_rm=i=>{qt.lines.splice(i,1);R.quotes()};
-const qhtml=q=>{const st=db.settings,t=qtot(q.lines);return `<div class="inv a4"><div style="text-align:center"><h2>${E(st.name)}</h2>${st.addr?E(st.addr)+"<br>":""}${st.phone?"هاتف: "+E(st.phone)+"<br>":""}${st.tax?"الرقم الضريبي: "+E(st.tax):""}<h3>عرض سعر رقم ${q.no}</h3></div>التاريخ: ${new Date(q.date).toLocaleDateString("ar-EG")} | ساري لمدة ${q.valid} يوم${q.name?"<br>العميل: "+E(q.name):""}<table style="width:100%;margin-top:10px"><tr><th>الكود</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>خصم</th><th>الإجمالي</th></tr>${q.lines.map((l,i)=>`<tr><td dir="ltr">${E(String(l.code))}</td><td>${E(l.name)}${hsVatRowLabel(l)}</td><td>${l.qty}</td><td>${m(l.price)}</td><td>${m(l.disc||0)}</td><td>${m(t.posted?.[i]?t.posted[i].total/100:Math.max(l.qty*l.price-(+l.disc||0),0)*(1+vr()))}</td></tr>`).join("")}</table><p>${(t.itemVat||TX())?"الإجمالي قبل الضريبة: "+m(t.n)+" | الضريبة: "+m(t.vat)+" | ":""}<b>الإجمالي: ${m(t.total)}</b></p>${q.notes?"<p>ملاحظات: "+E(q.notes)+"</p>":""}</div>`};
+const qhtml=q=>{const st=db.settings,t=qtot(q.lines),terms=Array.isArray(q.terms)?q.terms.filter(x=>typeof x==='string'&&x.trim()).slice(0,20):[];return `<div class="inv a4" data-hs-quote-print><div style="text-align:center"><h2>${E(st.name)}</h2>${st.addr?E(st.addr)+"<br>":""}${st.phone?"هاتف: "+E(st.phone)+"<br>":""}${st.tax?"الرقم الضريبي: "+E(st.tax):""}<h3>عرض سعر رقم ${q.no}</h3></div>التاريخ: ${new Date(q.date).toLocaleDateString("ar-EG")} | ساري لمدة ${q.valid} يوم${q.name?"<br>العميل: "+E(q.name):""}<table style="width:100%;margin-top:10px"><tr><th>الكود</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>خصم</th><th>الإجمالي</th></tr>${q.lines.map((l,i)=>`<tr><td dir="ltr">${E(String(l.code))}</td><td>${E(l.name)}${hsVatRowLabel(l)}</td><td>${l.qty}</td><td>${m(l.price)}</td><td>${m(l.disc||0)}</td><td>${m(t.posted?.[i]?t.posted[i].total/100:Math.max(l.qty*l.price-(+l.disc||0),0)*(1+vr()))}</td></tr>`).join("")}</table><p>${(t.itemVat||TX())?"الإجمالي قبل الضريبة: "+m(t.n)+" | الضريبة: "+m(t.vat)+" | ":""}<b>الإجمالي: ${m(t.total)}</b></p>${terms.length?`<section class="hs-quote-print-terms"><h4>${HSL('الشروط','Terms')}</h4><ul>${terms.map(x=>`<li translate="no"><bdi>${E(x)}</bdi></li>`).join('')}</ul></section>`:''}${q.notes?"<p>ملاحظات: "+E(q.notes)+"</p>":""}</div>`};
 window.QT={
 cust(redraw=true){const c=db.customers.find(x=>x.id==$("#q_c").value);qt.cid=c?c.id:"";if(c)qt.name=c.name;if(redraw)R.quotes();else $("#q_n").value=qt.name;},
 add(p){if(!p||!db.products.includes(p))return false;const q=1;const ex=qt.lines.find(l=>l.code==p.code);if(ex)ex.qty+=q;else qt.lines.push({code:p.code,name:p.name,qty:q,price:+nett(p.price).toFixed(2),cost:p.cost,disc:0});R.quotes();return true},
-reset(){qt={lines:[],cid:"",name:"",valid:7,notes:""};R.quotes()},
-save(pr){if(!qt.lines.length)return alert("أضف أصنافاً للعرض");const t=qtot(qt.lines,true);if(t.itemVat&&(!t.ok||!t.confirmed))return alert(HSL('راجع أصناف عرض السعر وضريبة صفر.','Review quotation lines and 0% VAT eligibility.'));const nm=$("#q_n")?$("#q_n").value:qt.name;const mx=Math.max(0,...db.quotes.map(x=>+String(x.no).replace(/\D/g,"")||0));const q={id:Date.now(),no:"QT-"+String(mx+1).padStart(4,"0"),date:new Date().toISOString(),cid:qt.cid,name:nm,valid:qt.valid||7,notes:($("#q_nt")||{}).value||qt.notes,lines:qt.lines.map((l,i)=>t.itemVat?hsVatSavedRow(l,t.posted[i]):{...l}),conv:false};db.quotes.push(q);save();qt={lines:[],cid:"",name:"",valid:7,notes:""};if(pr)QT.print(q.id);else{alert("تم حفظ عرض السعر "+q.no)}R.quotes()},
-print(id){const q=db.quotes.find(x=>x.id==id);if(!q)return;$("#print").innerHTML=qhtml(q);window.print()},
+reset(){qt=hsNewQuote();R.quotes()},
+save(pr){if(!qt.lines.length)return alert("أضف أصنافاً للعرض");const t=qtot(qt.lines,true);if(t.itemVat&&(!t.ok||!t.confirmed))return alert(HSL('راجع أصناف عرض السعر وضريبة صفر.','Review quotation lines and 0% VAT eligibility.'));const nm=$("#q_n")?$("#q_n").value:qt.name;const mx=Math.max(0,...db.quotes.map(x=>+String(x.no).replace(/\D/g,"")||0));const q={id:Date.now(),no:"QT-"+String(mx+1).padStart(4,"0"),date:new Date().toISOString(),cid:qt.cid,name:nm,valid:qt.valid||7,notes:($("#q_nt")||{}).value||qt.notes,lines:qt.lines.map((l,i)=>t.itemVat?hsVatSavedRow(l,t.posted[i]):{...l}),conv:false};const ts=hsQuoteShopTerms().filter(x=>qt.terms.has(x));if(ts.length)q.terms=ts;db.quotes.push(q);save();qt=hsNewQuote();if(pr)QT.print(q.id);else{alert("تم حفظ عرض السعر "+q.no)}R.quotes()},
+print(id){const q=db.quotes.find(x=>x.id==id);if(!q)return;void hsQuotePrint(q)},
 conv(id){const q=db.quotes.find(x=>x.id==id);if(!q||q.conv)return;if(!confirm("تحويل العرض "+q.no+" إلى فاتورة؟ هيتحمّل في شاشة فاتورة البيع وتكمل الدفع هناك."))return;cart=q.lines.map(l=>({code:l.code,name:l.name,qty:l.qty,price:l.price,cost:l.cost,disc:+l.disc||0,...hsVatFromQuote(l)}));hsQuoteDraft={book:db,record:q};go("pos");setTimeout(()=>{try{const c=db.customers.find(x=>x.id==q.cid);if(c&&$("#cu")){$("#cu").value=c.id;cuCh()}else if($("#cn"))$("#cn").value=q.name||"";cartR()}catch(e){}},50)},
 del(id){if(db.quotes.find(q=>q.id==id)?.conv||!confirm("حذف عرض السعر؟"))return;db.quotes=db.quotes.filter(x=>x.id!=id);save();R.quotes()}};
 /* initial */
@@ -4393,7 +4431,7 @@ const h=document.createElement("div");h.style.cssText="text-align:center;margin-
 inv.insertBefore(h,inv.firstChild);
 const f=document.createElement("div");f.style.cssText="text-align:center;margin-top:14px;padding-top:6px;border-top:1px solid #ccc;font-size:10px;color:#667";f.textContent=T("بواسطة HesabOne","Powered by HesabOne");inv.appendChild(f);
 return t.innerHTML};
-window.hsDecorateInvoice=decorate;
+window.hsDecorateInvoice=decorate;window.hsQuoteFallbackLogo=()=>LF;
 const pe=document.getElementById("print");
 if(pe){const d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");Object.defineProperty(pe,"innerHTML",{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,decorate(v))}})}
 const fit=(img,cb)=>{const mw=500,mh=250;let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,mw/w,mh/h);w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);cb(c.toDataURL("image/png"))};
@@ -6723,6 +6761,14 @@ R.acc=function(){
 #hs-quote-lines input{text-align:center;padding-inline:2px;font-variant-numeric:tabular-nums}
 #hs-quote-lines button{width:44px;padding:0}
 #hs-quote-lines .hp-row{margin-block:5px}
+.hs-quote-terms{min-inline-size:0;margin:8px 0;padding:6px 10px 8px;border:1px solid #dce8f5;border-radius:8px}
+.hs-quote-terms legend{font-weight:750;padding-inline:4px}.hs-quote-terms p{margin:0 0 3px;color:#435c78;font-size:.84rem}
+.hs-quote-terms label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+.hs-quote-terms label input[type=checkbox]{flex:none;width:16px;min-width:16px;height:16px;min-height:16px;margin:0;accent-color:#1265a8}
+.hs-quote-terms label+label{border-top:1px solid #edf2f8}
+.hs-quote-terms-settings textarea{display:block;width:100%;max-width:720px;margin:5px 0 8px;padding:8px;box-sizing:border-box;resize:vertical;font:inherit;font-size:16px}
+.hs-quote-terms-settings [role=status]{color:#435c78;overflow-wrap:anywhere}
+.hs-quote-print-terms h4{margin:10px 0 4px;break-after:avoid}.hs-quote-print-terms ul{margin:0;padding-inline-start:1.6em}.hs-quote-print-terms li{overflow-wrap:anywhere;break-inside:avoid}
 .hs-quote-note{margin-block:8px!important}.hs-quote-summary{display:grid;gap:3px}.hs-quote-summary b{font-size:1.06rem}
 .hs-quote-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:8px}.hs-quote-actions button{padding-inline:9px}
 .hs-quote-archive .rt{min-width:515px}.hs-quote-archive .rt td:nth-child(2){white-space:nowrap}
