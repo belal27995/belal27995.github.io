@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798007150";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798009500";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -648,6 +648,10 @@ window.HSAggregate=Object.freeze({bucket:aggregateBucket,canLock:aggregateLockSa
 }
 .hs-vat-none-short{display:none}
 @media(max-width:560px){.hs-item-vat{position:relative}.hs-item-vat:has(select option[value="none"]:checked) select{color:transparent}.hs-item-vat select option{color:#172c4a}.hs-item-vat:has(select option[value="none"]:checked) .hs-vat-none-short{display:grid;place-items:center;position:absolute;inset-inline-start:4px;inset-inline-end:21px;bottom:1px;min-height:42px;line-height:1.15;text-align:center;white-space:normal;pointer-events:none;color:#172c4a;font-size:14px}}
+</style>
+<style data-private-asset-preview>.aa-card{margin-bottom:14px;scroll-margin-top:78px}.aa-card h3,.aa-note h4{margin:0 0 7px}.aa-badge{display:inline-block;margin:0 0 8px;padding:3px 8px;border-radius:8px;background:#e7f2f9;color:#1d5273;font-size:12px;font-weight:700}.aa-hint{font-size:13px;color:#4c6378;line-height:1.5;margin:0 0 11px}.aa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.aa-grid label{display:grid;min-width:0;gap:5px;font-weight:700;font-size:13px}.aa-grid input,.aa-grid select,.aa-grid .scb{width:100%;min-width:0;min-height:44px;padding:8px;background:#f7faff;border:1px solid #cbd9e8;border-radius:8px;color:#162d46}.aa-grid .scb{white-space:normal}.aa-card .btn{min-height:44px}.aa-review{border:1px solid #8cb5d1;border-radius:10px;padding:10px;margin-top:12px;background:#f2f8fc}.aa-review h4,.aa-review p,.aa-review dl{margin:0 0 8px}.aa-review dl>div,.aa-assets article{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-content:space-between;gap:8px}.aa-review dl>div{padding:8px 0;border-bottom:1px solid #d4e2ee}.aa-review dd{margin:0;font-weight:750}.aa-assets article{padding:9px;border:1px solid #dae5ef;border-radius:8px;margin-top:8px;background:#f8fbfe}.aa-assets article span{display:block;font-size:13px;color:#4c6378;margin-top:4px}.aa-assets article p{margin:0;grid-column:1/-1}.aa-error{padding:8px;background:#fff3e5;color:#78380a;border-radius:8px;font-size:13px}.aa-note{margin:12px 0;padding:10px;border:1px solid #d8e5ee;border-radius:8px;scroll-margin-top:75px}@media(max-width:390px){.aa-grid{gap:8px}}
+.aa-wide{grid-column:1/-1}.aa-note th bdi,#aa-note + div th bdi,.aa-post-day bdi,.aa-assets bdi{white-space:nowrap}.aa-post-day{color:#4c6378}
+.aa-assets article>div:last-child{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.aa-assets article small{color:#4c6378}.aa-card h4{margin:12px 0 4px}
 </style>
 </head><body><style>
 #land{display:none;position:fixed;inset:0;z-index:9000;overflow:auto;background:#f4f7fc;color:#0e1b33;font-family:'Cairo','Montserrat',Tahoma,Arial,sans-serif;direction:rtl;-webkit-overflow-scrolling:touch}
@@ -1695,6 +1699,7 @@ for(const c of db.chq){if(c.st=="cleared"&&c.cdate){const inn=c.dir=="in";add(c.
 for(const q of db.cnt){if(q.post&&Math.abs(q.diff)>0.004){const d=q.diff;add(q.date,"جرد الصندوق","cnt","فرق جرد الصندوق",d<0?[["5280",-d,0],["1110",0,-d]]:[["1110",d,0],["5280",0,d]],"cn:"+q.id)}}
 if(db.openingStockReversal){const s=db.openingStockReversal;add(s.asOf,HSL('عكس مخزون افتتاحي','Opening inventory reversal'),'stock_opening_reversal',HSL('عكس مخزون افتتاحي معتمد','Approved opening inventory reversal'),[['3100',s.totalCents/100,0],['1310',0,s.totalCents/100]],'stock-opening-reversal:'+s.key);}
 for(const q of db.adj){const v=q.val;if(q.kind=="open")add(q.date,"رصيد مخزون افتتاحي","adj",q.name||"",v>0?[["1310",v,0],["3100",0,v]]:[["3100",-v,0],["1310",0,-v]],"aj:"+q.id);else add(q.date,q.kind=="costadj"?"تسوية تكلفة مخزون":q.kind=="costfix"?"تصحيح تكلفة مخزون":q.kind=="reval"?"تسوية قيمة المخزون":q.kind=="nrv"?"تخفيض قيمة المخزون (صافي القيمة البيعية)":"تسوية جرد","adj",q.name||q.note||"",q.kind=="nrv"?[["5292",v,0],["1310",0,v]]:q.kind=="costadj"?(v>0?[["1310",v,0],["3300",0,v]]:[["3300",-v,0],["1310",0,-v]]):q.kind=="costfix"?(v>0?[["1310",v,0],["4910",0,v]]:[["5291",-v,0],["1310",0,-v]]):(v>0?[["1310",v,0],["4900",0,v]]:[["5290",-v,0],["1310",0,-v]]),"aj:"+q.id)}
+for(const a of aaRows())add(a.date,HSL('شراء أصل إداري','Administrative asset acquisition'),'admin_asset',a.name+' · '+a.reference,[[a.category,a.cents/100,0],[a.funding,0,a.cents/100]],'aa:'+a.id);
 for(const a of db.fa){add(a.date,"شراء أصل ثابت","fa","شراء أصل ثابت: "+a.name,[["1510",a.cost,0],[pa(a.method||"cash"),0,a.cost]],"fa:"+a.id);for(const e of faSched(a,new Date()))add(e.d,"إهلاك "+a.name,"fad","إهلاك شهري - "+a.name,[["5300",e.amt,0],["1590",0,e.amt]],"fd:"+a.id+":"+e.i)}
 if(!noOpen&&window.HSAggregate.plan(db.liveOpeningAdjustment,db.legacyAssetItemization)){const entry=db.liveOpeningAdjustment;const today=window.HSLegacyAssets.through(entry);for(const seed of window.HSAggregate.plan(entry,db.legacyAssetItemization).assets)for(const c of window.HSLegacyAssets.futureAssetCharges(seed,today))add(c.scheduledOn,'إهلاك أصل قديم','fad',seed.name,[['5300',c.cents/100,0],['1590',0,c.cents/100]],'legacy-asset-depreciation:'+entry.key+':'+seed.key+':'+c.sequence);}
 if(!noOpen&&db.trial_opening){function projectTrial(p){
@@ -1781,8 +1786,8 @@ function PL(L,a,b){const o=bals(L,b,a),g=k=>-net(o,k);const rev=g("4100"),netS=r
 function BS(L,b){const o=bals(L,b),A=sec(o,["A"]),Li=sec(o,["L"]).map(x=>[x[0],x[1],-x[2]]);const earn=-sm(COA.filter(x=>["I","C","X"].includes(x[2])),x=>net(o,x[0]));const cap=-net(o,"3100"),dr=net(o,"3200");const ta=sm(COA.filter(x=>x[2]=="A"),x=>net(o,x[0])),tl=sm(COA.filter(x=>x[2]=="L"),x=>-net(o,x[0]));return{A,Li,earn,cap,dr,ta,tl,adjq:-net(o,"3300"),te:cap-dr+earn+sm(COA.filter(x=>x[2]=="Q"&&x[0]!="3100"&&x[0]!="3200"),x=>-net(o,x[0])),o}}
 const inventoryV=()=>sm(db.products,p=>p.stock*p.cost);
 function supplierOpen(){const g={};for(const p of db.purchases){const s=supK(p);if(s&&p.pay=="credit")g[s]=(g[s]||0)+pC(p)+pV(p)}for(const y of db.spay){const s=y.sup.trim();g[s]=(g[s]||0)-y.amount}for(const o of (db.obal||[]))if(o.kind=="s"){const s=o.sup.trim();g[s]=(g[s]||0)+o.amount}return g}
-function cfSec(e){const t=e.type;if(t==='jrn')return 'manual_unclassified';if(t==='live_opening_adjustment'&&e.lines.some(l=>['1510','1590'].includes(String(l.a))))return 'opening_review';if(["sale","cpay","return","purchase","spay","exp","cnt","vpay","xfer"].includes(t))return "o";if(t=="eq")return "f";let r="o";for(const l of e.lines){if(CASHA.includes(l.a))continue;const a=String(l.a);if(/^1[5-9]/.test(a))r="i";else if((/^2[3-9]/.test(a)||a=="3100"||a=="3200")&&r!="i")r="f"}return r}
-function CF(L,a,b){const open=sm(L.J,e=>D(e.d)<a?sm(e.lines.filter(l=>CASHA.includes(l.a)),l=>l.dr-l.cr):0),close=sm(L.J,e=>D(e.d)<=b?sm(e.lines.filter(l=>CASHA.includes(l.a)),l=>l.dr-l.cr):0);const g={},S={};for(const e of L.J){const d=D(e.d);if(d<a||d>b)continue;const v=sm(e.lines.filter(l=>CASHA.includes(l.a)),l=>l.dr-l.cr);if(Math.abs(v)<1e-9)continue;const k=({sale:"مقبوضات مبيعات",cpay:v<0?HSL("رد أرصدة للعملاء","Customer credit refunds"):"تحصيل من العملاء",return:"مردودات مدفوعة",purchase:"مدفوعات مشتريات",spay:"مدفوعات للموردين",exp:"مصروفات تشغيل",cnt:"فروق جرد الصندوق",xfer:"تحويلات بين الحسابات",vpay:"سداد/استرداد ضريبة القيمة المضافة",obal:"أرصدة افتتاحية",live_opening_adjustment:e.lines.some(l=>['1510','1590'].includes(String(l.a)))?HSL18('أثر الرصيد الافتتاحي على النقدية (خارج الأنشطة الثلاثة)','Opening balance effect on cash (outside the three activities)'):'أخرى',fa:"شراء أصول ثابتة",eq:e.lines.some(l=>l.a=="3100"&&l.cr>0)?HSL("رأس مال مضاف","Capital contributed"):"مسحوبات المالك"})[e.type]||"أخرى";g[k]=(g[k]||0)+v;const sc=cfSec(e),label=sc==='manual_unclassified'?(v>0?HSL18('مقبوضات قيود يدوية غير مصنّفة','Unclassified manual journal receipts'):HSL18('مدفوعات قيود يدوية غير مصنّفة','Unclassified manual journal payments')):k;(S[sc]=S[sc]||{})[label]=((S[sc]||{})[label]||0)+v}return{open,close,g,S,net:sm(Object.values(g),x=>x)}}
+function cfSec(e){const t=e.type;if(t==='admin_asset')return 'i';if(t==='jrn')return 'manual_unclassified';if(t==='live_opening_adjustment'&&e.lines.some(l=>['1510','1590'].includes(String(l.a))))return 'opening_review';if(["sale","cpay","return","purchase","spay","exp","cnt","vpay","xfer"].includes(t))return "o";if(t=="eq")return "f";let r="o";for(const l of e.lines){if(CASHA.includes(l.a))continue;const a=String(l.a);if(/^1[5-9]/.test(a))r="i";else if((/^2[3-9]/.test(a)||a=="3100"||a=="3200")&&r!="i")r="f"}return r}
+function CF(L,a,b){const open=sm(L.J,e=>D(e.d)<a?sm(e.lines.filter(l=>CASHA.includes(l.a)),l=>l.dr-l.cr):0),close=sm(L.J,e=>D(e.d)<=b?sm(e.lines.filter(l=>CASHA.includes(l.a)),l=>l.dr-l.cr):0);const g={},S={};for(const e of L.J){const d=D(e.d);if(d<a||d>b)continue;const v=sm(e.lines.filter(l=>CASHA.includes(l.a)),l=>l.dr-l.cr);if(Math.abs(v)<1e-9)continue;const k=({sale:"مقبوضات مبيعات",cpay:v<0?HSL("رد أرصدة للعملاء","Customer credit refunds"):"تحصيل من العملاء",return:"مردودات مدفوعة",purchase:"مدفوعات مشتريات",spay:"مدفوعات للموردين",exp:"مصروفات تشغيل",cnt:"فروق جرد الصندوق",xfer:"تحويلات بين الحسابات",vpay:"سداد/استرداد ضريبة القيمة المضافة",obal:"أرصدة افتتاحية",live_opening_adjustment:e.lines.some(l=>['1510','1590'].includes(String(l.a)))?HSL18('أثر الرصيد الافتتاحي على النقدية (خارج الأنشطة الثلاثة)','Opening balance effect on cash (outside the three activities)'):'أخرى',fa:"شراء أصول ثابتة",admin_asset:"شراء أصول إدارية",eq:e.lines.some(l=>l.a=="3100"&&l.cr>0)?HSL("رأس مال مضاف","Capital contributed"):"مسحوبات المالك"})[e.type]||"أخرى";g[k]=(g[k]||0)+v;const sc=cfSec(e),label=sc==='manual_unclassified'?(v>0?HSL18('مقبوضات قيود يدوية غير مصنّفة','Unclassified manual journal receipts'):HSL18('مدفوعات قيود يدوية غير مصنّفة','Unclassified manual journal payments')):k;(S[sc]=S[sc]||{})[label]=((S[sc]||{})[label]||0)+v}return{open,close,g,S,net:sm(Object.values(g),x=>x)}}
 function checks(){const L=LG(),o=bals(L),res=[],TL=0.01+0.0051*(db.sales.length*3+db.returns.length*3+db.purchases.length*2+db.payments.length+db.spay.length+db.exp.length*2+db.adj.length),ck=(n,ok,d)=>res.push({n,ok,d});
 {const bd=db.products.filter(p=>p.ser&&p.stock!=(db.units||[]).filter(u=>u.p==p.code&&u.st==0).length);ck("أصناف السيريال: الرصيد = عدد الأجهزة المتاحة",!bd.length,bd.length?"فرق في: "+bd.map(p=>p.name).join("، "):"مطابق")}
 ck("كل قيد متوازن (مدين = دائن)",!L.bad.length,L.bad.length?"قيود غير متوازنة: "+L.bad.join("، "):"عدد القيود "+L.J.length+"، فروق التقريب "+m(net(o,"5995")));
@@ -2174,7 +2179,7 @@ function trialBalancePresentationOrder(rows,chart,cashCodes,companyProfile){
  const classify=(r)=>{
   const type=index.get(r.code)?.type,c=r.code;
   if(type==='A'){
-   if(c==='1510'||c==='1590')return ['noncurrentAssets',c==='1510'?0:1];
+   if(c==='1510'||c==='1590')return ['noncurrentAssets',c==='1510'?0:1];if(aaRows().some(a=>a.category===c))return ['noncurrentAssets',2];
    if(c==='1310')return ['currentAssets',0];
    if(c==='1210')return ['currentAssets',10];
    if(c==='1150')return ['currentAssets',20];
@@ -2823,11 +2828,104 @@ async function mountAggregateItemization(){
   }catch{status.textContent='تعذر فتح مطابقة التفصيل. مفيش قيد اتسجل.';}finally{check.disabled=false;}
  };
 }
+// Private rehearsal only: the build never enables this against a live account.
+function aaOn(){return (location.protocol==='https:'&&location.hostname==='hesabone.com');}
+function aaRows(){return aaOn()&&Array.isArray(db.adminAssets)?db.adminAssets:[];}
+const aaText=(ar,en)=>HSL18(ar,en);window.hsAssetReaderRestricted=()=>aaOn()&&db.adminAssetRestricted===true;
+function aaCategoryCodes(){
+ const branches=new Map((db.coax||[]).filter(x=>x.type==='A').map(x=>[String(x.code),String(x.parent||'')]));
+ const usedAsParent=new Set(branches.values());
+ return [...branches.keys()].filter(c=>{
+  if(usedAsParent.has(c)||CTRL.includes(c)||CASHA.includes(c))return false;
+  const visited=new Set([c]);let p=branches.get(c);
+  while(p&&p!=='1510'&&!visited.has(p)){visited.add(p);p=branches.get(p);}
+  return p==='1510';
+ });
+}
+function aaFundingCodes(){return ['1110',...new Set(['1120',...(db.banks||[]).map(x=>String(x.code))])].filter(x=>CASHA.includes(x)&&!isW(x));}
+const aaLabel=(c,n)=>esc(c+' - '+n);
+const aaCut=()=>document.querySelector('#aa-form');
+let aaDraft=null;
+function aaForm(){
+ if(!aaOn()||!window.__hsMe?.()?.admin||!window.__hsAccPerm?.('fa')||!window.__hsFeat?.('fa'))return '';
+ const access=window.hsCloud?.assetCapability?.(()=>{if(accTab==='fa'&&document.querySelector('#accbar')&&!document.querySelector('#aa-form'))R.acc();}),pending=window.hsCloud?.assetPending?.();
+ if(!access&&!pending)return '';
+ if(!access&&pending)return `<section class="card aa-card" id="aa-form"><p id="aa-error" class="aa-error" role="status" hidden></p><button type="button" class="btn" id="aa-check" onclick="AC.aaCheck()">${aaText('تحقق من الحفظ السابق','Check previous save')}</button></section>`;
+ aaDraft=null;
+ const opts=(codes)=>codes.map(c=>`<option value="${esc(c)}">${aaLabel(c,AN[c])}</option>`).join('');
+ return `<section class="card aa-card" id="aa-form" oninput="const e=this.querySelector('#aa-error');if(e)e.hidden=true"><h3>${aaText('تسجيل أصل إداري','Register an administrative asset')}</h3><p class="aa-hint">${aaText('سجّل شراء الأصل من الصندوق أو البنك، من غير إنشاء فاتورة مشتريات. لو الأصل مترحّل قبل كده، ما تسجلوش تاني.','Record a cash or bank acquisition without creating a purchase invoice. Do not register it again if it is already posted.')}</p><div class="aa-grid"><label class="aa-wide">${aaText('اسم الأصل','Asset name')}<input id="aa-name" maxlength="100" placeholder="${aaText('مثال: كنبة مكتب الاستقبال','E.g. reception sofa')}"></label><label class="aa-wide">${aaText('فئة الأصل','Asset category')}<select id="aa-category" data-nosearch><option value="">${aaText('اختار من فئات الأصول الثابتة','Choose a fixed-asset category')}</option>${opts(aaCategoryCodes())}</select></label><label>${aaText('تاريخ الشراء والترحيل','Purchase and posting date')}<input id="aa-date" type="date" value="${esc(access.day)}" max="${esc(access.day)}"></label><label>${aaText('تكلفة الأصل','Asset cost')}<input id="aa-cost" inputmode="decimal" autocomplete="off" maxlength="14"></label><label class="aa-wide">${aaText('رقم المستند أو المرجع','Supporting reference')}<input id="aa-ref" maxlength="80"></label><label class="aa-wide">${aaText('الدفع من','Paid from')}<select id="aa-pay" data-nosearch><option value="">${aaText('اختار الصندوق أو البنك','Choose cash or bank')}</option>${opts(aaFundingCodes())}</select></label></div><p class="aa-hint">${aaText('السجل ده للشراء فقط. مفيش إهلاك بيتحسب تلقائياً من هنا.','This records the acquisition only. No automatic depreciation is calculated here.')}</p><p id="aa-error" class="aa-error" role="status" hidden></p><button type="button" class="btn g" id="aa-review" onclick="AC.aaReview()">${aaText('راجع القيد','Review entry')}</button><button type="button" class="btn" id="aa-check" onclick="AC.aaCheck()" ${window.hsCloud?.assetPending?.()?'':'hidden'}>${aaText('تحقق من الحفظ السابق','Check previous save')}</button><div id="aa-review-box" hidden></div></section>`;
+}
+function aaInput(){
+ const val=id=>String(document.querySelector('#aa-'+id)?.value||'').trim();
+ const name=val('name'),category=val('category'),reference=val('ref'),date=val('date'),funding=val('pay');
+ const money=val('cost').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace('٫','.');
+ const fail=message=>({message});
+ if(!aaOn()||!window.__hsMe?.()?.admin||!window.__hsAccPerm?.('fa')||!window.__hsFeat?.('fa')||accTab!=='fa'||!aaCut())return fail('لا يوجد إذن لتسجيل الأصل.');
+ initCOA();
+ if(!name||name.length>100)return fail('اكتب اسم الأصل.');
+ if(!aaCategoryCodes().includes(category))return fail('اختار فئة أصل ثابت موجودة في الدليل.');
+ if(!reference||reference.length>80)return fail('اكتب مرجع المستند.');
+ if(!hsValidAccountingDay(date)||date>(aaCut()?.querySelector('#aa-date')?.max||'')||(db.settings?.lockTo&&date<=db.settings.lockTo))return fail('اختار تاريخ صحيح في فترة مفتوحة.');
+ if(!/^\d{1,10}(?:\.\d{1,2})?$/.test(money))return fail('اكتب التكلفة بخانتين عشريتين بحد أقصى.');
+ const [whole,part='']=money.split('.'),cents=+whole*100+ +part.padEnd(2,'0');
+ if(cents<=0)return fail('تكلفة الأصل لازم تكون أكبر من صفر.');
+ if(!aaFundingCodes().includes(funding))return fail('اختار صندوق أو حساب بنكي موجود.');
+ const referenceKey=reference.normalize('NFKC').toLowerCase().replace(/\s+/gu,' ');
+ if(aaRows().some(x=>x.referenceKey===referenceKey))return fail('المرجع متسجل قبل كده. راجع سجل الأصول.');
+ return {name,category,categoryName:AN[category],reference,referenceKey,date,cents,funding,fundingName:AN[funding]};
+}
+function aaShowError(message){const e=document.querySelector('#aa-error');if(!e)return;e.textContent=message;e.hidden=false;}
+function aaClearReview(){aaDraft=null;const p=document.querySelector('#aa-review-box');if(p){p.hidden=true;p.replaceChildren();}}
+function aaServerStatus(result){
+ if(result.state==='saved'){hsAcceptSaleSnapshot(result.snapshot);initCOA();if(accTab==='fa'){R.acc();document.querySelector('#aa-register')?.scrollIntoView({block:'start'});}return;}
+ const status={pending:['الحفظ لسه مش مؤكد. استخدم «تحقق من الحفظ السابق»، وما تعملش قيد جديد.','The save is not confirmed. Check the previous save before creating another entry.'],review_again:['النسخة اتغيرت. راجع القيد من جديد قبل الحفظ.','The book changed. Review the entry again before saving.'],sync_required:['خلّي المزامنة تخلص الأول، وبعدها راجع القيد.','Wait for sync to finish, then review the entry.'],saved_refresh_needed:['القيد محفوظ على السيرفر. فيه تغييرات محلية ما ينفعش نمسحها.','The entry is saved on the server. Local changes need to be kept.']};
+ const phrase=status[result.state]||['القيد مش متاح دلوقتي.','The entry is unavailable right now.'];aaShowError(aaText(...phrase));
+ const chk=document.querySelector('#aa-check');if(chk)chk.hidden=!window.hsCloud?.assetPending?.();
+}
+Object.assign(AC,{
+ async aaReview(){
+  aaClearReview();const a=aaInput();if(a.message)return aaShowError(a.message);
+  if(window.hsCloud?.assetPending?.())return aaServerStatus({state:'pending'});
+  const form=aaCut(),btn=form?.querySelector('#aa-review');if(btn)btn.disabled=true;
+  const p=await window.hsCloud.assetReview(a);
+  if(btn)btn.disabled=false;
+  if(!form?.isConnected||form!==aaCut())return;
+  if(!p.ok||JSON.stringify(a)!==JSON.stringify(aaInput()))return aaServerStatus(p);
+  const e=p.review.expected;aaDraft={input:a,proposal:p};
+  const box=document.querySelector('#aa-review-box');box.hidden=false;
+  box.innerHTML=`<section class="aa-review"><h4>${aaText('مراجعة قيد شراء الأصل','Review the asset acquisition')}</h4><p>${esc(e.name)} · ${esc(e.reference)}</p><p class="aa-post-day"><bdi>${esc(e.date)}</bdi></p><dl><div><dt>${aaText('مدين','Debit')} · ${aaLabel(e.category,e.categoryName)}</dt><dd><bdi>${m(e.cents/100)}</bdi></dd></div><div><dt>${aaText('دائن','Credit')} · ${aaLabel(e.funding,a.fundingName)}</dt><dd><bdi>${m(e.cents/100)}</bdi></dd></div></dl><p class="aa-hint">${aaText('من غير فاتورة مشتريات أو حركة مخزون أو إهلاك تلقائي.','No purchase invoice, stock movement, or automatic depreciation.')}</p><button type="button" class="btn" id="aa-confirm" onclick="AC.aaConfirm()">${aaText('ترحيل القيد','Post acquisition')}</button></section>`;
+ },
+ async aaConfirm(){
+  if(!aaDraft)return;const x=aaDraft,a=aaInput(),form=aaCut();aaClearReview();
+  if(a.message||JSON.stringify(x.input)!==JSON.stringify(a))return aaServerStatus({state:'review_again'});
+  const p=await window.hsCloud.assetConfirm(x.proposal);
+  if(p.state==='saved'||form?.isConnected&&form===aaCut())aaServerStatus(p);
+ },
+ async aaCheck(){aaServerStatus(await window.hsCloud.assetConfirm());}
+});
+
+function aaRegister(){
+ if(!aaOn())return '';
+ const rows=aaRows().slice().sort((a,b)=>a.category.localeCompare(b.category,undefined,{numeric:true})||b.date.localeCompare(a.date)||a.name.localeCompare(b.name,'ar'));
+ if(!rows.length)return '';
+ const groups=new Map();for(const a of rows){if(!groups.has(a.category))groups.set(a.category,[]);groups.get(a.category).push(a);}
+ const h=a=>`<article><div><strong>${esc(a.name)}</strong><span>${esc(a.reference)}</span></div><div><strong><bdi>${m(a.cents/100)}</bdi></strong><small><bdi>${esc(a.date)}</bdi></small></div></article>`;
+ return `<section class="card aa-card" id="aa-register"><h3>${aaText('سجل الأصول الإدارية حسب الفئة','Administrative asset register by category')}</h3>${[...groups].map(([c,rs])=>`<h4>${aaLabel(c,rs[0].categoryName)}</h4><div class="aa-assets">${rs.map(h).join('')}</div>`).join('')}</section>`;
+}
+function aaDetailReport(end,prior,hasCurrent,hasPrior){
+ if(!aaOn())return '';
+ const groups=new Map();
+ for(const a of aaRows()){const x=groups.get(a.category)||[aaLabel(a.category,a.categoryName),0,0];if(a.date<=end)x[1]+=a.cents;if(a.date<=prior)x[2]+=a.cents;groups.set(a.category,x);}
+ const show=(c,available)=>available?'<bdi>'+m(c/100)+'</bdi>':aaText('غير متاح','Not available');
+ const rows=[...groups.values()].filter(r=>r[1]||r[2]);if(!rows.length)return '';
+ return '<section class="aa-note" id="aa-note"><h4>الأصول الثابتة الإدارية حسب الفئة</h4><p class="aa-hint">التفصيل ده داخل إجمالي الأصول الثابتة بالفعل. الأصول القديمة غير المصنفة بتفضل في إجماليها من غير تخمين فئاتها.</p>'+tbl(['فئة الأصل','<bdi>'+end+'</bdi>','<bdi>'+prior+'</bdi>'],rows.map(([n,c,p])=>[n,show(c,hasCurrent),show(p,hasPrior)]),['إجمالي الأصول الإدارية',show(sm(rows,r=>r[1]),hasCurrent),show(sm(rows,r=>r[2]),hasPrior)],[1,2])+'</section>';
+}
+
 function fap(){initCOA();const T=new Date(),rows=db.fa.slice().sort((x,y)=>new Date(y.date)-new Date(x.date)).map(a=>{const dp=sm(faSched(a,T),e=>e.amt),mo=r2(((+a.cost||0)-(+a.salvage||0))/Math.max(1,Math.round((+a.life||1)*12)));return[esc(a.name),D(a.date),m(a.cost),(+a.life||0)+" سنة",m(+a.salvage||0),m(mo),m(dp),m(r2(a.cost-dp)),`<button class="btn s r" onclick="AC.faDel(${a.id})">حذف</button>`]});
 const e=db.liveOpeningAdjustment, plan=window.HSAggregate.plan(e,db.legacyAssetItemization), legacy=plan?window.HSLegacyAssets.values(plan,window.HSLegacyAssets.through(e,T)):[], agBucket=window.HSAggregate.bucket(e,db.legacyAssetItemization,e?window.HSLegacyAssets.through(e,T):'');
 for(const x of legacy){const a=plan.assets.find(z=>z.key===x.key);rows.push([esc(x.name)+' · '+esc(x.key),a.acquiredOn,m(x.grossCents/100),a.remainingMonths+' شهر عند الافتتاح',m(a.residualCents/100),'من جدول الإهلاك',m(x.accumCents/100),m(x.bookCents/100),'<span>رصيد افتتاحي مراجع</span>']);}
 const tc=sm(db.fa,a=>+a.cost||0)+sm(legacy,a=>a.grossCents)/100,td_=sm(db.fa,a=>sm(faSched(a,T),e=>e.amt))+sm(legacy,a=>a.accumCents)/100;
-(document.getElementById("accsub")||$("#main")).innerHTML=`<div class="card"><h3>تسجيل أصل ثابت جديد</h3><div class="row"><label>اسم الأصل<input id="faN" placeholder="مثال: ثلاجة عرض"></label><label>تاريخ الشراء<input id="faD" type="date" value="${td()}"></label><label>التكلفة<input id="faC" type="number" step="0.01"></label><label>العمر الافتراضي (سنة)<input id="faL" type="number" step="0.5" value="5"></label><label>قيمة الخردة في الآخر<input id="faS" type="number" step="0.01" value="0"></label><label>الدفع من${sel("faM")}</label><button class="btn g" onclick="AC.faAdd()">حفظ الأصل</button></div><p style="font-size:13px;color:#5c6b7d;margin:6px 0 0">الأصل بيتسجل بتكلفته (مش مصروف)، والإهلاك بيتحسب تلقائي كل شهر بقيد (قسط ثابت) من شهر الشراء لحد ما العمر يخلص. بيظهر في الميزانية والأرباح والخسائر.</p></div>
+(document.getElementById("accsub")||$("#main")).innerHTML=`${aaForm()}${aaRegister()}<div class="card"><h3>تسجيل أصل ثابت جديد</h3><div class="row"><label>اسم الأصل<input id="faN" placeholder="مثال: ثلاجة عرض"></label><label>تاريخ الشراء<input id="faD" type="date" value="${td()}"></label><label>التكلفة<input id="faC" type="number" step="0.01"></label><label>العمر الافتراضي (سنة)<input id="faL" type="number" step="0.5" value="5"></label><label>قيمة الخردة في الآخر<input id="faS" type="number" step="0.01" value="0"></label><label>الدفع من${sel("faM")}</label><button class="btn g" onclick="AC.faAdd()">حفظ الأصل</button></div><p style="font-size:13px;color:#5c6b7d;margin:6px 0 0">الأصل بيتسجل بتكلفته (مش مصروف)، والإهلاك بيتحسب تلقائي كل شهر بقيد (قسط ثابت) من شهر الشراء لحد ما العمر يخلص. بيظهر في الميزانية والأرباح والخسائر.</p></div>
 <div class="card" style="margin-top:14px"><h3>سجل الأصول والإهلاك</h3>${agBucket?aggregateRegisterDisclosure(agBucket):''}${plan?'<p style="font-size:13px">'+HSL18('الأصول المرحلة للقراءة فقط. لو أصل محتاج تعديل أو استبعاد، راجع مستنداته الأول. ما تستخدمش الحذف أو قيد يومية بديل.','Imported opening assets are read-only. Review the source before correcting or retiring one. Do not replace it with a deletion or manual journal.')+'</p>':''}${rows.length?tbl(["الأصل","تاريخ الشراء","التكلفة","العمر","الخردة","إهلاك شهري","مجمع الإهلاك","القيمة الدفترية",""],rows,null,[2,4,5,6,7]):'<p style="color:#5c6b7d">مفيش أصول ثابتة متسجلة لسه.</p>'}${rows.length?`<p style="margin-top:8px"><b>إجمالي التكلفة:</b> ${m(tc)} &nbsp; <b>مجمع الإهلاك:</b> ${m(td_)} &nbsp; <b>القيمة الدفترية:</b> ${m(r2(tc-td_))}</p>`:""}</div>`;if(agBucket)mountAggregateItemization();}
 R.fap=fap;
 Object.assign(AC,{faAdd(){const n=$("#faN").value.trim(),c=+$("#faC").value,l=+$("#faL").value,sv=+$("#faS").value||0;if(!n)return alert("اكتب اسم الأصل");if(!(c>0))return alert("اكتب تكلفة الأصل");if(!(l>0&&l<=50))return alert("العمر الافتراضي لازم يكون من أقل من سنة لحد 50 سنة");if(sv<0||sv>=c)return alert("قيمة الخردة لازم تكون أقل من التكلفة");
@@ -3595,9 +3693,13 @@ X.nts=function(a,b){
  h+=empty(HSL18('الدفتر لا يفصل رصيد كل نوع في التاريخين ولا يعرض رصيد اضمحلال مستقل. الرقم المعروض هو الرصيد الدفتري كما هو، بعد أي تخفيض سُجّل مباشرةً، ولا يُخصم مرة أخرى.','The ledger does not break down the balance by type at either date or show a separately tracked impairment balance. The displayed balance already reflects any directly posted write-down and is not deducted again.'));
  if(company1)h+=empty(HSL18('لطريقة عرض معادلة تكلفة المبيعات، افتح إيضاح تكلفة المبيعات ومجمل الربح.','For the cost-of-sales formula, open the cost of sales and gross profit note.')+' '+fsNoteCell('cost'));
  n++;h+=nt(n,HSL18('الأصول الثابتة','Fixed assets'),'fixed');
+ var acNow=sm(aaRows().filter(z=>z.date<=b),z=>z.cents)/100,acPrior=sm(aaRows().filter(z=>z.date<=ref),z=>z.cents)/100;
  var fa=r2(net(oB,"1510")),ad=-r2(net(oB,"1590")),depP=r2(net(oP,"5300"));
+ if(aaOn()&&aaRows().length)h+='<h4>'+HSL18('الأصول الثابتة المسجلة سابقاً','Previously recorded fixed assets')+'</h4>';
  if(hasCurrent||hasRef)h+=comparative([[HSL18('التكلفة المسجلة','Recorded cost'),fa,r2(net(oRef,"1510"))],[HSL18('مجمع الإهلاك (يُخصم)','Less: accumulated depreciation'),-ad,r2(net(oRef,"1590"))]],[HSL18('صافي القيمة الدفترية','Net book value'),r2(fa-ad),r2(net(oRef,"1510")+net(oRef,"1590"))]);
- h+=empty(HSL18('سجل الأصول الحالي لا يحفظ فئة الأصل، والقيود لا تحدد الاستبعاد بشكل منفصل. لذلك يظهر الإجمالي فقط، ولا تُسمى تخفيضات الحساب استبعادات.','The current asset register does not store asset classes, and entries do not separately identify disposals. Totals are shown; account decreases are not labeled as disposals.'));
+ const aaReport=aaDetailReport(b,ref,hasCurrent,hasRef);
+ if(aaReport){h+=aaReport;if(hasCurrent||hasRef)h+=comparative([[HSL18('صافي الأصول الثابتة المسجلة سابقاً','Previous fixed assets, net'),r2(fa-ad),r2(net(oRef,'1510')+net(oRef,'1590'))],[HSL18('الأصول الإدارية المصنفة','Classified administrative assets'),acNow,acPrior]],[HSL18('إجمالي صافي الأصول الثابتة','Total net fixed assets'),r2(fa-ad+acNow),r2(net(oRef,'1510')+net(oRef,'1590')+acPrior)]);}
+ h+=empty(HSL18('الأصول المسجلة سابقاً من غير فئة تفضل ظاهرة كإجمالي. تخفيضات الحساب لا تُعرض كاستبعادات من غير مستند.','Previously recorded assets without a category remain shown as a total. Account decreases are not shown as disposals without a supporting record.'));
  var fa0=r2(net(o0,"1510")),ad0=-r2(net(o0,"1590")),faP=oP["1510"]||{dr:0,cr:0},adP=oP["1590"]||{dr:0,cr:0};
  var legacyOpening=db.liveOpeningAdjustment?.native?.legacyAssets||db.liveOpeningAdjustment?.native?.legacyAssetBucket,legacyHere=legacyOpening&&legacyOpening.asOf>=a&&legacyOpening.asOf<=b,carryCost=legacyHere?legacyOpening.grossCents/100:0,carryAccum=legacyHere?legacyOpening.accumCents/100:0;
  if([fa,ad,fa0,ad0,faP.dr,faP.cr,adP.dr,adP.cr,depP].some(function(v){return Math.abs(v)>0.004})){
@@ -4390,7 +4492,7 @@ function A(a,e){try{return window.HSL?HSL(a,e):a}catch(x){return a}}
 function demo(){return !!window.HS_DEMO}
 function gh(k){return Storage.prototype.getItem.call(LS,k)}
 function hh(s){s=s||"";var x=5381;for(var i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))|0;return s.length+":"+x}
-function call(path,opt){opt=opt||{};if(window.hsClientVersionBlocked?.()&&!/^(GET|HEAD)$/i.test(opt.method||"GET"))return Promise.resolve({ok:false,error:"update_required",http:426,message:A("لازم تحدّث حساب وان قبل الحفظ","Update HesabOne before saving")});var h={"content-type":"application/json","x-device":devId(),"x-hs-books":"7"};var t=opt.tok||gh(K.tok);if(t&&!opt.anon)h.authorization="Bearer "+t;
+function call(path,opt){opt=opt||{};if(window.hsClientVersionBlocked?.()&&!/^(GET|HEAD)$/i.test(opt.method||"GET"))return Promise.resolve({ok:false,error:"update_required",http:426,message:A("لازم تحدّث حساب وان قبل الحفظ","Update HesabOne before saving")});var h={"content-type":"application/json","x-device":devId(),"x-hs-books":"7"};if(aaLocal()){h["x-hs-admin-assets"]="admin-asset-1";}var t=opt.tok||gh(K.tok);if(t&&!opt.anon)h.authorization="Bearer "+t;
  return fetch(API+path,{method:opt.method||"GET",headers:h,signal:opt.signal,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){return r.json().then(function(j){j.http=r.status;return j})}).catch(function(){return {ok:false,error:"net",message:A("مفيش اتصال بالإنترنت أو السيرفر مش بيرد","No internet connection or the server is not responding")}})}
 function connected(){return !demo()&&!!gh(K.tok)&&gh(K.on)=="1"}
 /* cloud-only logout: save pending changes, drop the cloud session and return to the landing page. No local login screen. */
@@ -4968,6 +5070,80 @@ window.hsCloud.savePartyReview=async(kind,req,version)=>{
   try{LS.setItem('shopdb_bak_before_cloud',original);LS.setItem('shopdb',saved.data);setSync(saved.version,saved.data);return {...r,refresh:false};}
   catch{return {...r,refresh:true};}
  }finally{busy=false;}
+};
+
+// Loopback transport for an isolated test Worker, never enabled on production.
+const aaLocal=()=>(location.protocol==='https:'&&location.hostname==='hesabone.com')&&API==='https://hesabone-api.hesabone.workers.dev';
+const aaActor=()=>aaLocal()&&connected()&&!gated&&!lockReason()&&navigator.onLine&&!window.hsClientVersionBlocked?.()&&window.BAS_me?.()?.admin===true&&window.hsTokRole?.()!=='staff'&&String(tokSub()||'');
+const aaPendingName=()=>aaActor()?'hs_pending_admin_asset_1_'+encodeURIComponent(aaActor()+':'+devId()):'';
+const aaPendingGet=()=>{const k=aaPendingName();if(!k)return null;const text=gh(k);if(!text)return null;try{const p=JSON.parse(text);return typeof p.key==='string'&&Number.isSafeInteger(p.base)&&p.expected?{store:k,...p}:{invalid:true};}catch{return {invalid:true};}};
+const aaApi=(path,opt={})=>call(path,{...opt,signal:AbortSignal.timeout(12000)});
+let aaCapabilityKey='',aaCapability=undefined,aaCapabilityRequest=false;
+window.hsCloud.assetCapability=(refresh)=>{
+ const scope=aaActor();if(!scope)return null;
+ const key=scope+':'+gh(K.ver)+':'+gh(K.tok);
+ if(key!==aaCapabilityKey){aaCapabilityKey=key;aaCapability=undefined;aaCapabilityRequest=false;}
+ if(aaCapability!==undefined)return aaCapability;
+ if(!aaCapabilityRequest){aaCapabilityRequest=true;
+  aaApi('/api/admin-asset-capability').then(res=>{
+   if(aaCapabilityKey!==key)return;
+   aaCapability=(res.ok&&res.eligible&&/^\d{4}-\d{2}-\d{2}$/.test(res.bookDay||''))?{day:res.bookDay}:null;
+   if(typeof refresh==='function')refresh();
+  }).catch(()=>{if(aaCapabilityKey===key)aaCapability=null;});
+ }
+ return null;
+};
+window.hsCloud.assetPending=()=>!!aaPendingGet();
+window.hsCloud.assetReview=async a=>{
+ if(!aaActor()||busy||aaPendingGet())return {ok:false,state:'blocked'};
+ const token=gh(K.tok),base=+gh(K.ver),before=gh('shopdb');
+ if(!base||!before||hh(before)!==gh(K.hash))return {ok:false,state:'sync_required'};
+ const draft={baseVersion:base,name:a.name,category:a.category,funding:a.funding,date:a.date,reference:a.reference,cents:a.cents};
+ const r=await aaApi('/api/admin-asset-review',{method:'POST',body:{draft}});
+ if(gh(K.tok)!==token||!aaActor()||gh('shopdb')!==before||+gh(K.ver)!==base||!r.ok)return {ok:false,state:'review_unavailable',error:r.error};
+ const e=r.review?.expected,legs=r.review?.lines;
+ if(!e||JSON.stringify([e.name,e.category,e.funding,e.date,e.reference,e.cents])!==JSON.stringify([a.name,a.category,a.funding,a.date,a.reference,a.cents])||r.review.scope?.baseVersion!==base||JSON.stringify(legs)!==JSON.stringify([{account:e.category,debitCents:e.cents,creditCents:0},{account:e.funding,debitCents:0,creditCents:e.cents}]))return {ok:false,state:'review_mismatch'};
+ return {ok:true,draft,review:r.review,digest:r.digest,ticket:r.ticket};
+};
+window.hsCloud.assetConfirm=async (proposal=null)=>{
+ if(!aaActor()||busy)return {state:'blocked'};
+ const token=gh(K.tok),before=gh('shopdb'),current=+gh(K.ver),same=()=>aaActor()&&gh(K.tok)===token;
+ if(!before||!current||hh(before)!==gh(K.hash))return {state:'sync_required'};
+ let p=aaPendingGet();if(p?.invalid)return {state:'pending'};
+ if(proposal&&p)return {state:'pending'};
+ if(!proposal&&!p)return {state:'nothing_to_check'};
+ if(proposal){
+  if(!crypto.randomUUID||proposal.review?.scope?.baseVersion!==current)return {state:'sync_required'};
+  p={key:crypto.randomUUID(),base:current,expected:proposal.review.expected,store:aaPendingName()};
+  try{LS.setItem(p.store,JSON.stringify({key:p.key,base:p.base,expected:p.expected}));}catch{return {state:'blocked'};}
+ }
+ const owned=()=>same()&&aaPendingGet()?.key===p.key;
+ const record=r=>r&&r.key===p.key&&r.version===p.base+1&&JSON.stringify(r.record)===JSON.stringify({...p.expected,id:p.key});
+ busy=true;
+ try{
+  if(proposal){
+   const wrote=await aaApi('/api/admin-asset-post',{method:'POST',body:{...proposal,key:p.key,confirmed:true}});
+   if(!owned())return {state:'pending'};
+   if(!wrote.ok){
+     if(['asset_stale_review','asset_review_expired','asset_review_mismatch','asset_reference_already_used','asset_confirmation_required'].includes(wrote.error)){
+      const look=await aaApi('/api/admin-asset-receipt',{method:'POST',body:{key:p.key}});
+      if(owned()&&look.ok&&look.found===false){LS.removeItem(p.store);return {state:'review_again',error:wrote.error};}
+     }
+     return {state:'pending'};
+   }
+   if(!record(wrote.receipt))return {state:'pending'};
+  }
+  const check=await aaApi('/api/admin-asset-receipt',{method:'POST',body:{key:p.key}});
+  if(!owned()||!check.ok)return {state:'pending'};
+  const r=await aaApi('/api/data');
+  if(!owned()||!r.ok||!r.data||!Number.isSafeInteger(r.version))return {state:'pending'};
+  const snap=JSON.parse(r.data), stored=(snap.adminAssets||[]).filter(a=>a.id===p.key);
+  if(!check.found&&stored.length===0&&r.version>=p.base){if(r.version>p.base){LS.removeItem(p.store);return {state:'review_again'};}return {state:'pending'};}
+  if(!record(check.receipt)||stored.length!==1||JSON.stringify(stored[0])!==JSON.stringify(check.receipt.record)||r.version<check.receipt.version)return {state:'pending'};
+  if(gh('shopdb')!==before||+gh(K.ver)!==current)return {state:'saved_refresh_needed'};
+  LS.setItem('shopdb',r.data);setSync(r.version,r.data);LS.removeItem(p.store);
+  return {state:'saved',snapshot:snap,receipt:check.receipt};
+ }catch{return {state:'pending'};}finally{busy=false;}
 };
 
 window.hesabOneAiCloud=async function(path,payload){if(!connected()||gated||lockReason()||!window.BAS_me?.().admin||window.hsTokRole?.()==='staff')return {ok:false,error:'not_available'};if(!['status','ask','summary'].includes(path))return {ok:false,error:'not_available'};const token=gh(K.tok);if(['ask','summary'].includes(path)&&hh(gh('shopdb')||'')!==gh(K.hash))return {ok:false,error:'sync_required'};if(String(tokSub())!=='13'||location.origin!=='https://hesabone.com')return {ok:false,error:'not_available'};const res=await fetch('https://hesabone-ai-preview.hesabone.workers.dev/api/hesabone-ai/'+path,{method:path==='status'?'GET':'POST',credentials:'omit',cache:'no-store',headers:{'content-type':'application/json',authorization:'Bearer '+token,'x-device':devId()},body:path==='status'?undefined:JSON.stringify({...payload,version:Number(gh(K.ver)||0)}),signal:AbortSignal.timeout(10000)});const result=await res.json();if(token!==gh(K.tok)||!connected()||gated)return {ok:false,error:'not_available'};return result;};
@@ -6637,6 +6813,15 @@ const quoteRender=R.quotes;R.quotes=function(){const result=quoteRender.apply(th
  #main .card:has(#sc) #hs-pos-customer-panel input{padding-inline:7px}
 }
 </style>
+<script data-admin-asset-visibility>
+queueMicrotask(()=>{
+ function wrap(key){const prior=R[key];R[key]=function(...args){
+  if(!window.hsAssetReaderRestricted?.())return prior.apply(this,args);
+  const h=document.createElement('section');h.className='card aa-card';h.textContent=(window.HSL18||((ar)=>ar))('الصفحة دي فيها أرقام محاسبية مش كاملة بصلاحية المستخدم الحالية. راجع صاحب الحساب لعرض الأرقام كاملة.','Your role cannot view all entries used on this page. Ask the account owner for the complete figures.');document.querySelector('#main').replaceChildren(h);
+ };}
+ ['rpt','acc','dash','bnk'].forEach(wrap);
+});
+</script>
 </body></html>
 
 <script>
