@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798042266";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798043915";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -7315,6 +7315,13 @@ const failure=(j)=>j?.error==='stale'?t('البيانات اتغيرت. ارجع
  j?.error==='bad_input'||j?.error==='conflict'?t('افتح الملف من جديد وحاول الحفظ تاني.','Reopen the profile and try saving again.'):
  t('تعذر التأكد. لو حفظت، اضغط حفظ تاني من غير تغيير للتأكد من نفس العملية.','Could not confirm. If you submitted a save, retry without changing the form to check the same operation.');
 const amountK=['bonus','overtime','otherDeduction','advanceDeduction'];
+function hrDownloadCsv(isActive,name,headers,rows){
+ if(!isActive()||!rows.length)return;
+ const cell=(v)=>{let s=String(v??'');if(typeof v==='string'&&/^[\s\u200b\uFEFF]*[=+@-]/u.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+ const blob=new Blob(['\uFEFF'+[headers,...rows].map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
+ const href=URL.createObjectURL(blob),a=el('a');a.href=href;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),3000);
+}
+
 function reset(title,sub){const h=document.querySelector('#main');section=el('article');section.id='hs-staff';section.setAttribute('translate','no');const hero=el('div','','hr-hero');hero.append(el('h2',title),el('p',sub,'hr-note'));section.append(hero);h.replaceChildren(section);return section;}
 function stamp(root){let id=++serial;return()=>can()&&id===serial&&root.isConnected;}
 const trial=()=>t('تجربة ببيانات وهمية فقط. بلاش أرقام هوية أو بيانات بنكية أو مستندات حقيقية.','Demo only. Use fictional data. Do not enter real identity numbers, bank details or documents.');
@@ -7357,6 +7364,7 @@ async function pay(root,active,market,person,viewTab){const f=person.fields,id=p
  let j;try{j=await api('payroll',market,{id});}catch{}if(!active())return;if(!j?.ok){msg(status,failure(j));return;}msg(status,'');
  const drafts=j.drafts;if(viewTab==='account'){
   const pane=el('section','','hr-card');pane.append(el('h3',t('مسودات الفترات','Draft periods')));
+  if(drafts.length)pane.append(button(t('تنزيل مسودات الرواتب المعروضة (CSV)','Download displayed payroll drafts (CSV)'),()=>hrDownloadCsv(active,'demo-payroll-drafts-'+market.toLowerCase()+'.csv',[t('النوع','Type'),t('السوق','Market'),t('العملة','Currency'),lab('code'),t('الفترة','Period'),lab('gross'),lab('deductions'),lab('net')],drafts.map(x=>[t('مسودة فقط','Draft only'),t(...markets[market]),c,f.code,x.period,x.draft.gross/100,x.draft.deductions/100,x.draft.net/100]))));
   if(!drafts.length)pane.append(el('p',t('مفيش مسودات للموظف لسه. مفيش حركة مالية مسجلة من هنا.','No drafts yet. No financial movement is posted from this screen.')));
   for(const line of drafts){const q=el('div','','hr-log');q.append(el('p',line.period+' · '+t('مسودة فقط','Draft only')),el('p',lab('gross')+' '+format(line.draft.gross,market)+' · '+lab('deductions')+' '+format(line.draft.deductions,market)),el('p',lab('net')+' '+format(line.draft.net,market),'hr-tot'));pane.append(q);}root.append(pane);return;
  }
