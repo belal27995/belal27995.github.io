@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798043915";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798048269";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -7322,6 +7322,65 @@ function hrDownloadCsv(isActive,name,headers,rows){
  const href=URL.createObjectURL(blob),a=el('a');a.href=href;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),3000);
 }
 
+function hrDownloadStatementPdf(active,button,status,market,f,drafts){
+ if(!active()||!drafts.length||button.disabled)return;
+ button.disabled=true;msg(status,'');
+ try{
+  const rtl=!en(),w=1190,h=1684,limit=22,n=Math.ceil(drafts.length/limit),images=[];
+  const number=new Intl.NumberFormat(rtl?'ar-EG':'en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+  for(let page=0;page<n;page++){
+   const paper=el('canvas');paper.width=w;paper.height=h;
+   const ctx=paper.getContext('2d',{alpha:false});if(!ctx)throw Error('canvas');
+   const box=(x,y,a,b,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,a,b);};
+   const print=(value,x,y,size,weight=400,color='#172940',dir=rtl?'rtl':'ltr',align=rtl?'right':'left',max=1014)=>{
+    ctx.fillStyle=color;ctx.direction=dir;ctx.textAlign=align;ctx.textBaseline='middle';ctx.font=weight+' '+size+'px Cairo,Tahoma,Arial,system-ui,sans-serif';
+    for(let next=size;next>17&&ctx.measureText(String(value)).width>max;next--)ctx.font=weight+' '+(next-1)+'px Cairo,Tahoma,Arial,system-ui,sans-serif';
+    ctx.fillText(String(value),x,y,max);
+   };
+   const corner=rtl?1110:80, other=rtl?80:1110;
+   box(0,0,w,h,'#fff');box(80,70,1030,6,'#12647b');
+   print('HesabOne',corner,120,24,700,'#12647b','ltr');
+   print(t('كشف حساب الموظف','Employee statement'),corner,175,48,700);
+   print(t('مسودات رواتب محفوظة · الحساب التجريبي','Saved payroll drafts · Demo account'),corner,232,26,700,'#295172');
+   box(80,274,1030,122,'#eff5f8');
+   print(lab('code'),rtl?1088:102,307,22,700,'#295172');
+   print(f.code,rtl?1088:102,343,30,700,'#172940','ltr',rtl?'right':'left',430);
+   print(t(...markets[market]),rtl?540:650,307,22,700,'#295172',rtl?'rtl':'ltr',rtl?'right':'left',410);
+   print(currency(market),rtl?540:650,343,30,700,'#172940','ltr',rtl?'right':'left',410);
+   const x=rtl?[975,715,450,192]:[215,475,740,998];
+   box(80,418,1030,48,'#173c58');
+   [t('الفترة','Period'),lab('gross'),lab('deductions'),lab('net')].forEach((v,i)=>print(v,x[i],443,25,700,'#fff',rtl?'rtl':'ltr','center',225));
+   for(const [i,row] of drafts.slice(page*limit,(page+1)*limit).entries()){
+    const y=466+i*47;box(80,y,1030,47,i%2?'#eff5f8':'#f9fbfc');
+    const d=row.draft;[row.period,number.format(d.gross/100),number.format(d.deductions/100),number.format(d.net/100)].forEach((v,j)=>print(v,x[j],y+24,26,j===3?700:400,'#172940','ltr','center',225));
+   }
+   box(80,1530,1030,2,'#d5e0e9');
+   print(t('مسودات فقط. لا تثبت صرف الراتب أو تسجيله محاسبياً.','Draft only. Not proof of payment or accounting posting.'),corner,1570,24,700,'#295172');
+   print((page+1)+' / '+n,other,1624,22,600,'#295172','ltr',rtl?'left':'right');
+   const data=paper.toDataURL('image/jpeg',0.94);if(!data.startsWith('data:image/jpeg;base64,'))throw Error('image');
+   images.push(Uint8Array.from(atob(data.slice(23)),ch=>ch.charCodeAt(0)));paper.width=1;paper.height=1;
+  }
+  const bytes=new TextEncoder(),parts=[],offsets=[0];let pos=0;
+  const emit=x=>{const a=typeof x==='string'?bytes.encode(x):x;parts.push(a);pos+=a.length;};
+  const obj=(id,value)=>{offsets[id]=pos;emit(id+' 0 obj\n');for(const x of [].concat(value))emit(x);emit('\nendobj\n');};
+  emit('%PDF-1.4\n%\u00c2\u00a5\u00c3\u00a9\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Count '+n+' /Kids ['+images.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
+  for(const [i,image] of images.entries()){
+   const id=3+i*3, stream='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+   obj(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>');
+   obj(id+1,['<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+image.length+' >>\nstream\n',image,'\nendstream']);
+   obj(id+2,['<< /Length '+stream.length+' >>\nstream\n',stream,'endstream']);
+  }
+  const xref=pos;emit('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(const offset of offsets.slice(1))emit(String(offset).padStart(10,'0')+' 00000 n \n');
+  emit('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  if(!active())return;
+  const href=URL.createObjectURL(new Blob(parts,{type:'application/pdf'})),link=el('a');link.href=href;link.download='demo-payroll-drafts-'+market.toLowerCase()+'.pdf';
+  document.body.append(link);try{link.click();}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);}
+ }catch{if(active())msg(status,t('تعذر تنزيل PDF. جرّب تاني، أو نزّل CSV.','Could not download the PDF. Try again or download the CSV.'));}
+ finally{button.disabled=false;}
+}
+
 function reset(title,sub){const h=document.querySelector('#main');section=el('article');section.id='hs-staff';section.setAttribute('translate','no');const hero=el('div','','hr-hero');hero.append(el('h2',title),el('p',sub,'hr-note'));section.append(hero);h.replaceChildren(section);return section;}
 function stamp(root){let id=++serial;return()=>can()&&id===serial&&root.isConnected;}
 const trial=()=>t('تجربة ببيانات وهمية فقط. بلاش أرقام هوية أو بيانات بنكية أو مستندات حقيقية.','Demo only. Use fictional data. Do not enter real identity numbers, bank details or documents.');
@@ -7364,7 +7423,11 @@ async function pay(root,active,market,person,viewTab){const f=person.fields,id=p
  let j;try{j=await api('payroll',market,{id});}catch{}if(!active())return;if(!j?.ok){msg(status,failure(j));return;}msg(status,'');
  const drafts=j.drafts;if(viewTab==='account'){
   const pane=el('section','','hr-card');pane.append(el('h3',t('مسودات الفترات','Draft periods')));
-  if(drafts.length)pane.append(button(t('تنزيل مسودات الرواتب المعروضة (CSV)','Download displayed payroll drafts (CSV)'),()=>hrDownloadCsv(active,'demo-payroll-drafts-'+market.toLowerCase()+'.csv',[t('النوع','Type'),t('السوق','Market'),t('العملة','Currency'),lab('code'),t('الفترة','Period'),lab('gross'),lab('deductions'),lab('net')],drafts.map(x=>[t('مسودة فقط','Draft only'),t(...markets[market]),c,f.code,x.period,x.draft.gross/100,x.draft.deductions/100,x.draft.net/100]))));
+  if(drafts.length){const downloads=el('div','','hr-actions');
+   const csv=button(t('تنزيل CSV','Download CSV'),()=>hrDownloadCsv(active,'demo-payroll-drafts-'+market.toLowerCase()+'.csv',[t('النوع','Type'),t('السوق','Market'),t('العملة','Currency'),lab('code'),t('الفترة','Period'),lab('gross'),lab('deductions'),lab('net')],drafts.map(x=>[t('مسودة فقط','Draft only'),t(...markets[market]),c,f.code,x.period,x.draft.gross/100,x.draft.deductions/100,x.draft.net/100])));
+   const csvLabel=t('تنزيل مسودات الرواتب المعروضة (CSV)','Download displayed payroll drafts (CSV)');csv.setAttribute('aria-label',csvLabel);csv.title=csvLabel;downloads.append(csv);
+   const pdf=button(t('تنزيل PDF','Download PDF'),()=>hrDownloadStatementPdf(active,pdf,status,market,f,drafts));downloads.append(pdf);pane.append(downloads);
+  }
   if(!drafts.length)pane.append(el('p',t('مفيش مسودات للموظف لسه. مفيش حركة مالية مسجلة من هنا.','No drafts yet. No financial movement is posted from this screen.')));
   for(const line of drafts){const q=el('div','','hr-log');q.append(el('p',line.period+' · '+t('مسودة فقط','Draft only')),el('p',lab('gross')+' '+format(line.draft.gross,market)+' · '+lab('deductions')+' '+format(line.draft.deductions,market)),el('p',lab('net')+' '+format(line.draft.net,market),'hr-tot'));pane.append(q);}root.append(pane);return;
  }
