@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798006650";window.HS_MIN_BUILD="1798006650";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798007150";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -956,8 +956,8 @@ if(!window._scanWedge){window._scanWedge=1;document.addEventListener("keydown",e
 $("#sc").addEventListener("change",e=>{const v=e.target.value.trim();if(v&&db.products.some(x=>String(x.code)==v))addSc(v)});
 cartR()};
 function cuCh(){const c=db.customers.find(x=>x.id==$("#cu").value);if(c){$("#cn").value=c.name;if(c.phone)$("#cph2").value=c.phone}cartR()}
-function hsDiscardQuoteDraft(){if(!hsQuoteDraft||!confirm(HSL('تلغي مسودة البيع دي؟ عرض السعر المحفوظ هيفضل موجود.','Discard this sale draft? The saved quotation will stay.')))return;hsQuoteDraft=null;cart=[];R.pos();}
-function hsQuoteDraftLabel(){return !hsQuoteDraft?'':'<div class="hp-summary"><b>'+HSL('مسودة من عرض السعر ','Draft from quotation ')+esc(hsQuoteDraft.record.no)+'</b> <button class="btn s" type="button" onclick="hsDiscardQuoteDraft()">'+HSL('إلغاء المسودة','Discard draft')+'</button></div>';}
+function hsDiscardQuoteDraft(){if((!hsQuoteDraft&&!hsRestoredQuoteMissing)||!confirm(HSL('تلغي مسودة البيع دي؟ عرض السعر المحفوظ هيفضل موجود.','Discard this sale draft? The saved quotation will stay.')))return;hsQuoteDraft=null;hsRestoredQuoteMissing=false;cart=[];R.pos();}
+function hsQuoteDraftLabel(){return hsRestoredQuoteMissing?HSL('عرض السعر اتغير.','Quotation changed.')+'<button type="button" class="btn s" onclick="hsDiscardQuoteDraft()">'+HSL('إلغاء المسودة','Discard draft')+'</button>':!hsQuoteDraft?'':'<div class="hp-summary"><b>'+HSL('مسودة من عرض السعر ','Draft from quotation ')+esc(hsQuoteDraft.record.no)+'</b> <button class="btn s" type="button" onclick="hsDiscardQuoteDraft()">'+HSL('إلغاء المسودة','Discard draft')+'</button></div>';}
 // Same signed half-cent policy as the posting ledger, expressed in integer cents.
 function hsPostedCents(n){n=Number(n);if(!Number.isFinite(n))return NaN;return Math.round((n+(n<0?-1:1)*1e-9)*100);}
 function hsSaleAmounts(lines,rate){
@@ -1125,13 +1125,116 @@ const FULL=["cash","visa","instapay","wallet"],PMN={cash:"نقدي",visa:"فيز
 const hsFullyPaid=k=>FULL.includes(k)||!!hsNamedWallet(k);
 const pmName=s=>PMN[s.pm||"cash"]||hsNamedWallet(s.pm)?.name||(String(s.pm||'').startsWith('b:')?HSL('محفظة '+String(s.pm).slice(2),'Wallet '+String(s.pm).slice(2)):"نقدي");
 function paidNow(t){const k=$("#pm2").value;return hsFullyPaid(k)?t.total:k=="credit"?0:Math.min(Math.max(hsPostedCents(+$("#pd").value||0)/100,0),t.total)}
-function checkout(){if(!cart.length)return;
+// Pure sale inventory preflight for the current stocked catalog model.
+function stockPlan(lines,products,units){
+ const needed=new Map(), out=new Map();
+ const bad=(reason,item={})=>({ok:false,reason,...item});
+ for(const line of lines){
+  const key=String(line.code??''),qty=Number(line.qty);
+  if(!key||!Number.isFinite(qty)||qty<=0)return bad('unavailable',{name:line.name??key});
+  const found=needed.get(key)||{key,name:line.name??key,qty:0,lines:[]};
+  found.qty+=qty;found.lines.push(line);needed.set(key,found);
+ }
+ for(const item of needed.values()){
+  const {key}=item,found=products.filter(p=>String(p.code)===key);
+  if(found.length!==1||!Number.isFinite(item.qty))return bad('unavailable',item);
+  const p=found[0],name=p.name??item.name,base={key,name,qty:item.qty};
+  if(p.ser){
+   const active=new Map();for(const u of units)if(String(u.p)===key&&u.st===0){const s=String(u.s??'');active.set(s,(active.get(s)||0)+1);}
+   const selected=new Set();
+   for(const l of item.lines){const serial=String(l.ser??'');if(Number(l.qty)!==1||!serial||active.get(serial)!==1||selected.has(serial))return bad('serial',{...base,available:active.size});selected.add(serial);}
+   continue; // Keep existing serial updates and their stock sync.
+  }
+  if(item.lines.some(l=>l.ser))return bad('unavailable',base);
+  const available=p.stock;
+  if(typeof available!=='number'||!Number.isFinite(available))return bad('unavailable',base);
+  const residual=available-item.qty;
+  // Suppress a representational residue such as 0.3 - (0.1 + 0.2), never spend zero stock.
+  const epsilon=Math.max(Math.abs(available),Math.abs(item.qty))*Number.EPSILON*2;
+  if(available<=0||residual < -epsilon)return bad('insufficient',{...base,available:Math.max(0,available)});
+  out.set(p,Math.max(0,residual));
+ }
+ return {ok:true,out};
+}
+function hsSalePrepare(source,request){
+ const b=JSON.parse(JSON.stringify(source)),s=JSON.parse(JSON.stringify(request.sale));
+ if(!b.settings||b.settings.cur!==request.currency||!Array.isArray(b.sales)||!Array.isArray(b.products)||!Number.isSafeInteger(b.seq)||b.seq<1||[...b.sales,...(b.vsales||[])].some(x=>x.no==b.seq||x.checkoutRef===request.key))return {ok:false,state:'invalid'};
+ if(s.cid!==null&&!(b.customers||[]).some(c=>c.id==s.cid))return {ok:false,state:'customer'};
+ const pDate=new Date(s.date),zone=b.liveOpeningAdjustment?.zone;
+ const today=zone?pDate.toLocaleDateString('en-CA',{timeZone:zone}):pDate.toLocaleDateString('en-CA');
+ if(b.settings.lockTo&&today<=b.settings.lockTo)return {ok:false,state:'locked'};
+ const inventory=stockPlan(s.lines,b.products,b.units||[]);if(!inventory.ok)return {ok:false,state:'stock',inventory};
+ const qs=s.quoteId?(b.quotes||[]).filter(x=>x.id===s.quoteId):[];
+ if(s.quoteId&&(qs.length!==1||qs[0].conv||JSON.stringify(qs[0])!==request.quote))return {ok:false,state:'quote'};
+ s.no=b.seq++;s.checkoutRef=request.key;
+ for(const [p,x] of inventory.out)p.stock=x;
+ const codes=new Set();
+ for(const l of s.lines)if(l.ser){const u=(b.units||[]).find(x=>x.st===0&&String(x.p)===String(l.code)&&x.s===l.ser);if(!u)return {ok:false,state:'stock',inventory:{reason:'serial',name:l.name}};u.st=1;u.sn=s.no;u.sd=s.date;codes.add(String(l.code));}
+ for(const k of codes){const p=b.products.find(x=>String(x.code)===k),remaining=(b.units||[]).filter(u=>String(u.p)===k&&u.st===0);p.stock=remaining.length;if(remaining.length)p.cost=remaining.reduce((n,u)=>n+(+u.cost||0),0)/remaining.length;}
+ b.sales.push(s);if(qs[0]){qs[0].conv=true;qs[0].saleNo=s.no;}
+ return {ok:true,snapshot:b,saved:s};
+}
+let hsSaleCommitBusy=false;
+function hsSaleWarn(text){const root=$('#cart');if(!root)return;let o=$('#hs-sale-post-result');if(!o){o=document.createElement('p');o.id='hs-sale-post-result';o.className='rn';o.setAttribute('role','alert');o.tabIndex=-1;const button=root.querySelector('button[onclick="checkout()"]');if(button)button.before(o);else root.append(o);}o.textContent=text;o.focus();}
+function hsSaleStatus(r){const key=r?.state,L=HSL;
+ if(key==='stock'){const s=r.inventory,n=s.name||'';return s.reason==='insufficient'?L('الرصيد مش كفاية لـ «'+n+'». المطلوب '+s.qty+' والمتاح '+s.available+'. عدّل الكمية وكمل نفس الفاتورة.','Not enough stock for “'+n+'”. Requested '+s.qty+', available '+s.available+'. Adjust the quantity in this invoice.'):s.reason==='serial'?L('السيريال لـ «'+n+'» مش متاح أو اتكرر. اختار قطعة موجودة.','A serial for “'+n+'” is unavailable or duplicated. Choose a unit in stock.'):L('ما قدرناش نتأكد من رصيد «'+n+'». الفاتورة لسه مفتوحة.','Could not verify stock for “'+n+'”. The invoice is still open.');}
+ return ({stale:L('بيانات المخزن اتغيرت. راجع الرصيد والفاتورة المفتوحة قبل الحفظ تاني.','The stock data changed. Review the stock and open invoice before saving again.'),pending:L('الحفظ لسه ما اتأكدش. اضغط تحقق من الحفظ السابق، مش لازم تدخل الفاتورة من جديد.','The save is unconfirmed. Check the previous save instead of entering the sale again.'),offline:L('مفيش اتصال مؤكد بالمخزن. وصل النت وسيب الفاتورة مفتوحة.','The stock connection is unavailable. Reconnect and keep this invoice open.'),dirty:L('المزامنة شغالة أو في تغييرات لسه ما اتحفظتش. سيب الفاتورة مفتوحة وحاول تاني بعد المزامنة.','Sync is in progress or there are unsaved changes. Keep this invoice open and try again after syncing.'),customer:L('حساب العميل اتغير. راجع اسم العميل قبل الحفظ.','The customer record changed. Review the customer before saving.'),quote:L('عرض السعر اتغير. المسودة لسه موجودة؛ راجع العرض قبل ما تكمل.','The quotation changed. The draft is still open; review the quotation first.'),locked:L('الفترة المحاسبية مقفولة. الفاتورة ما اتحفظتش.','The accounting period is closed. The invoice was not saved.'),voided:L('تم التحقق: الفاتورة محفوظة واتلغت. ما اتطبعتش.','Verified: the invoice was saved and later voided. It was not printed.'),rejected:L('السيرفر رفض الحفظ. مفيش فاتورة مطبوعة والمسودة لسه موجودة.','The server rejected the save. Nothing printed, and the draft is still open.')})[key]||L('الحفظ ما اتأكدش. الفاتورة لسه موجودة.','The save was not confirmed. Your invoice is still open.');
+}
+function hsAcceptSaleSnapshot(snapshot){
+ const original=hsQuoteDraft;db=snapshot;db.settings={...D0.settings,...db.settings};for(const k of ['customers','suppliers','payments','returns'])db[k]=db[k]||[];db.cseq=db.cseq||1;db.rseq=db.rseq||1;db.supseq=db.supseq||1;hsPartyChanged();
+ if(original){const q=db.quotes?.find(x=>x.id===original.record.id);if(q&&JSON.stringify(q)===JSON.stringify(original.record))hsQuoteDraft={book:db,record:q};}
+}
+async function hsSaleWait(request,retrySame=false){
+ if(hsSaleCommitBusy||!window.BAS_can?.('pos')||!window.reviewShopScope?.())return;
+ let modal;hsSaleCommitBusy=true;if(request)hsSaveCheckoutDraftStamp(request.key);
+ try{
+  modal=document.createElement('dialog');modal.id='hs-sale-saving';modal.style.cssText='border:0;border-radius:14px;padding:20px;max-width:min(85vw,370px);color:#183252';modal.textContent=HSL('بنتأكد من حفظ الفاتورة ورصيد المخزن…','Confirming the invoice and stock…');modal.addEventListener('cancel',e=>e.preventDefault());document.body.append(modal);modal.showModal();
+  let result;if(window.HS_DEMO){const p=request&&hsSalePrepare(db,request);if(p?.ok){db=p.snapshot;save();result={state:'confirmed',snapshot:p.snapshot,saved:p.saved};}else result=p;}else result=await window.hsCloud.commitCheckedSale(request,retrySame);
+  modal.close();modal.remove();
+  if(result?.snapshot)hsAcceptSaleSnapshot(result.snapshot);
+  if(result?.state!=='confirmed'){if($('#cart'))cartR();hsSaleWarn(hsSaleStatus(result));return;}
+  if(request||!cart.length||hsIsSubmittedDraft(result.saved.checkoutRef)){hsQuoteDraft=null;hsRestoredQuoteMissing=false;hsSaleQuoteNeedsReview=false;cart=[];R.pos();}else{cartR();hsSaleWarn(HSL('لقينا الفاتورة السابقة والمسودة المفتوحة زي ما هي.','Found the prior sale. The current draft is unchanged.'));}
+  hsForgetCheckoutDraftStamp();await printInv(result.saved);if(normPhone(result.saved.phone))waBar(result.saved.no);
+ }catch{hsSaleWarn(hsSaleStatus({state:'pending'}))}finally{modal?.remove();hsSaleCommitBusy=false;}
+}
+window.hsCheckPreviousSale=()=>hsSaleWait(null);
+window.hsRetryPreviousSale=()=>{if(!window.hsCloud?.salePending?.())return;if(confirm(HSL('تحب نحاول نحفظ نفس الفاتورة مرة تانية لو الدفتر لسه على نفس النسخة؟ مش هنعمل فاتورة تانية.','Retry the exact same invoice only if the book has not changed? This does not create a second invoice.')))hsSaleWait(null,true);};
+const hsSaleDraftFields=['cu','cn','cph2','pm2','pd','scc'];
+let hsSaleDraftActor='',hsSaleQuoteNeedsReview=false,hsRestoredQuoteMissing=false;
+function hsSaleDraftKey(){const s=window.reviewShopScope?.(),a=window.BAS_me?.();return s&&a&&!a.gone&&window.BAS_can?.('pos')?'hs_sale_draft_v1_'+encodeURIComponent(JSON.stringify([s,a.id])):'';}
+function hsRememberSaleDraft(){
+ const k=hsSaleDraftKey();if(!k||!$('#cu')||hsSaleDraftActor!==k)return;
+ try{if(!cart.length){sessionStorage.removeItem(k);return;}
+  sessionStorage.setItem(k,JSON.stringify({at:Date.now(),currency:db.settings.cur,cart,quote:hsQuoteDraft?.record||null,quoteMissing:hsRestoredQuoteMissing,needsReview:hsSaleQuoteNeedsReview,fields:Object.fromEntries(hsSaleDraftFields.flatMap(id=>$('#'+id)?[[id,$('#'+id).value]]:[]))}));
+ }catch{}
+}
+function hsRestoreSaleDraft(){
+ const k=hsSaleDraftKey();if(!k||hsSaleDraftActor===k)return;
+ if(hsSaleDraftActor&&hsSaleDraftActor!==k){cart=[];hsQuoteDraft=null;hsSaleQuoteNeedsReview=false;hsRestoredQuoteMissing=false;}
+ hsSaleDraftActor=k;
+ if(cart.length)return; // A quotation or a scanned item is already being handed in by this scope.
+ try{
+  const x=JSON.parse(sessionStorage.getItem(k)||'null');if(!x||x.at<Date.now()-43200000||x.currency!==db.settings.cur||!Array.isArray(x.cart)||!x.cart.length)return;
+  cart=x.cart;hsSaleQuoteNeedsReview=!!x.needsReview;hsRestoredQuoteMissing=!!x.quoteMissing;
+  if(x.quote){const q=db.quotes?.find(y=>y.id===x.quote.id);if(q&&JSON.stringify(q)===JSON.stringify(x.quote)&&!q.conv)hsQuoteDraft={record:q,book:db};else hsRestoredQuoteMissing=true;}
+  for(const id of hsSaleDraftFields){const el=$('#'+id),v=x.fields?.[id];if(!el||typeof v!=='string')continue;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v)){hsSaleQuoteNeedsReview=true;continue;}el.value=v;}
+  return true;
+ }catch{}
+}
+// Values whose edit does not otherwise rerender the cart still belong to its draft.
+document.addEventListener('input',e=>{if(hsSaleDraftFields.includes(e.target?.id))hsRememberSaleDraft();});
+document.addEventListener('change',e=>{if(hsSaleDraftFields.includes(e.target?.id))hsRememberSaleDraft();});
+function hsCheckoutDraftShape(){return JSON.stringify([cart,hsSaleDraftFields.map(id=>$('#'+id)?.value??null)]);}
+function hsSaveCheckoutDraftStamp(id){const k=hsSaleDraftKey();try{if(k)sessionStorage.setItem(k+':submitted',JSON.stringify([id,hsCheckoutDraftShape()]));}catch{}}
+function hsIsSubmittedDraft(id){const k=hsSaleDraftKey();if(!k)return false;try{return sessionStorage.getItem(k+':submitted')===JSON.stringify([id,hsCheckoutDraftShape()]);}catch{return false;}}
+function hsForgetCheckoutDraftStamp(){const k=hsSaleDraftKey();try{if(k)sessionStorage.removeItem(k+':submitted');}catch{}}
+
+function checkout(){if(hsSaleCommitBusy||!window.BAS_can?.('pos')||!window.reviewShopScope?.())return;if(window.hsCloud?.salePending?.())return hsSaleWait(null);if(!cart.length)return;if(hsRestoredQuoteMissing)return hsSaleWarn(hsSaleStatus({state:'quote'}));if(hsSaleQuoteNeedsReview&&!confirm(HSL('مسودة الفاتورة القديمة محتاجة مراجعة العميل والدفع وعرض السعر. راجعت البيانات الحالية وعايز تكمل؟','Review the restored customer, payment and quotation. Have you reviewed the current details and do you want to continue?')))return;hsSaleQuoteNeedsReview=false;
 if(cart.some(l=>!Number.isFinite(+l.qty)||+l.qty<=0||!Number.isFinite(+l.price)||+l.price<0||!Number.isFinite(+(l.disc||0))||+(l.disc||0)<0||+(l.disc||0)>(+l.qty)*(+l.price)+1e-8))return alert(HSL('راجع الكمية والسعر. الخصم ما ينفعش يبقى أكبر من قيمة الصنف بعد تعديل الكمية أو السعر.','Check quantity and price. A discount cannot exceed the line amount after editing quantity or price.'));
-const t=tot();if(!t.ok)return alert(HSL("راجع قيمة الفاتورة","Check the invoice amount"));if(!t.tax.valid)return alert(HSL('راجع وأكّد أصناف ضريبة ٠٪ قبل الحفظ.','Review and confirm the 0% VAT lines before saving.'));const cid=$("#cu").value,pk=$("#pm2").value;if(!hsFullyPaid(pk)&&!cid)return alert("اختر عميلاً من القائمة للبيع الآجل");const paid=paidNow(t);for(const l of cart){const p=db.products.find(x=>x.code==l.code);if(p&&p.stock<l.qty&&!confirm(`رصيد ${p.name} غير كافٍ (${p.stock}). متابعة؟`))return}
-for(const l of cart){const p0=db.products.find(x=>x.code==l.code);if(p0&&p0.ser){if(!l.ser)return alert(HSL("اختر السيريال لـ "+l.name,"Choose the serial for "+l.name));if(!SU().some(u=>u.s==l.ser&&u.p==l.code&&u.st==0))return alert(HSL("السيريال "+l.ser+" مش متاح في المخزن (اتباع أو اتشال)","Serial "+l.ser+" is not available (sold or removed)"))}}
-const quote=hsQuoteDraft;if(quote&&(quote.book!==db||!db.quotes.includes(quote.record)||quote.record.conv)){hsQuoteDraft=null;cart=[];cartR();return alert(HSL('عرض السعر اتغيّر. افتحه تاني قبل حفظ الفاتورة.','The quotation changed. Open it again before saving the invoice.'));}
-const s={...(quote?{quoteId:quote.record.id}:{}),no:db.seq++,date:new Date().toISOString(),cust:$("#cn").value,phone:$("#cph2").value.trim(),cid:cid?+cid:null,...(db.trial_opening?{currency:db.settings.cur}:{}),paid:paid,pm:pk,lines:cart.map((l,i)=>({...hsVatSavedRow(l,t.posted[i]),disc:t.posted[i].discount/100})),sub:t.sub,disc:t.d,vat:t.vat,total:t.total,...(t.itemVat?{vatPerLine:1}:{}),cc:($("#scc")?$("#scc").value:"")||""};
-for(const l of cart){const p=db.products.find(x=>x.code==l.code);if(p)p.stock-=l.qty}for(const l of cart)if(l.ser){const u=SU().find(z=>z.s==l.ser&&z.p==l.code);if(u){u.st=1;u.sn=s.no;u.sd=s.date;const p=db.products.find(x=>x.code==l.code);if(p)uSync(p)}}db.sales.push(s);if(quote){quote.record.conv=true;quote.record.saleNo=s.no;}hsQuoteDraft=null;save();cart=[];R.pos();printInv(s);if(normPhone(s.phone))waBar(s.no)}
+const t=tot();if(!t.ok)return alert(HSL("راجع قيمة الفاتورة","Check the invoice amount"));if(!t.tax.valid)return alert(HSL('راجع وأكّد أصناف ضريبة ٠٪ قبل الحفظ.','Review and confirm the 0% VAT lines before saving.'));const cid=$("#cu").value,pk=$("#pm2").value;if(!hsFullyPaid(pk)&&!cid)return alert("اختر عميلاً من القائمة للبيع الآجل");const paid=paidNow(t),quote=hsQuoteDraft;if(quote&&(quote.book!==db||!db.quotes.includes(quote.record)||quote.record.conv))return hsSaleWarn(hsSaleStatus({state:'quote'}));
+const s={...(quote?{quoteId:quote.record.id}:{}),date:new Date().toISOString(),cust:$("#cn").value,phone:$("#cph2").value.trim(),cid:cid?+cid:null,...(db.trial_opening?{currency:db.settings.cur}:{}),paid:paid,pm:pk,lines:cart.map((l,i)=>({...hsVatSavedRow(l,t.posted[i]),disc:t.posted[i].discount/100})),sub:t.sub,disc:t.d,vat:t.vat,total:t.total,...(t.itemVat?{vatPerLine:1}:{}),cc:($("#scc")?$("#scc").value:"")||""};
+const key=typeof crypto.randomUUID==='function'?crypto.randomUUID():'';if(!key)return hsSaleWarn(hsSaleStatus({state:'offline'}));
+return hsSaleWait({key,currency:db.settings.cur,sale:s,quote:quote?JSON.stringify(quote.record):null});}
 (function(){if(document.getElementById("ipcss"))return;const c=document.createElement("style");c.id="ipcss";c.textContent=`.inv .ihd{text-align:center;margin-bottom:8px}.inv .ihd h2{font-size:22px;margin:0 0 3px;color:#022047}.inv .ihd .isub{font-size:12px;color:#4b5b70;line-height:1.7}.inv .ittl{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#022047;color:#fff!important;border-radius:8px;padding:8px 12px;margin:10px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.inv .ittl b{font-size:15px}.inv .ittl span{font-size:12px;opacity:.9}.inv .imeta{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;line-height:1.8;margin-bottom:8px}.inv .imeta>div{flex:1;border:1px solid #d5deea;border-radius:8px;padding:6px 10px}.inv .imeta small{color:#6a7b90;display:block;font-size:11px}.inv table.itb{width:100%;border-collapse:collapse;margin-top:4px}.inv table.itb th{background:#eaf1f9;color:#022047;font-size:12px;padding:6px;border-bottom:2px solid #022047;text-align:start;-webkit-print-color-adjust:exact;print-color-adjust:exact}.inv table.itb td{font-size:12.5px;padding:6px;border-bottom:1px solid #e3eaf3}.inv table.itb tr:nth-child(even) td{background:#f7fafd;-webkit-print-color-adjust:exact;print-color-adjust:exact}.inv table.itb .n{text-align:end;white-space:nowrap}.inv .itot{margin:10px 0 0 auto;width:62%;font-size:13px}.inv .itot div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dotted #cbd6e3}.inv .itot .gr{font-size:15px;font-weight:700;color:#022047;border-bottom:2px solid #022047;border-top:2px solid #022047;padding:6px 0;margin-top:4px}.inv .itot .due{color:#b3261e;font-weight:700}.inv table.itb th:nth-child(3),.inv table.itb td:nth-child(3){width:34%}.inv.th table.itb{table-layout:fixed}.inv.th table.itb th:nth-child(1),.inv.th table.itb td:nth-child(1){display:none}.inv.th table.itb th:nth-child(2),.inv.th table.itb td:nth-child(2){width:52%}.inv.th table.itb th:nth-child(3),.inv.th table.itb td:nth-child(3){width:10%}.inv.th table.itb th:nth-child(4),.inv.th table.itb td:nth-child(4){width:19%}.inv.th table.itb th:nth-child(5),.inv.th table.itb td:nth-child(5){width:19%}.inv.th table.itb td{font-size:10.5px}.inv.th table.itb th{font-size:9.5px;padding:6px 2px}#labpv{position:fixed;inset:0;background:rgba(2,10,30,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px}#labpv .pvc{background:#fff;border-radius:14px;padding:14px;max-width:94vw;max-height:88vh;overflow:auto;box-shadow:0 20px 50px rgba(2,32,71,.35)}.inv .ifoot{text-align:center;margin-top:12px;font-size:12px;color:#4b5b70}.inv.th .ittl{background:none;color:#000!important;border:1px dashed #000;padding:4px 6px}.inv.th .imeta{flex-direction:column;gap:4px}.inv.th .imeta>div{border:0;padding:0}.inv.th .itot{width:100%}.inv.th table.itb th{background:none;border-bottom:1px solid #000}.inv.th table.itb td{font-size:11.5px;padding:3px}.inv.th table.itb tr:nth-child(even) td{background:none}.inv.th .ihd h2{font-size:17px}`;document.head.appendChild(c)})();
 function invoiceMarkup(s,paper){const st=db.settings;const cc=s.cid?db.customers.find(x=>x.id==s.cid):null;const vm=hsVatStored(s.vatTreatment),mixed=hsVatSavedSaleLines(s),tx=mixed?mixed.some(l=>l.vatTreatment.kind!=='none'):vm?vm.kind!=='none':sTX(s),rv=vm?(vm.rateBps||0)/10000:vrS(s),th=paper==="th",L=HSL;const lines=s.lines.map((l,i)=>{const nl=Math.max(l.qty*l.price-(l.disc||0),0),p=l.posting;return `<tr><td>${i+1}</td>${th?"":`<td class="n" dir="ltr">${esc(String(l.code))}</td>`}<td>${esc(l.name)}${mixed?hsVatRowLabel(l):''}${th?`<br><small dir="ltr">${esc(String(l.code))}</small>`:""}${l.ser&&!l.ns?`<br><small dir="ltr">S/N ${esc(l.ser)}${l.imei?" | IMEI "+esc(l.imei):""}</small>${l.w?`<br><small>${L("الضمان حتى ","Warranty until ")}${esc(l.w)}</small>`:""}`:""}</td><td class="n">${l.qty}</td><td class="n">${m(l.price)}</td>${th?"":`<td class="n">${m(l.disc||0)}</td>`}${tx&&!th?`<td class="n">${m(p?p.tax/100:nl*rv)}</td>`:""}<td class="n">${m(p?p.total/100:nl*(1+rv))}</td></tr>`}).join("");
 const due=s.total-paidOf(s);
@@ -4876,6 +4979,67 @@ window.__hsStocktakeCloudRead=async function(){
  try{return {version:result.version,data:JSON.parse(result.data)}}catch{return null}
 };
 
+const hsSaleActor=()=>{const a=window.BAS_me?.(),scope=window.reviewShopScope?.();return scope&&a&&!a.gone&&window.BAS_can?.('pos')?scope+':'+String(a.id)+':'+String(a.role||'owner'):'';};
+const hsSaleCanSync=()=>!!hsSaleActor()&&connected()&&!gated&&!lockReason()&&navigator.onLine&&!window.hsClientVersionBlocked?.();
+const hsSalePendingKey=()=>{const s=hsSaleActor();return s?'hs_sale_pending_v2_'+encodeURIComponent(s+':'+devId()):'';};
+const hsSaleReadPending=()=>{const k=hsSalePendingKey();if(!k)return null;const v=gh(k);if(!v)return null;try{const o=JSON.parse(v);return Number.isSafeInteger(o.base)&&Number.isSafeInteger(o.no)&&typeof o.key==='string'&&typeof o.hash==='string'?o:{invalid:true};}catch{return {invalid:true};}};
+window.hsCloud.salePending=()=>!!hsSaleReadPending();
+function hsSaleSignatureValue(s){
+ const fields=['no','date','cust','phone','cid','paid','pm','sub','disc','vat','total','vatPerLine','cc','quoteId','checkoutRef'];
+ const lines=s.lines.map(l=>['code','name','qty','price','disc','ser','ns','imei','w'].map(k=>l[k]??null).concat([Number(l.cost)||0,l.posting?[l.posting.gross,l.posting.discount,l.posting.net,l.posting.tax,l.posting.total]:null,l.vatTreatment?[l.vatTreatment.v,l.vatTreatment.kind,l.vatTreatment.country,l.vatTreatment.rateBps]:null]));
+ return JSON.stringify([fields.map(k=>s[k]??null),lines]);
+}
+async function hsSaleHash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(hsSaleSignatureValue(s)));return [...new Uint8Array(b)].map(n=>n.toString(16).padStart(2,'0')).join('');}
+window.hsCloud.commitCheckedSale=async (request,retrySame=false)=>{
+ if(!hsSaleCanSync())return {state:'offline'};
+ if(busy)return {state:'dirty'};
+ const prior=gh('shopdb'),base=+gh(K.ver)||0,mark=hsSalePendingKey(),token=gh(K.tok),actor=hsSaleActor();
+ const same=()=>hsSaleCanSync()&&token===gh(K.tok)&&actor===hsSaleActor()&&mark===hsSalePendingKey();
+ const unreadable=()=>({state:'pending'});
+ const owns=p=>{try{return JSON.parse(gh(mark)||'null')?.key===p.key;}catch{return false;}};
+ const timed=(path,opt={})=>call(path,{...opt,signal:AbortSignal.timeout(12000)});
+ const read=async()=>{const r=await timed('/api/data');if(!r.ok||!same()||!Number.isSafeInteger(r.version)||typeof r.data!=='string')return null;try{return {...r,snapshot:JSON.parse(r.data)}}catch{return null}};
+ const accept=r=>{if(!same()||![prior,r.data].includes(gh('shopdb')))return false;LS.setItem('shopdb',r.data);setSync(r.version,r.data);return true;};
+ async function prove(r,p,allowMissing){
+  if(!r||!same()||!owns(p)||r.version<p.base||r.snapshot?.settings?.cur!==p.currency)return unreadable();
+  const live=(r.snapshot.sales||[]).filter(s=>s.checkoutRef===p.key),voided=(r.snapshot.vsales||[]).filter(s=>s.checkoutRef===p.key);
+  if(!live.length&&!voided.length&&allowMissing&&r.version>p.base){if(!owns(p)||!accept(r)||!owns(p))return unreadable();LS.removeItem(mark);return {state:'stale',snapshot:r.snapshot};}
+  if(live.length+voided.length!==1||r.version<=p.base)return unreadable();
+  const s=live[0]||voided[0];if(p.no!==s.no||p.hash!==await hsSaleHash(s)||!owns(p)||!accept(r)||!owns(p))return unreadable();LS.removeItem(mark);
+  return live.length?{state:'confirmed',snapshot:r.snapshot,saved:s}:{state:'voided',snapshot:r.snapshot};
+ }
+ busy=true;
+ try{
+  const pending=hsSaleReadPending();
+  if(pending){
+   if(pending.invalid)return unreadable();const r=await read();const result=await prove(r,pending,false);
+   if(result.state!=='pending'||!retrySame||!r||r.version!==pending.base||r.data!==prior||!same()||!pending.request)return result;
+   const prepared=hsSalePrepare(r.snapshot,pending.request);
+   if(!owns(pending)||!prepared.ok||prepared.saved.no!==pending.no||prepared.saved.checkoutRef!==pending.key||await hsSaleHash(prepared.saved)!==pending.hash||!same()||gh('shopdb')!==prior||+gh(K.ver)!==r.version)return unreadable();
+   const wrote=await timed('/api/data',{method:'PUT',body:{data:JSON.stringify(prepared.snapshot),base_version:pending.base}});
+   if(!same()||!owns(pending)||(!wrote.ok&&wrote.error!=='conflict'))return unreadable();
+   return await prove(await read(),pending,false);
+  }
+  if(!request)return {state:'no_pending'};
+  if(!prior||hh(prior)!==gh(K.hash))return {state:'dirty'};
+  const r=await read();if(!r)return {state:'offline'};
+  if(r.version!==base||r.data!==prior){if(r.version>=base&&accept(r))return {state:'stale',snapshot:r.snapshot};return {state:'dirty'};}
+  const prepared=hsSalePrepare(r.snapshot,request);if(!prepared.ok)return prepared;
+  const p={key:prepared.saved.checkoutRef,no:prepared.saved.no,base,currency:r.snapshot.settings.cur,hash:await hsSaleHash(prepared.saved),request};
+  if(!same()||gh('shopdb')!==prior||+gh(K.ver)!==base||gh(mark))return {state:'dirty'};
+  LS.setItem(mark,JSON.stringify(p));
+  const wrote=await timed('/api/data',{method:'PUT',body:{data:JSON.stringify(prepared.snapshot),base_version:base}});
+  if(!same())return unreadable();
+  if(!wrote.ok){
+   if(wrote.error==='conflict')return await prove(await read(),p,true);
+   if(Number.isFinite(wrote.http)&&wrote.http>=400&&wrote.http<500&&owns(p)){LS.removeItem(mark);return {state:'rejected'};}
+   return unreadable();
+  }
+  if(wrote.version!==base+1)return unreadable();
+  return await prove(await read(),p,false);
+ }catch{return unreadable()}finally{busy=false;}
+};
+
 let pendingPurchaseRequest=null;
 window.hsCloud.commitPurchase=async ({data,prior,id})=>{
  if(!connected()||gated||lockReason())return {ok:false,kind:'offline'};
@@ -5235,9 +5399,10 @@ function rowHtml(l,i,posting){
  +'</div></div>';
 }
 window.cartR=function(){
- const t=tot();
+ const restored=hsRestoreSaleDraft();hsRememberSaleDraft();const t=tot();
  if($("#pdw"))$("#pdw").className=$("#pm2").value=="part"?"":"hide";
- $("#cart").innerHTML=hsQuoteDraftLabel()+cart.map((line,i)=>rowHtml(line,i,t.posted[i])).join("")+'<div class="hp-summary"><p style="margin:0">'+(t.tax.on?"الإجمالي قبل الضريبة":"المجموع")+": "+m(t.sub)+" | خصم: "+m(t.d)+(t.tax.on?" | ضريبة: "+m(t.vat):"")+'<br><b style="font-size:20px">'+(t.tax.on?"الإجمالي (شامل الضريبة)":"الإجمالي")+": "+m(t.total)+" "+db.settings.cur+"</b>"+($("#pm2")&&$("#pm2").value!="cash"?'<br>المتبقي على العميل: <b class="low">'+m(t.total-paidNow(t))+'</b>':"")+'</p></div><button class="btn g" onclick="checkout()">حفظ وطباعة الفاتورة</button>';
+ $("#cart").innerHTML=hsQuoteDraftLabel()+cart.map((line,i)=>rowHtml(line,i,t.posted[i])).join("")+'<div class="hp-summary"><p style="margin:0">'+(t.tax.on?"الإجمالي قبل الضريبة":"المجموع")+": "+m(t.sub)+" | خصم: "+m(t.d)+(t.tax.on?" | ضريبة: "+m(t.vat):"")+'<br><b style="font-size:20px">'+(t.tax.on?"الإجمالي (شامل الضريبة)":"الإجمالي")+": "+m(t.total)+" "+db.settings.cur+"</b>"+($("#pm2")&&$("#pm2").value!="cash"?'<br>المتبقي على العميل: <b class="low">'+m(t.total-paidNow(t))+'</b>':"")+'</p></div><button class="btn g" onclick="checkout()">'+(window.hsCloud?.salePending?.()?HSL('تحقق من الحفظ السابق','Check previous save'):HSL('حفظ وطباعة الفاتورة','Save and print invoice'))+'</button>'+(window.hsCloud?.salePending?.()?'<button type="button" class="btn s" onclick="hsRetryPreviousSale()">'+HSL('حاول حفظ نفس الفاتورة','Retry the same invoice')+'</button>':'');
+ if(restored)hsSaleWarn(HSL('رجعت مسودة الفاتورة. راجع الرصيد والبيانات قبل الحفظ.','Your draft is restored. Check the stock and details before saving.'));
  document.querySelectorAll('#cart .hp-row').forEach(rw=>{const tt=()=>rw.classList.toggle('hp-more',(rw.scrollWidth-rw.clientWidth-Math.abs(rw.scrollLeft))>4);rw.onscroll=tt;tt()});
 };
 })();
