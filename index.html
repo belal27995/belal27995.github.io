@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798030528";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798030893";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -4951,7 +4951,7 @@ function staffUI(shop0,mig){var old=document.getElementById("hsStaffUI");if(old)
  o.querySelector("#stX").onclick=function(){o.remove()};
  o.querySelector("#stGo").onclick=function(){E(A("جاري الدخول...","Logging in..."));staffSignIn(o.querySelector("#stS").value.trim(),o.querySelector("#stU").value.trim(),o.querySelector("#stW").value,!!mig).then(function(r){if(!r.ok)E(r.message)})}}
 /* settings card */
-function ui(){try{lockCheck()}catch(e){}try{autoEnter()}catch(e){}var c=document.getElementById("hsCloudCard");if(c&&c.parentNode)fill(c);pill()}
+function ui(){try{lockCheck()}catch(e){}try{autoEnter()}catch(e){}var c=document.getElementById("hsCloudCard");if(c&&c.parentNode)fill(c);pill();try{const hn=document.querySelector('#nav a[href="#app/emp"]');if(Boolean(hn)!==Boolean(window.hsCloud?.hrmEmployeesCan()))nav();}catch(e){}}
 function fill(c){var on=connected(),cu=window.__hsCust,h="";
  h='<h3 style="margin:0 0 6px">☁️ '+A("الحساب السحابي والنسخ الاحتياطي","Cloud account and backup")+'</h3>';
  if(!on){h+='<p style="margin:0 0 8px;opacity:.85">'+A("اربط بياناتك بحساب على السيرفر: نسخة احتياطية تلقائية، وتفتح من أي جهاز. بياناتك الحالية على الجهاز ما بتتمسحش.","Link your data to a server account: automatic backup, open it on any device. Your current data on this device is never erased.")+'</p>'+
@@ -7002,7 +7002,7 @@ const lab=k=>t(...labels[k]);
 function shown(k,value,c){if(k==='base'||k==='allowances')return format(value,c);const sel=k==='branch'?branches:k==='status'?statuses:k==='contract'?contracts:null;return sel?.[value]?t(...sel[value]):value||'—';}
 function kv(key,value){const n=el('div','','hr-kv');n.append(el('span',key,'hr-meta'),el('strong',value||'—'));return n;}
 function field(key,value,params={}){const l=el('label',params.label||lab(key));let input;
- if(params.options){input=el('select');for(const [k,txt] of Object.entries(params.options)){const o=el('option',t(...txt));o.value=k;input.append(o);}}
+ if(params.options){input=el('select');input.setAttribute('data-nosc','');for(const [k,txt] of Object.entries(params.options)){const o=el('option',t(...txt));o.value=k;input.append(o);}}
  else {input=el('input');input.type=params.type||'text';if(params.max)input.maxLength=params.max;if(params.mode)input.inputMode=params.mode;if(params.type==='date'||params.type==='month')input.dir='ltr';}
  input.name=key;input.value=value??'';if(params.required)input.required=true;if(params.wide)l.classList.add('hr-wide');l.append(input);return [l,input];}
 let country='EG',search='',serial=0,section;
