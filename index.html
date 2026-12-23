@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798048269";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798053280";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -2502,8 +2502,8 @@ window.hsReportDateLabel=function(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||'
 let hsTbViewport=false;
 R.rpt=()=>{if(!rx1){const n=new Date();rx1=iso(new Date(n.getFullYear(),n.getMonth(),1));rx2=iso(n)}
 if(!window.__hsRepPerm(rk)||!window.__hsRepOk(rk)){let f=null;GR.forEach(g=>g[1].forEach(r=>{if(!f&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]))f=r[0]}));if(!f&&window.__hsRepOk("ex")&&window.__hsRepPerm("ex"))f="ex";if(!f){$("#main").innerHTML='<div class="card"><h3>التقارير</h3><p>لا توجد تقارير مسموحة لهذا المستخدم.</p></div>';return}rk=f;ro=""}
-if(window.hsVp&&screen.width<=600){if(['tb','mca','evat14','efx','dpc','wcp'].includes(rk)){hsTbViewport=true;window.hsVp(0);}else if(hsTbViewport){hsTbViewport=false;window.hsVp(780);}}
-$("#main").innerHTML=`<div class="card"><h3>التقارير</h3>${hsReportMonthControl()}<div class="row"${['mca','efx','dpc'].includes(rk)?' hidden style="display:none"':''}><label>من<input id="x1" type="date" value="${rx1}" oninput="this.nextElementSibling.textContent=hsReportDateLabel(this.value)"><output class="hs-readable-date" for="x1" dir="auto">${hsReportDateLabel(rx1)}</output></label><label>إلى<input id="x2" type="date" value="${rx2}" oninput="this.nextElementSibling.textContent=hsReportDateLabel(this.value)"><output class="hs-readable-date" for="x2" dir="auto">${hsReportDateLabel(rx2)}</output></label><button class="btn" onclick="XR.apply()">عرض</button><button class="btn s" onclick="XR.rng('d')">اليوم</button><button class="btn s" onclick="XR.rng('m')">هذا الشهر</button><button class="btn s" onclick="XR.rng('y')">هذه السنة</button></div><style>#rcard{scroll-margin-top:72px}.rtb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rtb button,.rsb button{border:0!important;background:#e8eef7!important;color:#022047!important;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:14.5px;font-weight:800!important;cursor:pointer}.rtb button.on,.rsb button.on{background:#01ace9!important;color:#fff!important}.rtb button.ex{background:linear-gradient(135deg,#022047,#0a6fb8)!important;color:#fff!important}.rtb button.ex.on{box-shadow:0 0 0 2px #01ace9}.rsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px 12px;background:#f3f6fb;border-radius:12px}.rsb button{background:#fff!important;border:1px solid #cfd9e8!important;font-size:14px}.rsb button.on{border-color:#01ace9!important}</style>${hsQuickMenu()}<div class="rtb">${window.__hsRepOk("ex")&&window.__hsRepPerm("ex")?`<button class="ex ${rk=="ex"?"on":""}" onclick="XR.set('ex')">${HSL("الملخص التنفيذي","Executive summary")}</button>`:""}${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return`<button class="${op?"on":""}" onclick="XR.tg(${gi})">${g[0]}</button>`}).join("")}</div>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return op?`<div class="rsb">${rs.map(r=>`<button class="${r[0]==rk?"on":""}" onclick="XR.set('${r[0]}')">${r[1]}</button>`).join("")}</div>`:""}).join("")}</div><div class="card" id="rcard" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${NAME[rk]}</h3><button class="btn" onclick="XR.print()">طباعة / حفظ PDF</button><button class="btn s" onclick="XR.pdf()">تحميل PDF</button></div><div class="rn">${SRC[rk]}</div><div id="rout">${['bs','nts','tb','gl','pl','is','cf','eqs','ex','mca','dpc'].includes(rk)?aggregateReportDisclosure(rx2):''}${X[rk](rx1,rx2)}</div></div>`};
+if(window.hsVp&&screen.width<=600){if(['tb','mca','evat14','efx','dpc','wcp','ead'].includes(rk)){hsTbViewport=true;window.hsVp(0);}else if(hsTbViewport){hsTbViewport=false;window.hsVp(780);}}
+$("#main").innerHTML=`<div class="card"><h3>التقارير</h3>${hsReportMonthControl()}<div class="row"${['mca','efx','dpc','ead'].includes(rk)?' hidden style="display:none"':''}><label>من<input id="x1" type="date" value="${rx1}" oninput="this.nextElementSibling.textContent=hsReportDateLabel(this.value)"><output class="hs-readable-date" for="x1" dir="auto">${hsReportDateLabel(rx1)}</output></label><label>إلى<input id="x2" type="date" value="${rx2}" oninput="this.nextElementSibling.textContent=hsReportDateLabel(this.value)"><output class="hs-readable-date" for="x2" dir="auto">${hsReportDateLabel(rx2)}</output></label><button class="btn" onclick="XR.apply()">عرض</button><button class="btn s" onclick="XR.rng('d')">اليوم</button><button class="btn s" onclick="XR.rng('m')">هذا الشهر</button><button class="btn s" onclick="XR.rng('y')">هذه السنة</button></div><style>#rcard{scroll-margin-top:72px}.rtb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.rtb button,.rsb button{border:0!important;background:#e8eef7!important;color:#022047!important;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:14.5px;font-weight:800!important;cursor:pointer}.rtb button.on,.rsb button.on{background:#01ace9!important;color:#fff!important}.rtb button.ex{background:linear-gradient(135deg,#022047,#0a6fb8)!important;color:#fff!important}.rtb button.ex.on{box-shadow:0 0 0 2px #01ace9}.rsb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px 12px;background:#f3f6fb;border-radius:12px}.rsb button{background:#fff!important;border:1px solid #cfd9e8!important;font-size:14px}.rsb button.on{border-color:#01ace9!important}</style>${hsQuickMenu()}<div class="rtb">${window.__hsRepOk("ex")&&window.__hsRepPerm("ex")?`<button class="ex ${rk=="ex"?"on":""}" onclick="XR.set('ex')">${HSL("الملخص التنفيذي","Executive summary")}</button>`:""}${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return`<button class="${op?"on":""}" onclick="XR.tg(${gi})">${g[0]}</button>`}).join("")}</div>${GR.map((g,gi)=>{const rs=g[1].filter(r=>r[0]!="ex"&&window.__hsRepOk(r[0])&&window.__hsRepPerm(r[0]));if(!rs.length)return"";const op=ro===gi||(ro===""&&rs.some(r=>r[0]==rk));return op?`<div class="rsb">${rs.map(r=>`<button class="${r[0]==rk?"on":""}" onclick="XR.set('${r[0]}')">${r[1]}</button>`).join("")}</div>`:""}).join("")}</div><div class="card" id="rcard" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${NAME[rk]}</h3><button class="btn" onclick="XR.print()">طباعة / حفظ PDF</button><button class="btn s" onclick="XR.pdf()">تحميل PDF</button></div><div class="rn">${SRC[rk]}</div>${hsAdvanceControl()}<div id="rout">${['bs','nts','tb','gl','pl','is','cf','eqs','ex','mca','dpc'].includes(rk)?aggregateReportDisclosure(rx2):''}${X[rk](rx1,rx2)}</div></div>`};
 /* ---- profit summary report (daily / monthly) ---- */
 let pfG="d";
 {const grp=[null,[["pf",null]]],tt=()=>HSL("ملخص الأرباح (يومي / شهري)","Profit summary (daily / monthly)");Object.defineProperty(grp,0,{get:()=>HSL("الأرباح","Profit")});Object.defineProperty(grp[1][0],1,{get:tt});GR.unshift(grp);Object.defineProperty(NAME,"pf",{get:tt});Object.defineProperty(SRC,"pf",{get:()=>HSL("صافي المبيعات وتكلفة البضاعة والمصروفات وصافي الربح لكل يوم أو شهر في الفترة المختارة، من دفتر الحسابات.","Net sales, cost of goods, expenses and net profit for each day or month in the selected period, from the ledger.")})}
@@ -3855,12 +3855,12 @@ function vat14(rows){
   return out;
 }
 /* Read-only reporting extension, no persisted changes. */
-const hsLocalQuick=Object.freeze({sales:['sl','month'],purchase:['pb','month'],cashDay:['ba','day'],cashMonth:['ba','month'],accounts:['mca','month'],vat:['evat14','month'],expenses:['efx','month'],depreciation:['dpc','month']});
-const hsQuickName={sales:['المبيعات الشهرية','Monthly sales'],purchase:['المشتريات الشهرية','Monthly purchases'],cashDay:['حركة الخزنة اليومية','Daily cashbox movement'],cashMonth:['حركة الخزنة الشهرية','Monthly cashbox movement'],accounts:['ملخص حسابات الشركة الشهري','Monthly company accounts summary'],vat:['ضريبة القيمة المضافة ١٤٪ (مصر)','Egypt VAT report at 14%'],expenses:['المصروفات حسب النشاط','Expenses by function'],depreciation:['الإهلاك حسب استخدام الأصل','Depreciation by use']};
+const hsLocalQuick=Object.freeze({sales:['sl','month'],purchase:['pb','month'],cashDay:['ba','day'],cashMonth:['ba','month'],accounts:['mca','month'],vat:['evat14','month'],expenses:['efx','month'],depreciation:['dpc','month'],advances:['ead','month']});
+const hsQuickName={sales:['المبيعات الشهرية','Monthly sales'],purchase:['المشتريات الشهرية','Monthly purchases'],cashDay:['حركة الخزنة اليومية','Daily cashbox movement'],cashMonth:['حركة الخزنة الشهرية','Monthly cashbox movement'],accounts:['ملخص حسابات الشركة الشهري','Monthly company accounts summary'],vat:['ضريبة القيمة المضافة ١٤٪ (مصر)','Egypt VAT report at 14%'],expenses:['المصروفات حسب النشاط','Expenses by function'],depreciation:['الإهلاك حسب استخدام الأصل','Depreciation by use'],advances:['سلف العاملين','Employee advances']};
 function hsQuickAllowed(k){return !!(window.hsFinanceRolloutAllowed?.()&&window.BAS_can?.('rpt')&&window.__hsRepOk?.(k)&&window.__hsRepPerm?.(k));}
 function hsQuickMenu(){
  const choices=Object.keys(hsLocalQuick).filter(k=>hsQuickAllowed(hsLocalQuick[k][0]));
- return !choices.length?'':`<div class="hs-rpt-quick" aria-label="${HSL18('اختصارات التقارير','Report shortcuts')}"><style>.hs-rpt-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:7px;margin-top:12px}.hs-rpt-quick .btn{min-height:44px;text-align:start;line-height:1.32;white-space:normal}.hs-rpt-quick .btn[aria-pressed="true"]{outline:2px solid #0a6fb8;outline-offset:-2px}.hs-ro-s{padding:9px 11px;background:#f3f7fb;border-radius:9px;margin:8px 0}.hs-ro-line{display:flex;justify-content:space-between;align-items:start;gap:10px;padding:7px 2px;border-bottom:1px solid #dce5ed}.hs-ro-line:last-child{border-bottom:0}.hs-ro-line bdi{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}.hs-ro-line span{overflow-wrap:anywhere}.hs-ro-note{font-size:13px;line-height:1.55;color:#425775;margin:10px 2px 0}#rcard:has(.hs-ro-s)>div:first-child{flex-wrap:wrap;gap:6px}@media print{.hs-rpt-quick{display:none}}</style>${choices.map(k=>`<button type="button" data-hs-quick="${k}" aria-pressed="${['mca','evat14','efx','dpc'].includes(rk)&&hsLocalQuick[k][0]===rk}" class="btn s" onclick="XR.goQuick('${k}')">${HSL18(...hsQuickName[k])}</button>`).join('')}</div>`;
+ return !choices.length?'':`<div class="hs-rpt-quick" aria-label="${HSL18('اختصارات التقارير','Report shortcuts')}"><style>.hs-rpt-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:7px;margin-top:12px}.hs-rpt-quick .btn{min-height:44px;text-align:start;line-height:1.32;white-space:normal}.hs-rpt-quick .btn[aria-pressed="true"]{outline:2px solid #0a6fb8;outline-offset:-2px}.hs-ro-s{padding:9px 11px;background:#f3f7fb;border-radius:9px;margin:8px 0}.hs-ro-line{display:flex;justify-content:space-between;align-items:start;gap:10px;padding:7px 2px;border-bottom:1px solid #dce5ed}.hs-ro-line:last-child{border-bottom:0}.hs-ro-line bdi{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}.hs-ro-line span{overflow-wrap:anywhere}.hs-ro-note{font-size:13px;line-height:1.55;color:#425775;margin:10px 2px 0}#rcard:has(.hs-ro-s)>div:first-child{flex-wrap:wrap;gap:6px}@media print{.hs-rpt-quick{display:none}}</style>${choices.map(k=>`<button type="button" data-hs-quick="${k}" aria-pressed="${['mca','evat14','efx','dpc','ead'].includes(rk)&&hsLocalQuick[k][0]===rk}" class="btn s" onclick="XR.goQuick('${k}')">${HSL18(...hsQuickName[k])}</button>`).join('')}</div>`;
 }
 function hsMonthWindow(month,today){
  if(typeof month!=='string'||!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month)||month<'0101-01'||!hsValidAccountingDay(today)||month>today.slice(0,7))return null;
@@ -3878,13 +3878,13 @@ window.XR.goQuick=function(k){
  return !!period&&hsRenderReportKey(key,...period,key==='ba'?'1110':'');
 };
 window.XR.pickReportMonth=function(){
- if(!['mca','efx','dpc'].includes(rk)||!hsQuickAllowed(rk))return false;
+ if(!['mca','efx','dpc','ead'].includes(rk)||!hsQuickAllowed(rk))return false;
  const selector=document.querySelector('#hs-report-month'),today=D(new Date()),period=hsMonthWindow(selector?.value,today);
  if(!period){selector?.reportValidity();return false;}
  return hsRenderReportKey(rk,...period);
 };
 function hsReportMonthControl(){
- if(!['mca','efx','dpc'].includes(rk)||!hsQuickAllowed(rk))return '';
+ if(!['mca','efx','dpc','ead'].includes(rk)||!hsQuickAllowed(rk))return '';
  const today=D(new Date());if(!hsValidAccountingDay(today))return '';
  const date=hsValidAccountingDay(rx1)?rx1.slice(0,7):today.slice(0,7);
  return `<div class="row" data-hs-report-month-wrap><label>${HSL18('شهر التقرير','Report month')}<input required id="hs-report-month" type="month" value="${date}" min="0101-01" max="${today.slice(0,7)}"></label><button type="button" class="btn" onclick="XR.pickReportMonth()">${HSL18('عرض الشهر','View month')}</button></div>`;
@@ -3905,7 +3905,7 @@ SRC.mca=HSL18('ملخص الدفتر والمشتريات لشهر واحد. أ�
 NAME.evat14=HSL18(...hsQuickName.vat);
 SRC.evat14=HSL18('عرض مستقل للمبيعات والمشتريات المسجّل عليها ضريبة مصر ١٤٪. بدون تسوية أو تعديل.','Separate sales and purchases at recorded Egypt VAT of 14%. No settlement or edits.');
 const hsQuickOldSet=XR.set;
-XR.set=function(k){if(['mca','evat14','efx','dpc'].includes(k))return XR.goQuick(({mca:'accounts',evat14:'vat',efx:'expenses',dpc:'depreciation'})[k]);return hsQuickOldSet.call(this,k);};
+XR.set=function(k){if(['mca','evat14','efx','dpc','ead'].includes(k))return XR.goQuick(({mca:'accounts',evat14:'vat',efx:'expenses',dpc:'depreciation',ead:'advances'})[k]);return hsQuickOldSet.call(this,k);};
 X.mca=(a,b)=>{
  if(!hsQuickAllowed('mca'))return '';
  const today=D(new Date()),month=hsMonthWindow(a.slice(0,7),today);
@@ -4110,6 +4110,112 @@ function hsR2Report(k,a,b){
 }
 X.efx=(a,b)=>hsR2Report('efx',a,b);
 X.dpc=(a,b)=>hsR2Report('dpc',a,b);
+// Read-only report contract. A reviewed dedicated account and full posted source are required.
+const key=v=>typeof v==='string'&&v.length<=120&&v.length>0&&v===v.trim();
+const date=v=>typeof v==='string'&&/^20\d\d-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
+const minor=Number.isSafeInteger;
+const amount=v=>minor(v)&&v>=0;
+const total=(a,b)=>{const out=a+b;if(!minor(out))throw RangeError('unsafe sum');return out;};
+const none=reason=>({classification:['current_assets','other_debit_balances'],available:false,reason,opening:null,debits:null,credits:null,closing:null,detail:null});
+const reservedControls=new Set(['1110','1120','1130','1150','1210','1310','1410','1510','1590','2110']);
+function advancesReview({company,book,currency,from,to,mapping,ledger,employeeSource}={}){
+ if(![company,book,currency].every(key)||!date(from)||!date(to)||from>to)return none('invalid_scope');
+ const scope=x=>x?.company===company&&x.book===book&&x.currency===currency;
+ if(!scope(mapping)||!key(mapping.account)||reservedControls.has(mapping.account)||mapping.reviewed!==true||mapping.sourceChartType!=='A'||mapping.conflictingUse!==false||mapping.usage!=='staff_advances_only'||mapping.assetType!=='current_assets'||mapping.balanceLine!=='other_debit_balances')return none('account_unconfirmed');
+ if(!scope(ledger)||ledger.account!==mapping.account||!key(ledger.snapshot)||ledger.from!==from||ledger.to!==to||ledger.complete!==true||!minor(ledger.opening)||!minor(ledger.closing)||!Array.isArray(ledger.lines))return none('posted_source_unconfirmed');
+ try{
+  const lines=new Map();let debits=0,credits=0;
+  for(const x of ledger.lines){if(!key(x.line)||lines.has(x.line)||!date(x.day)||x.day<from||x.day>to||x.state!=='posted'||!amount(x.debit)||!amount(x.credit)||(x.debit>0)===(x.credit>0))return none('unverified_movements');lines.set(x.line,x);debits=total(debits,x.debit);credits=total(credits,x.credit);}
+  if(total(total(ledger.opening,debits),-credits)!==ledger.closing)return none('ledger_does_not_reconcile');
+  const result={classification:['current_assets','other_debit_balances'],available:true,account:mapping.account,currency,opening:ledger.opening,debits,credits,closing:ledger.closing,needsReview:ledger.opening<0||ledger.closing<0,detail:null,detailReason:'employee_detail_unconfirmed'};
+  if(!scope(employeeSource)||employeeSource.account!==mapping.account||employeeSource.snapshot!==ledger.snapshot||employeeSource.from!==from||employeeSource.to!==to||employeeSource.complete!==true||!Array.isArray(employeeSource.openings)||!Array.isArray(employeeSource.allocations))return result;
+  try{
+   const employees=new Map(),claims=new Set(),used=new Map();let opening=0;
+   const create=id=>({employee:id,opening:0,debit:0,credit:0,closing:0});
+   for(const x of employeeSource.openings){if(!key(x.employee)||employees.has(x.employee)||!minor(x.amount))return result;opening=total(opening,x.amount);employees.set(x.employee,{...create(x.employee),opening:x.amount});}
+   if(opening!==ledger.opening)return {...result,detailReason:'employee_opening_mismatch'};
+   for(const x of employeeSource.allocations){const line=lines.get(x.line),label=JSON.stringify([x.employee,x.line]);if(!line||!key(x.employee)||claims.has(label)||x.verified!==true||!amount(x.amount)||x.amount===0)return result;claims.add(label);used.set(x.line,total(used.get(x.line)||0,x.amount));const t=employees.get(x.employee)||create(x.employee);if(line.debit)t.debit=total(t.debit,x.amount);else t.credit=total(t.credit,x.amount);employees.set(x.employee,t);}
+   for(const [id,x] of lines)if((used.get(id)||0)!==x.debit+x.credit)return {...result,detailReason:'employee_movements_mismatch'};
+   const detail=[...employees.values()].map(x=>({...x,closing:total(total(x.opening,x.debit),-x.credit)}));
+   if(detail.reduce((a,x)=>total(a,x.closing),0)!==ledger.closing)return {...result,detailReason:'employee_closing_mismatch'};
+   return {...result,detail,detailReason:null,needsReview:result.needsReview||detail.some(x=>x.opening<0||x.closing<0)};
+  }catch{return result;}
+ }catch{return none('unsafe_amount');}
+}
+
+function nativeAdvancesSource({scope,account,from,to,day,ledger,bookTotals}){
+ const bad=()=>null;
+ if(!ledger||!Array.isArray(ledger.J)||!Array.isArray(ledger.bad)||ledger.bad.length||!ledger.J.length||!bookTotals||!Number.isSafeInteger(bookTotals.opening)||!Number.isSafeInteger(bookTotals.closing))return bad();
+ const int=v=>Number.isFinite(v)&&Number.isSafeInteger(Math.round(v*100))&&Math.abs(Math.round(v*100)-v*100)<1e-6?Math.round(v*100):NaN;
+ const prior=new Set(),lines=[];let first=Infinity,opening=0,openingDebit=0,openingCredit=0;
+ for(const e of ledger.J){
+  if(!Array.isArray(e.lines))return bad();const d=day(e.d);
+  if(typeof d!=='string'||!/^20\d\d-\d\d-\d\d$/.test(d)||!Number.isFinite(Date.parse(d+'T00:00:00Z'))||new Date(d+'T00:00:00Z').toISOString().slice(0,10)!==d)return bad();
+  if(d>to)continue;first=Math.min(first,Date.parse(d));
+  // The current native ledger has no verified employee marker for a journal line.
+  for(const l of e.lines){if(l.a!==account)continue;const debit=int(l.dr),credit=int(l.cr);
+   if(typeof l.k!=='string'||!l.k||prior.has(l.k)||!Number.isSafeInteger(debit)||!Number.isSafeInteger(credit)||debit<0||credit<0||(debit>0)===(credit>0))return bad();prior.add(l.k);
+   if(d<from)opening+=debit-credit;
+   else {lines.push({line:l.k,day:d,debit,credit,state:'posted'});if(['open','obal','trial_opening','live_opening_adjustment','stock_opening_reversal'].includes(e.type)){openingDebit+=debit;openingCredit+=credit;}}
+   if(![opening,openingDebit,openingCredit].every(Number.isSafeInteger))return bad();
+  }
+ }
+ // No history at or before end means even zero is not grounded for this period.
+ if(first===Infinity||opening!==bookTotals.opening)return bad();
+ return {...scope,account,from,to,snapshot:'current-open-book',complete:true,opening,closing:bookTotals.closing,lines,openingDebit,openingCredit};
+}
+
+NAME.ead=HSL18('سلف العاملين','Employee advances');
+SRC.ead=HSL18('تقرير مستقل من الدفتر المفتوح. لا يضيف حسابًا أو قيدًا ولا يغيّر التصنيف الدفتري.','Standalone report from the open book. No new account, entry or book reclassification.');
+let hsAdvancePick=null;
+function hsAdvanceScope(){
+ const shop=window.reviewShopScope?.(),c=window.__hsCust,who=window.BAS_me?.();
+ const currency=String(db.settings?.cur??'').trim();
+ return hsQuickAllowed('ead')&&who?.admin===true&&window.hsTokRole?.()==='customer'&&shop==='shop:'+c?.id&&currency?{company:shop,book:shop,currency}:null;
+}
+function hsAdvanceChoices(scope){
+ if(!scope||!Array.isArray(db.coax))return [];
+ initCOA();const used=new Set(CASHA.map(String)),builtIn=new Set(BASE.map(x=>String(x[0])));
+ return db.coax.filter(x=>x&&x.type==='A'&&typeof x.name==='string'&&x.name.trim()&&/^[0-9]{4,12}$/.test(x.code)&&!used.has(String(x.code))&&!builtIn.has(String(x.code))&&!(scope.company==='shop:35'&&['1501','1502'].includes(String(x.code)))&&COA.filter(y=>String(y[0])===String(x.code)).length===1);
+}
+function hsAdvanceSelected(scope){
+ if(!hsAdvancePick||!scope||hsAdvancePick.book!==scope.book||hsAdvancePick.currency!==scope.currency||hsAdvancePick.snapshot!==db)return null;
+ return hsAdvanceChoices(scope).find(x=>String(x.code)===hsAdvancePick.code&&x.name===hsAdvancePick.name)||null;
+}
+function hsAdvanceControl(){
+ if(rk!=='ead')return '';
+ const scope=hsAdvanceScope();if(!scope)return '';
+ const choices=hsAdvanceChoices(scope),selected=hsAdvanceSelected(scope);
+ if(!choices.length)return '';
+ return `<div class="hs-ro-s" data-hs-advance-source><h4>${HSL18('مصدر الرصيد لهذا العرض فقط','Source for this view only')}</h4><div class="row" style="display:grid;gap:8px"><label>${HSL18('حساب موجود في الدفتر','Existing account in the book')}<select id="hs-advance-account" style="width:100%;min-width:0;min-height:44px;font-size:14px" onchange="document.getElementById('hs-advance-confirm').checked=false;document.querySelector('[data-hs-advance-show]').disabled=true"><option value="">${HSL18('اختار حساب سلف مستقل','Choose a dedicated advances account')}</option>${choices.map(x=>`<option value="${esc(String(x.code))}"${selected&&String(selected.code)===String(x.code)?' selected':''}>${esc(String(x.code))} · ${esc(x.name)}</option>`).join('')}</select></label><label style="display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;justify-items:start;gap:8px;text-align:start;min-height:44px"><input id="hs-advance-confirm" type="checkbox" style="margin:0;width:20px;height:20px" onchange="document.querySelector('[data-hs-advance-show]').disabled=!this.checked||!document.getElementById('hs-advance-account').value">${HSL18('الحساب ده لسلف العاملين بس، مش عُهد أو بند مختلط.','This account is only for employee advances, not custody or a mixed balance.')}</label></div><div class="row"><button type="button" class="btn" data-hs-advance-show disabled onclick="XR.showEmployeeAdvances()">${HSL18('اعرض الرصيد','Show balance')}</button>${selected?`<button type="button" class="btn" onclick="XR.clearEmployeeAdvances()">${HSL18('أخفِ الرصيد','Hide balance')}</button>`:''}</div><p class="hs-ro-note">${HSL18('اختيار مؤقت، مش إعداد محفوظ أو ترحيل.','Temporary selection, not a saved setting or posting.')}</p></div>`;
+}
+XR.showEmployeeAdvances=function(){
+ const scope=hsAdvanceScope();if(rk!=='ead'||!scope||document.querySelector('#hs-advance-confirm')?.checked!==true)return false;
+ const code=document.querySelector('#hs-advance-account')?.value, match=hsAdvanceChoices(scope).find(x=>String(x.code)===code);
+ if(!match)return false;
+ hsAdvancePick={...scope,code,name:match.name,snapshot:db};R.rpt();document.querySelector('#rout')?.scrollIntoView({block:'nearest'});return true;
+};
+XR.clearEmployeeAdvances=function(){if(rk!=='ead'||!hsAdvanceScope())return false;hsAdvancePick=null;R.rpt();return true;};
+X.ead=(a,b)=>{
+ const scope=hsAdvanceScope();if(!scope)return '';
+ const month=hsMonthWindow(a.slice(0,7),D(new Date()));if(!month||month[0]!==a||month[1]!==b||a<'2000-01-01')return fsDateError();
+ const head=hsReportCurrency()+`<p class="hs-ro-note">${HSL18('الأصول المتداولة / أرصدة مدينة أخرى. التقرير منفصل عن العُهد والصندوق.','Current assets / other debit balances. Separate from custody and cashbox.')}</p>`;
+ const unavail=(ar,en)=>head+hsSummaryBox(HSL18('الحركة والرصيد','Movement and balance'),[[HSL18('رصيد آخر الفترة','Closing balance'),hsReportNA(),'adv-close']])+`<p class="hs-ro-note">${HSL18(ar,en)}</p>`;
+ const pick=hsAdvanceSelected(scope);if(!pick)return unavail('اختار حساب سلف عاملين مستقل ومؤكّد في الدفتر، إن كان موجود. غير متاح لا يعني صفر.','Select a confirmed dedicated employee advances account in this book, if one exists. Unavailable is not zero.');
+ const account=String(pick.code),L=LG(),opening=hsPostedCents(r2(net(bals(L,fsPrevDay(a)),account))),closing=hsPostedCents(r2(net(bals(L,b),account)));
+ const ledger=nativeAdvancesSource({scope,account,from:a,to:b,day:D,ledger:L,bookTotals:{opening,closing}});
+ const r=advancesReview({...scope,from:a,to:b,mapping:{...scope,account,reviewed:true,sourceChartType:'A',conflictingUse:false,usage:'staff_advances_only',assetType:'current_assets',balanceLine:'other_debit_balances'},ledger});
+ if(!r.available)return unavail('تعذر مطابقة الفترة مع الأستاذ العام. لم يتم عرض أو تخمين رصيد.','The period could not be reconciled to the ledger. No balance was shown or estimated.');
+ const n=v=>hsSummaryMoney(v/100),note=(ar,en)=>`<p class="hs-ro-note">${HSL18(ar,en)}</p>`;
+ return head+`<p class="hs-ro-note"><bdi>${esc(account)}</bdi> · ${esc(pick.name)}</p>`+hsSummaryBox(HSL18('الحركة والرصيد','Movement and balance'),[
+ [HSL18('رصيد أول الفترة','Opening balance'),n(r.opening),'adv-open'],[HSL18('حركة مدينة مسجّلة','Posted debits'),n(r.debits),'adv-debit'],[HSL18('حركة دائنة مسجّلة','Posted credits'),n(r.credits),'adv-credit'],[HSL18('رصيد آخر الفترة','Closing balance'),n(r.closing),'adv-close']])+
+ (ledger.openingDebit||ledger.openingCredit?note('حركة الفترة تشمل قيودًا افتتاحية، ومش كلها سلف مصروفة أو أقساط مسددة.','Period movement includes opening entries. Not all movement is an advance or a repayment.'):'')+
+ (r.needsReview?note('فيه رصيد دائن غير معتاد. راجعه قبل الاعتماد على الأرقام.','An unusual credit balance needs review before relying on the amounts.'):'')+
+ note('التفصيل حسب الموظف غير متاح من الدفتر الحالي؛ محتاج سجل أفراد متطابق.','Employee detail is unavailable without a reconciled employee register.');
+};
+
+for(const mode of ['print','pdf']){const existing=XR[mode];XR[mode]=function(...args){if(rk==='ead'&&(!hsAdvanceScope()||!hsAdvanceSelected(hsAdvanceScope())))return false;return existing.apply(this,args);};}
+
 
 }
 
@@ -4344,7 +4450,7 @@ const adm=()=>{try{return JSON.parse(localStorage.getItem("bas_auth"))||{}}catch
 function hsTokRole(){try{const t=localStorage.getItem("hs_cloud_tok");if(!t)return"";return JSON.parse(atob(t.split(".")[0].replace(/-/g,"+").replace(/_/g,"/"))).role||""}catch(e){return""}}
 const NOCOST=["dash","prod","buy","supp","rep","acc"];
 window.__hsMe=function(){return me()};window.__hsFeat=function(t){var f=(window.__hsCust||{}).features||{};if(t=="chq")return f.cheques!==false;if(t=="fa")return f.fa!==false;return true};window.__hsRepOk=function(k){var c=window.__hsCust||{};if(c.plan!="lite")return true;return k=="sl"||k=="pg"||k=="ex"};window.__hsRepPerm=function(k){try{var u=me();if(!u)return true;if(u.admin)return true;var p=u.perms||[];if(p.indexOf("rep")>-1)return true;return p.indexOf("rpt_"+k)>-1}catch(e){return true}};window.__hsAccPerm=function(t){try{var u=me();if(!u)return true;if(u.admin)return true;var p=u.perms||[];if(p.indexOf("acc")>-1)return true;var m={coa:"acc_coa",jrn:"acc_jrn",vrc:"acc_vrc",vpy:"acc_vpy",sp:"acc_sp",chq:"acc_chq",bnk:"acc_bnk",eq:"acc_eqfa",fa:"acc_eqfa"};var k=m[t];if(!k)return false;return p.indexOf(k)>-1}catch(e){return true}};function me(){const id=sessionStorage.getItem("bas_user");if(!id||id=="admin"){if(hsTokRole()=="staff")return{admin:false,id:"",name:"",perms:[],gone:true};return{admin:true,id:"admin",name:adm().user||"",perms:ALLK}}const u=users().find(x=>x.id==id&&x.active!==false);if(!u)return{admin:false,id,name:"",perms:[],gone:true};return{admin:false,id,name:u.name||u.user,role:u.role,perms:u.role=="accountant"?(u.perms||[]):(u.perms||[]).filter(k=>!NOCOST.includes(k))}}
-const hsReadReportDeps=Object.freeze({mca:['sl','pb','pl','bs','ba'],evat14:['tx'],efx:['pl'],dpc:['pl'],wcp:['bs']});
+const hsReadReportDeps=Object.freeze({mca:['sl','pb','pl','bs','ba'],evat14:['tx'],efx:['pl'],dpc:['pl'],wcp:['bs'],ead:['bs','ba']});
 const hsReleaseScope="eligible";
 window.hsFinanceRolloutAllowed=function(){
  const viewer=window.BAS_me?.(),book=window.reviewShopScope?.();
@@ -4353,7 +4459,7 @@ window.hsFinanceRolloutAllowed=function(){
 }
 const hsBaseReportOk=window.__hsRepOk,hsBaseReportPerm=window.__hsRepPerm;
 window.__hsRepOk=k=>Object.hasOwn(hsReadReportDeps,k)?hsReadReportDeps[k].every(x=>hsBaseReportOk(x)):hsBaseReportOk(k);
-window.__hsRepPerm=k=>Object.hasOwn(hsReadReportDeps,k)?hsFinanceRolloutAllowed()&&hsReadReportDeps[k].every(x=>hsBaseReportPerm(x))&&(k!=='dpc'||(window.__hsFeat?.('fa')&&window.BAS_can?.('fa'))):hsBaseReportPerm(k);
+window.__hsRepPerm=k=>Object.hasOwn(hsReadReportDeps,k)?hsFinanceRolloutAllowed()&&hsReadReportDeps[k].every(x=>hsBaseReportPerm(x))&&(k!=='dpc'||(window.__hsFeat?.('fa')&&window.BAS_can?.('fa')))&&(k!=='ead'||(window.BAS_me?.()?.admin===true&&window.hsTokRole?.()==='customer'&&window.reviewShopScope?.()==='shop:'+window.__hsCust?.id)):hsBaseReportPerm(k);
 const KEYMAP={rpt:"rep"};
 function can(k){const u=me();if(k==='emp')return !!window.hsCloud?.hrmEmployeesCan();if(k=="bnk"||k=="chq"||k=="vrc"||k=="vpy"||k=="fa"||k=="costcenters"||k=="periodlock")return u.admin||!!window.__hsAccPerm&&window.__hsAccPerm(k);k=KEYMAP[k]||k;if(k=="users")return u.admin;if(u.admin)return true;if(k=="rep"&&(u.perms||[]).some(p=>p.indexOf("rpt_")==0))return true;if(k=="acc"&&(u.perms||[]).some(p=>p.indexOf("acc_")==0))return true;if((k=="hpnew"||k=="hpinv"||k=="pret")&&(u.perms||[]).indexOf("buy")>-1)return true;if(!ALLK.includes(k))return true;return u.perms.includes(k)}
 window.BAS_can=can;window.BAS_me=me;window.hsTokRole=hsTokRole;
