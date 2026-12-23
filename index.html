@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798009500";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798011205";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -4139,26 +4139,85 @@ let qt={lines:[],cid:"",name:"",valid:7,notes:""};
 const qtot=(l,editing=false)=>{const v=hsVatTotals(l,editing);if(v)return v;let sub=0,d=0,n=0;for(const x of l){const b=x.qty*x.price;sub+=b;d+=+x.disc||0;n+=Math.max(b-(+x.disc||0),0)}const vat=n*vr();return{sub,d,n,vat,total:n+vat}};
 const nett=p=>db.settings.incl?p/(1+vr()):p;
 function hsQuoteLine(l,i,p){return `<div class="hp-row"><div class="hp-one${hsVatItemEnabled()?' hs-vat-items':''}"><label>${HSL('الكود','Code')}<span class="hp-cchip" dir="ltr">${E(String(l.code))}</span></label><label>${HSL('الصنف','Item')}<span class="hp-cchip">${E(l.name)}</span></label><label>${HSL('الكمية','Qty')}<input type="number" min="1" value="${l.qty}" onchange="qt_set(${i},'qty',this.value)"></label><label>${HSL('السعر','Price')}<input type="number" step="0.01" value="${(+l.price).toFixed(2)}" onchange="qt_set(${i},'price',this.value)"></label>${hsVatRowField(l,'quote',i)}<label>${HSL('خصم','Disc.')}<input type="number" step="0.01" min="0" value="${(+l.disc||0).toFixed(2)}" onchange="qt_set(${i},'disc',this.value)"></label><label>${HSL('الإجمالي','Total')}<span class="hp-cchip"><b>${m(p?p.total/100:Math.max(l.qty*l.price-(+l.disc||0),0)*(1+vr()))}</b></span></label><button class="btn s r hp-rm" type="button" aria-label="${HSL('حذف الصنف','Remove item')}" onclick="qt_rm(${i})">×</button></div></div>`}
+const hsQuoteKey=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)%16)).replace(/\s+/g,' ').trim();
+function hsQuoteMatches(raw){
+ const key=hsQuoteKey(raw),exact=[],prefix=[],partial=[];
+ for(const p of db.products){
+  if(p.code==null||String(p.code)==='')continue;
+  if(!key){if(partial.length===10)break;partial.push(p);continue;}
+  const name=hsQuoteKey(p.name),code=hsQuoteKey(p.code);
+  const bucket=name===key||code===key?exact:name.startsWith(key)||code.startsWith(key)?prefix:name.includes(key)||code.includes(key)?partial:null;
+  if(bucket&&bucket.length<10)bucket.push(p);
+ }
+ return exact.concat(prefix,partial).slice(0,10);
+}
+let hsQuoteKeepClosed=false;
+function hsQuoteAddItem(p,focus){
+ if(!p||!db.products.includes(p)||!QT.add(p))return false;
+ $('#hs-q-scan-msg').textContent=HSL('اتضاف: ','Added: ')+p.name;
+ if(focus){hsQuoteKeepClosed=true;try{$('#hs-q-scan').focus({preventScroll:true});}finally{hsQuoteKeepClosed=false;}}
+ return true;
+}
+function hsQuoteBindSearch(){
+ const field=$('#hs-q-scan'),list=$('#hs-q-suggestions'),msg=$('#hs-q-scan-msg');
+ let active=-1,items=[];
+ const close=()=>{list.hidden=true;field.setAttribute('aria-expanded','false');field.removeAttribute('aria-activedescendant');active=-1;};
+ const paint=(allowEmpty=true)=>{
+  items=hsQuoteMatches(field.value);active=-1;field.removeAttribute('aria-activedescendant');
+  list.replaceChildren();
+  if(!items.length){close();if(allowEmpty)msg.textContent=field.value.trim()?HSL('مفيش صنف مطابق. جرّب الاسم أو الكود.','No matching items. Try the name or code.'):HSL('مفيش أصناف في القائمة.','No items in the list.');return;}
+  msg.textContent='';
+  items.forEach((p,i)=>{
+   const row=document.createElement('li');row.id='hs-q-match-'+i;row.dataset.index=i;row.setAttribute('role','option');row.setAttribute('aria-selected','false');
+   const title=document.createElement('bdi');title.translate=false;title.textContent=p.name||String(p.code);
+   const code=document.createElement('bdi');code.translate=false;code.dir='ltr';code.className='hs-q-match-code';code.textContent=String(p.code);
+   row.append(title,code);list.append(row);
+  });
+  list.hidden=false;field.setAttribute('aria-expanded','true');
+ };
+ const move=delta=>{
+  if(list.hidden)paint();if(!items.length)return;
+  active=active<0?(delta>0?0:items.length-1):(active+delta+items.length)%items.length;
+  [...list.children].forEach((row,i)=>row.setAttribute('aria-selected',i===active?'true':'false'));
+  field.setAttribute('aria-activedescendant',list.children[active].id);list.children[active].scrollIntoView({block:'nearest'});
+ };
+ field.addEventListener('focus',()=>{if(!hsQuoteKeepClosed)paint();});
+ field.addEventListener('click',()=>{if(list.hidden)paint();});
+ field.addEventListener('input',ev=>{if(!ev.isComposing)paint();});
+ field.addEventListener('compositionend',()=>paint());
+ field.addEventListener('keydown',ev=>{
+  if(ev.isComposing||ev.keyCode===229)return;
+  if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();move(ev.key==='ArrowDown'?1:-1);}
+  else if(ev.key==='Escape'&&!list.hidden){ev.preventDefault();close();}
+  else if(ev.key==='Enter'){
+   ev.preventDefault();
+   if(!list.hidden&&active>=0)hsQuoteAddItem(items[active],true);
+   else hsQuoteLookup();
+  }
+ });
+ // Keep mouse/touch selection available on blur; outside interaction closes it.
+ list.addEventListener('mousedown',ev=>ev.preventDefault());
+ list.addEventListener('click',ev=>{const row=ev.target.closest('[data-index]');if(row&&list.contains(row))hsQuoteAddItem(items[+row.dataset.index],ev.detail===0||matchMedia('(pointer:fine)').matches);});
+ const box=field.closest('.hs-quote-scanbar');
+ box.addEventListener('focusout',ev=>{if(ev.relatedTarget&&!box.contains(ev.relatedTarget))close();else if(!ev.relatedTarget)setTimeout(()=>{if(!box.contains(document.activeElement))close();},260);});
+ box.addEventListener('pointerdown',ev=>{if(!list.contains(ev.target)&&ev.target!==field&&ev.target.closest('button'))close();});
+}
 window.hsQuoteLookup=function(scanned=false){
  const field=$('#hs-q-scan');if(!field||cur!=='quotes')return;
  const raw=String(scanned===false?field.value:scanned).trim(),k=raw.normalize('NFKC').toLowerCase();
- const message=$('#hs-q-scan-msg'),selector=$('#q_p');
+ const message=$('#hs-q-scan-msg');
  if(!raw){message.textContent=HSL('اكتب الباركود أو اختار الصنف من القائمة.','Enter a barcode or select an item from the list.');return;}
- const exact=db.products.filter(p=>String(p.code)===raw),names=scanned!==false||exact.length?[]:db.products.filter(p=>String(p.name).trim().normalize('NFKC').toLowerCase()===k);
+ const exact=db.products.filter(p=>String(p.code)===raw),names=scanned!==false||exact.length?[]:db.products.filter(p=>hsQuoteKey(p.name)===hsQuoteKey(k));
  const found=exact.length?exact:names;
  if(found.length!==1){message.textContent=found.length>1?HSL('فيه أكتر من صنف مطابق. اختار من القائمة.','More than one item matches. Select from the list.'):HSL('الصنف مش موجود. راجع الباركود أو اختار من القائمة.','Item not found. Check the barcode or use the list.');return;}
- selector.value=String(found[0].code);$('#q_q').value='1';QT.add();
- const result=$('#hs-q-scan-msg');result.textContent=HSL('اتضاف: ','Added: ')+found[0].name;
- // Keep camera users in the flow without raising the keyboard after a scan.
- if(scanned===false)$('#hs-q-scan').focus();
+ hsQuoteAddItem(found[0],scanned===false);
 };
 function hsQuoteScreen(t){
  const H=HSL,curLabel=E(db.settings.cur||''), cam=H('مسح الباركود بالكاميرا','Scan barcode with camera');
  return `<div class="hs-pos-totals" id="hs-quote-totals" role="group" aria-label="${H('إجماليات عرض السعر','Quotation totals')}">${[[H('الإجمالي قبل الضريبة','Total before VAT'),t.n],[H('الضريبة','VAT'),t.vat],[H('الإجمالي شامل الضريبة','Total incl. VAT'),t.total]].map(([label,value])=>`<div class="hs-pos-sum"><small>${label}</small><b>${m(value)} <span class="hs-pos-currency">${curLabel}</span></b></div>`).join('')}</div>
  <div class="card hs-quote-compose"><h3>${H('عرض سعر جديد','New quotation')}</h3>
- <div class="hs-quote-scanbar"><label for="hs-q-scan">${H('امسح الباركود أو اكتب اسم الصنف ثم Enter','Scan barcode or enter the item name')}</label><div><input id="hs-q-scan" autocomplete="off" enterkeyhint="go" spellcheck="false"><button class="btn" type="button" onclick="camScan('quote')" aria-label="${cam}" title="${cam}">📷</button><button class="btn g" type="button" onclick="hsQuoteLookup()">${H('إضافة','Add')}</button></div><small id="hs-q-scan-msg" role="status"></small></div>
+ <div class="hs-quote-scanbar"><label for="hs-q-scan">${H('اكتب اسم الصنف أو امسح الباركود','Enter an item name or scan a barcode')}</label><div><input id="hs-q-scan" role="combobox" aria-autocomplete="list" aria-controls="hs-q-suggestions" aria-expanded="false" autocomplete="off" enterkeyhint="go" spellcheck="false"><button class="btn" type="button" onclick="camScan('quote')" aria-label="${cam}" title="${cam}">📷</button><button class="btn g" type="button" onclick="hsQuoteLookup()">${H('إضافة','Add')}</button></div><ul id="hs-q-suggestions" role="listbox" aria-label="${H('الأصناف المطابقة','Matching items')}" hidden></ul><small id="hs-q-scan-msg" role="status"></small></div>
  <div class="hs-quote-party"><label>${H('العميل','Customer')}<select id="q_c" onchange="QT.cust()"><option value="">${H('عميل بدون حساب','Customer without an account')}</option>${db.customers.map(c=>`<option value="${E(String(c.id))}" ${qt.cid==c.id?'selected':''}>${E(c.name)}</option>`).join('')}</select></label><label>${H('اسم العميل','Customer name')}<input id="q_n" value="${E(qt.name)}" oninput="qtv('name',this.value)"></label><label>${H('صلاحية العرض (أيام)','Valid for (days)')}<input id="q_v" type="number" value="${qt.valid}" onchange="qtv('valid',+this.value||7)"></label></div>
- <details class="hs-quote-picker"><summary>${H('اختار صنف من القائمة','Pick an item from the list')}</summary><div><label>${H('الصنف','Item')}<select id="q_p">${db.products.map(p=>`<option value="${E(p.code)}">${E(p.name)} (${p.stock})</option>`).join('')}</select></label><label>${H('الكمية','Qty')}<input id="q_q" type="number" value="1" min="1"></label><button class="btn" type="button" onclick="QT.add()">${H('إضافة للعرض','Add to quotation')}</button></div></details>
  <div id="hs-quote-lines">${qt.lines.map((line,i)=>hsQuoteLine(line,i,t.posted?.[i])).join('')}</div>
  <label class="hs-quote-note">${H('ملاحظات / شروط','Notes / terms')}<input id="q_nt" value="${E(qt.notes)}" oninput="qtv('notes',this.value)"></label>
  <div class="hp-summary hs-quote-summary"><small>${H('الإجمالي قبل الخصم','Subtotal')}: ${m(t.sub)} | ${H('خصم','Discount')}: ${m(t.d)}${(t.itemVat||TX())?` | ${H('الضريبة','VAT')}: ${m(t.vat)}`:''}</small><b>${H('الإجمالي','Total')}: <bdi>${m(t.total)} ${curLabel}</bdi></b></div>
@@ -4168,7 +4227,7 @@ R.quotes=()=>{db.quotes=db.quotes||[];const t=qtot(qt.lines,true);
 $("#main").innerHTML=hsQuoteScreen(t)+`<div class="card hs-quote-archive" style="margin-top:14px"><h3>عروض الأسعار المحفوظة</h3><div style="overflow-x:auto"><table class="rt"><tr><th>الرقم</th><th>التاريخ</th><th>العميل</th><th class="n">الإجمالي</th><th>الحالة</th><th></th></tr>${db.quotes.slice().reverse().map(q=>`<tr><td>${q.no}</td><td>${new Date(q.date).toISOString().slice(0,10)}</td><td>${E(q.name||"-")}</td><td class="n">${m(qtot(q.lines).total)}</td><td>${q.conv?(q.saleNo?HSL("تم التحويل لفاتورة "+q.saleNo,"Converted to invoice "+q.saleNo):HSL("تحويل قديم، رقم الفاتورة غير مؤكد","Legacy conversion, invoice not verified")):(Date.now()>new Date(q.date).getTime()+q.valid*864e5?"منتهي":"ساري")}</td><td style="white-space:nowrap"><button class="btn s" onclick="QT.print(${q.id})">طباعة</button> ${can("pos")&&!q.conv?`<button class="btn s" onclick="QT.conv(${q.id})">تحويل إلى فاتورة</button> `:""}${!q.conv?`<button class="btn s r" onclick="QT.del(${q.id})">حذف</button>`:""}</td></tr>`).join("")||`<tr><td colspan="6">لا توجد عروض</td></tr>`}</table></div></div>`;
  const header=document.querySelector('#hbar')?.closest('header');
  $('#hs-quote-totals').style.setProperty('--hs-invoice-top',Math.max(0,Math.ceil(header?.getBoundingClientRect().height||0))+'px');
- $('#hs-q-scan').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();hsQuoteLookup();}});
+ hsQuoteBindSearch();
 };
 window.__hsQuoteVatLine=(i,k)=>{hsVatChoose(qt.lines[i],k,'quote');R.quotes();};
 window.qtv=(k,v)=>{qt[k]=v};
@@ -4177,7 +4236,7 @@ window.qt_rm=i=>{qt.lines.splice(i,1);R.quotes()};
 const qhtml=q=>{const st=db.settings,t=qtot(q.lines);return `<div class="inv a4"><div style="text-align:center"><h2>${E(st.name)}</h2>${st.addr?E(st.addr)+"<br>":""}${st.phone?"هاتف: "+E(st.phone)+"<br>":""}${st.tax?"الرقم الضريبي: "+E(st.tax):""}<h3>عرض سعر رقم ${q.no}</h3></div>التاريخ: ${new Date(q.date).toLocaleDateString("ar-EG")} | ساري لمدة ${q.valid} يوم${q.name?"<br>العميل: "+E(q.name):""}<table style="width:100%;margin-top:10px"><tr><th>الكود</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>خصم</th><th>الإجمالي</th></tr>${q.lines.map((l,i)=>`<tr><td dir="ltr">${E(String(l.code))}</td><td>${E(l.name)}${hsVatRowLabel(l)}</td><td>${l.qty}</td><td>${m(l.price)}</td><td>${m(l.disc||0)}</td><td>${m(t.posted?.[i]?t.posted[i].total/100:Math.max(l.qty*l.price-(+l.disc||0),0)*(1+vr()))}</td></tr>`).join("")}</table><p>${(t.itemVat||TX())?"الإجمالي قبل الضريبة: "+m(t.n)+" | الضريبة: "+m(t.vat)+" | ":""}<b>الإجمالي: ${m(t.total)}</b></p>${q.notes?"<p>ملاحظات: "+E(q.notes)+"</p>":""}</div>`};
 window.QT={
 cust(redraw=true){const c=db.customers.find(x=>x.id==$("#q_c").value);qt.cid=c?c.id:"";if(c)qt.name=c.name;if(redraw)R.quotes();else $("#q_n").value=qt.name;},
-add(){const p=db.products.find(x=>x.code==$("#q_p").value),q=Math.max(+$("#q_q").value||1,1);if(!p)return alert("اختر صنفاً");const ex=qt.lines.find(l=>l.code==p.code);if(ex)ex.qty+=q;else qt.lines.push({code:p.code,name:p.name,qty:q,price:+nett(p.price).toFixed(2),cost:p.cost,disc:0});R.quotes()},
+add(p){if(!p||!db.products.includes(p))return false;const q=1;const ex=qt.lines.find(l=>l.code==p.code);if(ex)ex.qty+=q;else qt.lines.push({code:p.code,name:p.name,qty:q,price:+nett(p.price).toFixed(2),cost:p.cost,disc:0});R.quotes();return true},
 reset(){qt={lines:[],cid:"",name:"",valid:7,notes:""};R.quotes()},
 save(pr){if(!qt.lines.length)return alert("أضف أصنافاً للعرض");const t=qtot(qt.lines,true);if(t.itemVat&&(!t.ok||!t.confirmed))return alert(HSL('راجع أصناف عرض السعر وضريبة صفر.','Review quotation lines and 0% VAT eligibility.'));const nm=$("#q_n")?$("#q_n").value:qt.name;const mx=Math.max(0,...db.quotes.map(x=>+String(x.no).replace(/\D/g,"")||0));const q={id:Date.now(),no:"QT-"+String(mx+1).padStart(4,"0"),date:new Date().toISOString(),cid:qt.cid,name:nm,valid:qt.valid||7,notes:($("#q_nt")||{}).value||qt.notes,lines:qt.lines.map((l,i)=>t.itemVat?hsVatSavedRow(l,t.posted[i]):{...l}),conv:false};db.quotes.push(q);save();qt={lines:[],cid:"",name:"",valid:7,notes:""};if(pr)QT.print(q.id);else{alert("تم حفظ عرض السعر "+q.no)}R.quotes()},
 print(id){const q=db.quotes.find(x=>x.id==id);if(!q)return;$("#print").innerHTML=qhtml(q);window.print()},
@@ -6642,10 +6701,16 @@ R.acc=function(){
 #main>.hs-quote-compose{max-inline-size:1260px;margin-inline:auto;min-width:0}
 .hs-quote-compose label{display:grid;gap:3px;min-width:0;margin:0}
 .hs-quote-compose input,.hs-quote-compose select{box-sizing:border-box;min-width:0;width:100%;min-height:44px;font-size:16px}
-.hs-quote-compose button,.hs-quote-picker summary{min-height:44px;margin:0}
+.hs-quote-compose button{min-height:44px;margin:0}
 .hs-quote-scanbar{display:grid;gap:4px;padding:8px;border:1px solid #dce8f5;border-radius:9px;background:#f0f5fc;margin-block:8px}
 .hs-quote-scanbar>div{display:grid;grid-template-columns:minmax(0,1fr) 44px auto;gap:5px;align-items:center}
 .hs-quote-scanbar button{padding-inline:8px;white-space:nowrap}
+#hs-q-suggestions[hidden]{display:none}
+#hs-q-suggestions{list-style:none;margin:0;padding:3px;border:1px solid #c1d3e7;border-radius:8px;background:#fff;max-block-size:min(210px,32vh);overflow:auto;overscroll-behavior:contain}
+#hs-q-suggestions li{display:flex;gap:10px;align-items:center;justify-content:space-between;min-block-size:44px;padding:6px 9px;color:#163550;border-radius:5px;cursor:pointer;overflow-wrap:anywhere}
+#hs-q-suggestions li+li{border-block-start:1px solid #edf2f8}
+#hs-q-suggestions li:hover,#hs-q-suggestions li[aria-selected=true]{background:#e7f1fd}
+.hs-q-match-code{font-size:.8rem;color:#45617a;overflow-wrap:anywhere;max-inline-size:45%}
 #hs-q-scan-msg:empty{display:none}#hs-q-scan-msg{font-size:.8rem;color:#31445c;overflow-wrap:anywhere}
 .hs-quote-party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
 #hs-quote-customer-group{display:grid;gap:6px;align-self:start;min-width:0}#hs-quote-add-customer{justify-self:start;padding-inline:9px}
@@ -6653,8 +6718,6 @@ R.acc=function(){
 #hs-quote-customer-panel:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;margin:4px 0;background:#edf5fb;border:1px solid #d9e6f3;border-radius:9px;min-width:0}
 #hs-quote-customer-panel>small,#hs-quote-customer-panel>div{grid-column:1/-1}
 #hs-quote-customer-panel [role=alert]:empty{display:none}#hs-quote-customer-panel [role=alert]{color:#8c1d19}#hs-quote-customer-status:not([hidden]){display:block;color:#176337}
-.hs-quote-picker{margin:8px 0;border:1px solid #dce8f5;border-radius:8px;padding-inline:7px}
-.hs-quote-picker summary{align-content:center;cursor:pointer}.hs-quote-picker>div{display:grid;gap:5px;grid-template-columns:minmax(0,1fr) 58px auto;align-items:end;padding-block:0 7px}
 #hs-quote-lines .hp-one{display:grid;grid-template-columns:105px minmax(0,1fr) repeat(4,minmax(74px,1fr)) 44px;gap:6px;align-items:end;min-width:0}
 #hs-quote-lines .hp-cchip{display:flex;align-items:center;min-height:44px;padding-inline:6px;font-size:.85rem;overflow-wrap:anywhere;line-height:1.2}
 #hs-quote-lines input{text-align:center;padding-inline:2px;font-variant-numeric:tabular-nums}
@@ -6665,7 +6728,6 @@ R.acc=function(){
 .hs-quote-archive .rt{min-width:515px}.hs-quote-archive .rt td:nth-child(2){white-space:nowrap}
 @media(max-width:580px){.hs-quote-party{grid-template-columns:repeat(2,minmax(0,1fr))}#hs-quote-customer-group{grid-column:1/-1}}
 @media(max-width:650px){#hs-quote-lines .hp-one{grid-template-columns:40px minmax(50px,1fr) minmax(45px,.8fr) minmax(62px,1fr) 44px}#hs-quote-lines .hp-one label:first-child{grid-column:1/3}#hs-quote-lines .hp-one label:nth-child(2){grid-column:3/-1}}
-@media(max-width:359px){.hs-quote-picker>div{grid-template-columns:minmax(0,1fr) 52px}.hs-quote-picker>div button{grid-column:1/-1;justify-self:start}}
 
 #main .hs-purchase-form .hp-pos-search:has(#hs-purchase-camera){grid-template-columns:minmax(0,1fr) auto auto}
 #main .hs-purchase-form .hp-pos-search #hs-purchase-camera{padding-inline:8px}
