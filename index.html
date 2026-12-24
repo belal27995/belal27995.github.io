@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798121799";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798123411";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -4453,10 +4453,10 @@ const H=document.querySelector("header");
 H.innerHTML=`<div id="hbar"><div class="l"><button id="burger" onclick="document.body.classList.toggle('mo')">${svg("menu")}</button><div class="dt"><span id="hdate"></span></div></div><div class="r"><button class="bell" onclick="go('dash')" title="التنبيهات">${svg("bell")}<i id="hbell" style="display:none"></i></button><div class="usr"><div class="hs-av-slot"><div class="av" id="hav"></div></div><div><small>أهلاً بك</small><b id="hname"></b></div></div><button class="out" onclick="logout()">خروج</button></div></div>`;
 const sc=document.createElement("div");sc.id="scrim";sc.onclick=()=>document.body.classList.remove("mo");document.body.appendChild(sc);
 function alerts(){window.__hsAlerts=alerts;const A=[],low=db.products.filter(p=>p.stock<=p.min);try{const sx=window.__hsSub&&window.__hsSub();if(sx)A.push(sx)}catch(e){}
-if(low.length)A.push({c:"#e53935",t:`${low.length} صنف وصل للحد الأدنى أو نفد`,go:"prod"});
-const ov=db.customers.filter(c=>+c.limit>0&&bal(c.id)>+c.limit);if(ov.length)A.push({c:"#fb8c00",t:`${ov.length} عميل تجاوز حد الائتمان`,go:"cust"});
-const dbt=db.customers.filter(c=>bal(c.id)>0.004).length;if(dbt)A.push({c:"#1e88e5",t:`${dbt} عميل عليه رصيد آجل مستحق`,go:"cust"});
-try{const ck=ACC.checks().res.filter(r=>!r.ok);for(const r of ck)A.push({c:r.n.includes("سالبة")?"#fb8c00":"#e53935",t:"فحص محاسبي: "+r.n,go:"acc"})}catch(e){}
+if(low.length)A.push({c:"#e53935",t:`${low.length} صنف وصل للحد الأدنى أو نفد`,go:"prod",ids:low.map(p=>["stock",p.code])});
+const ov=db.customers.filter(c=>+c.limit>0&&bal(c.id)>+c.limit);if(ov.length)A.push({c:"#fb8c00",t:`${ov.length} عميل تجاوز حد الائتمان`,go:"cust",ids:ov.map(c=>["credit",c.id])});
+const dbt=db.customers.filter(c=>bal(c.id)>0.004);if(dbt.length)A.push({c:"#1e88e5",t:`${dbt.length} عميل عليه رصيد آجل مستحق`,go:"cust",ids:dbt.map(c=>["balance",c.id])});
+try{const ck=ACC.checks().res.filter(r=>!r.ok);for(const r of ck)A.push({c:r.n.includes("سالبة")?"#fb8c00":"#e53935",t:"فحص محاسبي: "+r.n,go:"acc",ids:[["accounting",r.n]]})}catch(e){}
 return A}
 const NAVG=[["المبيعات",["pos","inv","quotes"]],["المخزون",["prod","stockv","lab"]],["المشتريات",["hpnew","hpinv"]],["المرتجعات",["ret","pret"]],["العملاء",["cust","wac"]],["الموردون",["supp"]],["الحسابات",["acc","rpt"]],["النظام",["set","users","act"]]];
 window.navg=function(i){try{const st=JSON.parse(localStorage.getItem("hs_navg")||"{}");st.open=st.open===i?-1:i;localStorage.setItem("hs_navg",JSON.stringify(st))}catch(e){}window.__acc=1;nav();window.__acc=0};
@@ -4466,7 +4466,7 @@ const bt=k=>`<a class="nl${k==cur?" on":""}" href="#app/${k}" onclick="go('${k}'
 if(window.hsCloud?.hrmEmployeesCan())tabs.emp=HSL("الموظفين","Employees");else delete tabs.emp;
 $("#nav").innerHTML=`<div class="brand"><img src="${LF}" alt="HesabOne"></div>`+(tabs.dash?bt("dash"):"")+Object.keys(tabs).filter(k=>k!="dash"&&k!="buy"&&!NAVG.some(g=>g[1].includes(k))).map(bt).join("")+NAVG.map((g,i)=>{const ks=g[1].filter(k=>tabs[k]);if(!ks.length)return "";const op=nvst.open===undefined?true:nvst.open===i;return `<div class="nvgg"><div class="nvg" onclick="navg(${i})" style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;margin:8px 0 1px;font-size:12px;font-weight:700;letter-spacing:.3px;color:#7e93b8;cursor:pointer;border-radius:8px;user-select:none"><span>${g[0]==="الحسابات"?HSL("الحسابات","Accounting"):g[0]==="النظام"?HSL("النظام","System"):g[0]}</span><span style="transition:transform .15s;transform:rotate(${op?0:-90}deg);font-size:10px">▾</span></div><div class="nvgb" style="display:${op?"":"none"}">${ks.map(bt).join("")}</div></div>`}).join("")+`<div class="sup"><b>كل أعمالك .. في مكان واحد</b>البيانات محفوظة على السحابة. خذ نسخة احتياطية من تبويب المحاسبة.</div>`;
 $("#hname").textContent=aut().user||un;$("#hav").textContent=(aut().user||un).trim().slice(0,1).toUpperCase();$("#hdate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-const n=alerts().length,b=$("#hbell");if(b){b.style.display=n?"flex":"none";b.textContent=n}};
+const a=alerts();if(window.__hsBellSync){window.__hsBellSync(false,a);return}const n=a.length,b=$("#hbell");if(b){b.style.display=n?"flex":"none";b.textContent=n}};
 const _go=window.go;window.go=function(t){document.body.classList.remove("mo");_go(t);window.scrollTo(0,0)};
 window.theme=function(){};
 /* dashboard */
@@ -5976,7 +5976,7 @@ function dtxt(i){try{return i.date.toLocaleDateString(EN()?"en-GB":"ar-EG",{day:
 function subAlert(){var i=info();if(!i||i.d>7)return null;var en=EN(),w=i.trial?(en?"Your free trial":"الفترة التجريبية"):(en?"Your subscription":"اشتراكك"),c,t;
  if(i.ms<=0){c="#e53935";t=en?w+" has ended. Renew to keep using HesabOne.":(i.trial?"الفترة التجريبية انتهت":"اشتراكك انتهى")+". جدّد علشان تكمل استخدام حساب وان."}
  else{var n=i.d;c=n<=1?"#e53935":n<=3?"#fb8c00":"#f9a825";t=en?w+" ends in "+n+(n==1?" day":" days")+" ("+dtxt(i)+"). Renew to avoid interruption.":(i.trial?"الفترة التجريبية بتنتهي":"اشتراكك بينتهي")+" بعد "+ard(n)+" ("+dtxt(i)+"). جدّد علشان الخدمة ما تقفش."}
- return {c:c,t:t,go:"set",wa:1}}
+ return {c:c,t:t,go:"set",wa:1,ids:[["subscription",i.date.getTime(),i.ms<=0?"expired":"ending"]]}}
 window.__waRenewUrl=function(){var c=window.__hsCust||{},i=info(),en=EN(),sh=c.shop_name||"",d=i?dtxt(i):"",e=i&&i.ms<=0;var t=en?"Hello, I would like to renew my HesabOne subscription."+(sh?" Shop: "+sh+".":"")+(d?(e?" It ended on ":" It ends on ")+d+".":""):"السلام عليكم، عايز أجدد اشتراكي في حساب وان."+(sh?" المحل: "+sh+".":"")+(d?(e?" الاشتراك انتهى يوم ":" الاشتراك بينتهي يوم ")+d+".":"");return"https://wa.me/201501050106?text="+encodeURIComponent(t)};window.__waRenew=function(){window.open(window.__waRenewUrl(),"_blank","noopener")};window.__hsSub=subAlert;function AL(){return window.__hsAlerts?window.__hsAlerts():(function(){var s=subAlert();return s?[s]:[]})()}
 function ard(n){return n==1?"يوم واحد":n==2?"يومين":n<=10?n+" أيام":n+" يوم"}
 function pill(){var r=document.querySelector("#hbar .r");if(!r)return;refreshAlerts();var p=document.getElementById("hsDays"),i=info();
@@ -5990,18 +5990,31 @@ function pill(){var r=document.querySelector("#hbar .r");if(!r)return;refreshAle
  if(en)p.setAttribute('aria-label',i.ms<=0?'Expired':(i.trial?'Trial: ':'')+n+(n===1?' day left':' days left'));else p.removeAttribute('aria-label');
 }
 setInterval(pill,3000);setTimeout(pill,800);document.addEventListener("hs-language-change",pill);window.addEventListener("resize",pill);
-function refreshAlerts(){
- var a=[];try{a=AL()}catch(e){return null}
- var b=document.getElementById("hbell"),count=String(a.length);
- if(b){if(b.textContent!==count)b.textContent=count;var d=a.length?"flex":"none";if(b.style.display!==d)b.style.display=d}
+var bellStore='hs_bell_seen_v1',bellScope=null,bellSeen=new Set();
+function alertGroupsUnread(a,seenNow){
+ var shop=window.reviewShopScope?.(),me=window.BAS_me?.(),scope=shop&&me&&!me.gone&&me.id!=null?JSON.stringify([shop,me.id]):null;
+ var groups=a.map(x=>(x.ids?.length?x.ids:[[x.go,x.t]]).map(id=>JSON.stringify(id)));
+ if(!scope)return groups.length;
+ if(scope!==bellScope){bellScope=scope;bellSeen=new Set();try{var saved=JSON.parse(sessionStorage.getItem(bellStore)||'null');if(saved?.scope===scope&&Array.isArray(saved.keys))bellSeen=new Set(saved.keys)}catch(e){}}
+ var active=new Set(groups.flat()),dirty=false;
+ for(var key of bellSeen)if(!active.has(key)){bellSeen.delete(key);dirty=true}
+ if(seenNow)for(var key of active)if(!bellSeen.has(key)){bellSeen.add(key);dirty=true}
+ if(dirty)try{sessionStorage.setItem(bellStore,JSON.stringify({scope:scope,keys:[...bellSeen]}))}catch(e){}
+ return groups.filter(g=>g.some(k=>!bellSeen.has(k))).length
+}
+function refreshAlerts(seenNow,a){
+ if(!Array.isArray(a))try{a=AL()}catch(e){return null}
+ var unread=alertGroupsUnread(a,seenNow===true),b=document.getElementById("hbell"),count=String(unread);
+ if(b){if(b.textContent!==count)b.textContent=count;var d=unread?"flex":"none";if(b.style.display!==d)b.style.display=d}
  var o=document.getElementById("hsBell");if(o)renderAlertPanel(o,a);return a
 }
+window.__hsBellSync=refreshAlerts;
 function closeP(){var o=document.getElementById("hsBell");if(o)o.remove()}
 document.addEventListener("click",function(e){var bl=e.target.closest&&e.target.closest("#hbar .bell");
  if(!bl){if(!(e.target.closest&&e.target.closest("#hsBell")))closeP();return}
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
- var a=refreshAlerts()||[];
  if(document.getElementById("hsBell")){closeP();return}
+ var a=refreshAlerts(true)||[];
  var en=EN(),r=bl.getBoundingClientRect(),w=Math.min(360,innerWidth-16);
  var o=document.createElement("div");o.id="hsBell";o.setAttribute("translate","no");
  var l=Math.max(8,Math.min(r.left+r.width/2-w/2,innerWidth-w-8));
