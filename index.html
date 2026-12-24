@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798121467";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798121799";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -5979,7 +5979,7 @@ function subAlert(){var i=info();if(!i||i.d>7)return null;var en=EN(),w=i.trial?
  return {c:c,t:t,go:"set",wa:1}}
 window.__waRenewUrl=function(){var c=window.__hsCust||{},i=info(),en=EN(),sh=c.shop_name||"",d=i?dtxt(i):"",e=i&&i.ms<=0;var t=en?"Hello, I would like to renew my HesabOne subscription."+(sh?" Shop: "+sh+".":"")+(d?(e?" It ended on ":" It ends on ")+d+".":""):"السلام عليكم، عايز أجدد اشتراكي في حساب وان."+(sh?" المحل: "+sh+".":"")+(d?(e?" الاشتراك انتهى يوم ":" الاشتراك بينتهي يوم ")+d+".":"");return"https://wa.me/201501050106?text="+encodeURIComponent(t)};window.__waRenew=function(){window.open(window.__waRenewUrl(),"_blank","noopener")};window.__hsSub=subAlert;function AL(){return window.__hsAlerts?window.__hsAlerts():(function(){var s=subAlert();return s?[s]:[]})()}
 function ard(n){return n==1?"يوم واحد":n==2?"يومين":n<=10?n+" أيام":n+" يوم"}
-function pill(){var r=document.querySelector("#hbar .r");if(!r)return;var p=document.getElementById("hsDays"),i=info();
+function pill(){var r=document.querySelector("#hbar .r");if(!r)return;refreshAlerts();var p=document.getElementById("hsDays"),i=info();
  if(!i){if(p)p.style.display="none";return}
  if(!p){p=document.createElement("span");p.id="hsDays";p.style.cssText="font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:20px;white-space:nowrap;margin-inline-end:4px;cursor:pointer";p.onclick=function(){try{go("set")}catch(e){}};r.insertBefore(p,r.querySelector(".bell"))}
  var en=EN(),n=Math.max(i.d,0),bg,fg;
@@ -5988,23 +5988,36 @@ function pill(){var r=document.querySelector("#hbar .r");if(!r)return;var p=docu
   p.textContent=en?(matchMedia('(max-width:355px)').matches?n+(n===1?' day':' days'):(i.trial?"Trial: ":"")+n+(n==1?" day left":" days left")):(i.trial?"تجريبي: ":"")+"متبقي "+(n==1?"يوم":ard(n))}
  p.style.background=bg;p.style.color=fg;p.style.display="";p.title=dtxt(i);
  if(en)p.setAttribute('aria-label',i.ms<=0?'Expired':(i.trial?'Trial: ':'')+n+(n===1?' day left':' days left'));else p.removeAttribute('aria-label');
- var b=document.getElementById("hbell");if(b){try{var k=AL().length;b.style.display=k?"flex":"none";b.textContent=k}catch(e){}}}
+}
 setInterval(pill,3000);setTimeout(pill,800);document.addEventListener("hs-language-change",pill);window.addEventListener("resize",pill);
+function refreshAlerts(){
+ var a=[];try{a=AL()}catch(e){return null}
+ var b=document.getElementById("hbell"),count=String(a.length);
+ if(b){if(b.textContent!==count)b.textContent=count;var d=a.length?"flex":"none";if(b.style.display!==d)b.style.display=d}
+ var o=document.getElementById("hsBell");if(o)renderAlertPanel(o,a);return a
+}
 function closeP(){var o=document.getElementById("hsBell");if(o)o.remove()}
 document.addEventListener("click",function(e){var bl=e.target.closest&&e.target.closest("#hbar .bell");
  if(!bl){if(!(e.target.closest&&e.target.closest("#hsBell")))closeP();return}
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ var a=refreshAlerts()||[];
  if(document.getElementById("hsBell")){closeP();return}
- var a=[];try{a=AL()}catch(x){}var en=EN(),r=bl.getBoundingClientRect(),w=Math.min(360,innerWidth-16);
+ var en=EN(),r=bl.getBoundingClientRect(),w=Math.min(360,innerWidth-16);
  var o=document.createElement("div");o.id="hsBell";o.setAttribute("translate","no");
  var l=Math.max(8,Math.min(r.left+r.width/2-w/2,innerWidth-w-8));
  o.style.cssText="position:fixed;z-index:100000;top:"+(r.bottom+8)+"px;left:"+l+"px;width:"+w+"px;max-height:70vh;overflow:auto;background:#fff;border:1px solid #c5d2e4;border-radius:14px;box-shadow:0 14px 36px rgba(11,37,89,.25);direction:"+(en?"ltr":"rtl")+";text-align:start";
+ document.body.appendChild(o);renderAlertPanel(o,a)
+},true);
+function renderAlertPanel(o,a){
+ var en=EN(),sig=JSON.stringify([en,a.map(x=>[x.c,x.t,x.go,!!x.wa])]);
+ if(o._hsAlertSignature===sig)return;o._hsAlertSignature=sig;o.style.direction=en?'ltr':'rtl';
  var h='<div style="padding:12px 14px;font-weight:800;color:#022047;border-bottom:1px solid #eef2f8">'+(en?"Notifications":"التنبيهات")+'</div>';
  if(!a.length)h+='<div style="padding:18px 14px;color:#6b7a8c;font-size:14px">'+(en?"No alerts right now.":"مفيش تنبيهات دلوقتي.")+'</div>';
  a.forEach(function(x,k){h+='<div data-k="'+k+'" style="display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-bottom:1px solid #f0f3f8;cursor:pointer;font-size:14px;color:#16222e"><span style="flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;background:'+x.c+'"></span><span>'+String(x.t).replace(/</g,"&lt;")+'</span>'+(x.wa?'<button onclick="event.stopPropagation();__waRenew()" style="margin-inline-start:auto;flex:none;border:0;border-radius:8px;background:#25d366;color:#fff;font-weight:700;font-size:12px;font-family:inherit;padding:6px 10px;cursor:pointer">'+(en?"Renew via WhatsApp":"جدّد واتساب")+'</button>':'')+'</div>'});
- o.innerHTML=h;document.body.appendChild(o);
+ o.innerHTML=h;
  try{if(EN()&&window.__tr){o.querySelectorAll("div[data-k] span:last-child").forEach(function(s){s.textContent=window.__tr(s.textContent)})}}catch(x){}
- o.onclick=function(ev){var d=ev.target.closest("div[data-k]");if(!d)return;var it=a[+d.dataset.k];closeP();if(it&&it.go){try{go(it.go)}catch(x){}}}},true);
+ o.onclick=function(ev){var d=ev.target.closest("div[data-k]");if(!d)return;var it=a[+d.dataset.k];closeP();if(it&&it.go){try{go(it.go)}catch(x){}}}
+}
 document.addEventListener("keydown",function(e){if(e.key=="Escape")closeP()});
 })();
 </script>
