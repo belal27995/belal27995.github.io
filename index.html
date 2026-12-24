@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798116061";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798119111";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -7575,17 +7575,20 @@ function hrDownloadStatementPdf(active,button,status,market,f,drafts){
    print('HesabOne',corner,120,24,700,'#12647b','ltr');
    print(t('كشف حساب الموظف','Employee statement'),corner,175,48,700);
    print(t('مسودات رواتب محفوظة · الحساب التجريبي','Saved payroll drafts · Demo account'),corner,232,26,700,'#295172');
-   box(80,274,1030,122,'#eff5f8');
-   print(lab('code'),rtl?1088:102,307,22,700,'#295172');
-   print(f.code,rtl?1088:102,343,30,700,'#172940','ltr',rtl?'right':'left',430);
-   print(t(...markets[market]),rtl?540:650,307,22,700,'#295172',rtl?'rtl':'ltr',rtl?'right':'left',410);
-   print(currency(market),rtl?540:650,343,30,700,'#172940','ltr',rtl?'right':'left',410);
+   box(80,274,1030,166,'#eff5f8');
+   print(t('اسم الموظف','Employee name'),rtl?1088:102,299,22,700,'#295172');
+   print(String(f.name??'').trim()||'—',rtl?1088:102,334,32,700,'#172940',rtl?'rtl':'ltr',rtl?'right':'left',986);
+   box(102,355,986,2,'#d5e0e9');
+   print(lab('code'),rtl?1088:102,379,22,700,'#295172');
+   print(f.code,rtl?1088:102,409,30,700,'#172940','ltr',rtl?'right':'left',430);
+   print(t(...markets[market]),rtl?540:650,379,22,700,'#295172',rtl?'rtl':'ltr',rtl?'right':'left',410);
+   print(currency(market),rtl?540:650,409,30,700,'#172940','ltr',rtl?'right':'left',410);
    const x=rtl?[975,715,450,192]:[215,475,740,998];
-   box(80,418,1030,48,'#173c58');
-   [t('الفترة','Period'),lab('gross'),lab('deductions'),lab('net')].forEach((v,i)=>print(v,x[i],443,25,700,'#fff',rtl?'rtl':'ltr','center',225));
+   box(80,462,1030,48,'#173c58');
+   [t('الفترة','Period'),lab('gross'),lab('deductions'),lab('net')].forEach((v,i)=>print(v,x[i],487,25,700,'#fff',rtl?'rtl':'ltr','center',225));
    for(const [i,row] of drafts.slice(page*limit,(page+1)*limit).entries()){
-    const y=466+i*47;box(80,y,1030,47,i%2?'#eff5f8':'#f9fbfc');
-    const d=row.draft;[row.period,number.format(d.gross/100),number.format(d.deductions/100),number.format(d.net/100)].forEach((v,j)=>print(v,x[j],y+24,26,j===3?700:400,'#172940','ltr','center',225));
+    const y=510+i*45;box(80,y,1030,45,i%2?'#eff5f8':'#f9fbfc');
+    const d=row.draft;[row.period,number.format(d.gross/100),number.format(d.deductions/100),number.format(d.net/100)].forEach((v,j)=>print(v,x[j],y+23,26,j===3?700:400,'#172940','ltr','center',225));
    }
    box(80,1530,1030,2,'#d5e0e9');
    print(t('مسودات فقط. لا تثبت صرف الراتب أو تسجيله محاسبياً.','Draft only. Not proof of payment or accounting posting.'),corner,1570,24,700,'#295172');
