@@ -5998,7 +5998,7 @@ function subAlert(){var i=info();if(!i||i.d>7)return null;var en=EN(),w=i.trial?
  return {c:c,t:t,go:"set",wa:1,ids:[["subscription",i.date.getTime(),i.ms<=0?"expired":"ending"]]}}
 window.__waRenewUrl=function(){var c=window.__hsCust||{},i=info(),en=EN(),sh=c.shop_name||"",d=i?dtxt(i):"",e=i&&i.ms<=0;var t=en?"Hello, I would like to renew my HesabOne subscription."+(sh?" Shop: "+sh+".":"")+(d?(e?" It ended on ":" It ends on ")+d+".":""):"السلام عليكم، عايز أجدد اشتراكي في حساب وان."+(sh?" المحل: "+sh+".":"")+(d?(e?" الاشتراك انتهى يوم ":" الاشتراك بينتهي يوم ")+d+".":"");return"https://wa.me/201501050106?text="+encodeURIComponent(t)};window.__waRenew=function(){window.open(window.__waRenewUrl(),"_blank","noopener")};window.__hsSub=subAlert;function AL(){return window.__hsAlerts?window.__hsAlerts():(function(){var s=subAlert();return s?[s]:[]})()}
 function ard(n){return n==1?"يوم واحد":n==2?"يومين":n<=10?n+" أيام":n+" يوم"}
-function pill(){var r=document.querySelector("#hbar .r");if(!r)return;refreshAlerts();var p=document.getElementById("hsDays"),i=info();
+function pill(){var r=document.querySelector("#hbar .r");if(!r)return;refreshAlerts();var p=document.getElementById("hsDays"),own=window.__hsCust,i=info();if(i&&i.ms>0&&i.trial&&own&&String(own.id)==="13"&&own.status==="active")i=null;
  if(!i){if(p)p.style.display="none";return}
  if(!p){p=document.createElement("span");p.id="hsDays";p.style.cssText="font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:20px;white-space:nowrap;margin-inline-end:4px;cursor:pointer";p.onclick=function(){try{go("set")}catch(e){}};r.insertBefore(p,r.querySelector(".bell"))}
  var en=EN(),n=Math.max(i.d,0),bg,fg;
