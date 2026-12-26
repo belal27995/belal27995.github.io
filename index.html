@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798290322";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798292076";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -5465,7 +5465,7 @@ function staffUI(shop0,mig){var old=document.getElementById("hsStaffUI");if(old)
  o.querySelector("#stX").onclick=function(){o.remove()};
  o.querySelector("#stGo").onclick=function(){E(A("جاري الدخول...","Logging in..."));staffSignIn(o.querySelector("#stS").value.trim(),o.querySelector("#stU").value.trim(),o.querySelector("#stW").value,!!mig).then(function(r){if(!r.ok)E(r.message)})}}
 /* settings card */
-function ui(){try{lockCheck()}catch(e){}try{autoEnter()}catch(e){}var c=document.getElementById("hsCloudCard");if(c&&c.parentNode)fill(c);pill();try{const hn=document.querySelector('#nav a[href="#app/emp"]');window.hsCloud?.hrmV1Warm?.();if(Boolean(hn)!==Boolean(window.hsCloud?.hrmEmployeesCan()||window.hsCloud?.hrmV1May?.()))nav();}catch(e){}}
+function ui(){try{lockCheck()}catch(e){}try{autoEnter()}catch(e){}var c=document.getElementById("hsCloudCard");if(c&&c.parentNode)fill(c);pill();try{const hn=document.querySelector('#nav a[href="#app/emp"]');window.hsCloud?.hrmV1Warm?.();if(Boolean(hn)!==Boolean(window.hsCloud?.hrmEmployeesCan()||window.hsCloud?.hrmV1May?.()))nav();window.hsEmployeePaneReconcile?.();}catch(e){}}
 function fill(c){var on=connected(),cu=window.__hsCust,h="";
  h='<h3 style="margin:0 0 6px">☁️ '+A("الحساب السحابي والنسخ الاحتياطي","Cloud account and backup")+'</h3>';
  if(!on){h+='<p style="margin:0 0 8px;opacity:.85">'+A("اربط بياناتك بحساب على السيرفر: نسخة احتياطية تلقائية، وتفتح من أي جهاز. بياناتك الحالية على الجهاز ما بتتمسحش.","Link your data to a server account: automatic backup, open it on any device. Your current data on this device is never erased.")+'</p>'+
@@ -5622,7 +5622,7 @@ window.hsCloud.startBlankTrialBooks=async()=>{
 const dirAccess=()=>connected()&&!gated&&!lockReason()&&navigator.onLine&&!!window.BAS_me?.().admin&&window.hsTokRole?.()!=='staff';
 let pendingDirectory=null;
 
-let hrChecked=null,hrAllowed=null,hrPending=null;
+let hrChecked=null,hrAllowed=null,hrPending=null,hrRetry=null,hrRetryAt=0;
 window.hsCloud.hrmV1May=()=>dirAccess()&&hrAllowed===gh(K.tok);
 window.hsCloud.hrmV1Call=async(a,b)=>{
  if(!window.hsCloud.hrmV1May()||!['capability','company-setup','directory','employee-save','attendance-mode','attendance-report','schedule','schedule-save','leave','leave-save','invite','disable','payroll-list','payroll-draft'].includes(a))return null;
@@ -5631,15 +5631,16 @@ window.hsCloud.hrmV1Call=async(a,b)=>{
 };
 window.hsCloud.hrmV1Warm=async()=>{
  if(!dirAccess()||window.hsCloud.hrmEmployeesCan())return;
- const token=gh(K.tok);if(!token||hrChecked===token||hrPending===token)return;
+ const token=gh(K.tok);if(!token||hrChecked===token||hrPending===token||(hrRetry===token&&Date.now()<hrRetryAt))return;
  hrPending=token;
  try{const r=await call('/api/employees/v1/capability');if(token!==gh(K.tok)||!dirAccess())return;
-  hrChecked=token;if(r?.ok){hrAllowed=token;window.nav?.();window.hsFromHash?.();}
+  if(r?.ok){hrChecked=token;hrAllowed=token;window.nav?.();window.hsEmployeePaneReconcile?.();window.hsFromHash?.();}
+  else{hrRetry=token;hrRetryAt=Date.now()+15000;window.hsEmployeePaneReconcile?.();}
  }finally{if(hrPending===token)hrPending=null;}
 };
 
 const stockOwner=()=>dirAccess()&&window.__hsCust?.id===35;
-window.hsCloud.hrmEmployeesCan=()=>dirAccess()&&window.__hsCust?.id===13&&window.__hsCust?.plan==="demo";
+window.hsCloud.hrmEmployeesCan=()=>dirAccess()&&String(tokSub()??"")==="13"&&window.__hsCust?.id===13&&window.__hsCust?.plan==="demo";
 window.hsCloud.hrmEmployees=async(action,country,body)=>{if(!window.hsCloud.hrmEmployeesCan()||!['list','detail','save','payroll','payrollsave'].includes(action)||!['EG','SA'].includes(country))return null;const token=gh(K.tok),j=await call('/api/hrm-employees/'+action+'-'+country.toLowerCase(),body?{method:'POST',body}:{});return token===gh(K.tok)&&window.hsCloud.hrmEmployeesCan()?j:null;};
 window.hsCloud.hrmDemo=async(employee)=>{if(!dirAccess()||window.__hsCust?.id!==13||window.__hsCust?.plan!=="demo")return null;const token=gh(K.tok),j=await call('/api/hrm-demo/'+(employee?'issue':'owner-state'),employee?{method:'POST',body:{employee}}:{});return token===gh(K.tok)&&dirAccess()&&window.__hsCust?.id===13?j:null;};
 const stockCanon=x=>Array.isArray(x)?[0,x.map(stockCanon)]:x&&typeof x==='object'?[1,Object.keys(x).sort().map(k=>[k,stockCanon(x[k])])]:[2,x];
@@ -7759,7 +7760,22 @@ async function pay(root,active,market,person,viewTab){const f=person.fields,id=p
   save.disabled=true;msg(output,t('بنحفظ المسودة…','Saving draft…'));let r;try{r=await api('payrollsave',market,{id,period:period.value,expected,employeeRev:person.rev,op:pending.op,changes});}catch{}if(!active())return;save.disabled=false;
   if(r?.ok){pending=null;const at=drafts.findIndex(x=>x.period===r.payroll.period);if(at>=0)drafts[at]=r.payroll;else drafts.push(r.payroll);msg(output,t('اتحفظت كمسودة. لا صرف ولا قيد.','Saved as a draft. No payment or journal posted.'));return;}if(r?.error&&r.error!=='server')pending=null;msg(output,failure(r));};
 }
-R.emp=()=>window.hsCloud?.hrmEmployeesCan()?view():window.hrmV1Render?.();
+const activeEmployeePane=()=>window.hsCloud?.hrmV1May?.()?'owner':window.hsCloud?.hrmEmployeesCan?.()?'demo':'blocked';
+R.emp=()=>{
+ const host=document.querySelector('#main'),target=activeEmployeePane();
+ if(!host)return;
+ host.dataset.hsEmployeePane=target;
+ if(target==='owner')return window.hrmV1Render?.();
+ if(target==='demo')return view();
+ const note=document.createElement('p');note.textContent=t('قسم الموظفين غير متاح للحساب الحالي.','Employees is not available for the current account.');
+ host.replaceChildren(note);
+};
+window.hsEmployeePaneReconcile=()=>{
+ if(window.__hsCur!=='emp')return;
+ const host=document.querySelector('#main'),target=activeEmployeePane();
+ if(!host||host.dataset.hsEmployeePane===target)return;
+ R.emp();
+};
 (()=>{'use strict';
 const $=(tag,label='',cls='')=>{const n=document.createElement(tag);n.textContent=label;if(cls)n.className=cls;return n;};
 const btn=(label,fn,cls='')=>{const n=$('button',label,cls);n.type='button';n.onclick=fn;return n;};
