@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798225275";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
+<html lang="ar" dir="rtl" translate="no"><head><script>window.HS_BUILD="1798290322";window.HS_MIN_BUILD="1798007150";</script><script data-hs-legacy-assets-core>(function(){
 /* Pure staged planning only. No effect and no model write authority. */
 const cap=10**12;
 const ensure=(x,code)=>{if(!x)throw Error(code);};
@@ -4463,7 +4463,8 @@ window.navg=function(i){try{const st=JSON.parse(localStorage.getItem("hs_navg")|
 window.nav=function(){const un=db.settings.name||"HesabOne";
 const nvst=(()=>{try{return JSON.parse(localStorage.getItem("hs_navg")||"{}")}catch(e){return{}}})();const cgi=NAVG.findIndex(g=>g[1].includes(cur));if(cgi>=0&&nvst.open!==undefined&&nvst.open!==cgi&&!window.__acc){nvst.open=cgi;try{localStorage.setItem("hs_navg",JSON.stringify(nvst))}catch(e){}}
 const bt=k=>`<a class="nl${k==cur?" on":""}" href="#app/${k}" onclick="go('${k}');return false">${svg(k)}<span>${tabs[k]}</span></a>`;
-if(window.hsCloud?.hrmEmployeesCan())tabs.emp=HSL("الموظفين","Employees");else delete tabs.emp;
+window.hsCloud?.hrmV1Warm?.();
+if(window.hsCloud?.hrmEmployeesCan()||window.hsCloud?.hrmV1May?.())tabs.emp=HSL("الموظفين","Employees");else delete tabs.emp;
 $("#nav").innerHTML=`<div class="brand"><img src="${LF}" alt="HesabOne"></div>`+(tabs.dash?bt("dash"):"")+Object.keys(tabs).filter(k=>k!="dash"&&k!="buy"&&!NAVG.some(g=>g[1].includes(k))).map(bt).join("")+NAVG.map((g,i)=>{const ks=g[1].filter(k=>tabs[k]);if(!ks.length)return "";const op=nvst.open===undefined?true:nvst.open===i;return `<div class="nvgg"><div class="nvg" onclick="navg(${i})" style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;margin:8px 0 1px;font-size:12px;font-weight:700;letter-spacing:.3px;color:#7e93b8;cursor:pointer;border-radius:8px;user-select:none"><span>${g[0]==="الحسابات"?HSL("الحسابات","Accounting"):g[0]==="النظام"?HSL("النظام","System"):g[0]}</span><span style="transition:transform .15s;transform:rotate(${op?0:-90}deg);font-size:10px">▾</span></div><div class="nvgb" style="display:${op?"":"none"}">${ks.map(bt).join("")}</div></div>`}).join("")+`<div class="sup"><b>كل أعمالك .. في مكان واحد</b>البيانات محفوظة على السحابة. خذ نسخة احتياطية من تبويب المحاسبة.</div>`;
 $("#hname").textContent=aut().user||un;$("#hav").textContent=(aut().user||un).trim().slice(0,1).toUpperCase();$("#hdate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 const a=alerts();if(window.__hsBellSync){window.__hsBellSync(false,a);return}const n=a.length,b=$("#hbell");if(b){b.style.display=n?"flex":"none";b.textContent=n}};
@@ -4588,7 +4589,7 @@ const hsBaseReportOk=window.__hsRepOk,hsBaseReportPerm=window.__hsRepPerm;
 window.__hsRepOk=k=>Object.hasOwn(hsReadReportDeps,k)?hsReadReportDeps[k].every(x=>hsBaseReportOk(x)):hsBaseReportOk(k);
 window.__hsRepPerm=k=>Object.hasOwn(hsReadReportDeps,k)?hsFinanceRolloutAllowed()&&hsReadReportDeps[k].every(x=>hsBaseReportPerm(x))&&(k!=='dpc'||(window.__hsFeat?.('fa')&&window.BAS_can?.('fa')))&&(k!=='ead'||(window.BAS_me?.()?.admin===true&&window.hsTokRole?.()==='customer'&&window.reviewShopScope?.()==='shop:'+window.__hsCust?.id)):hsBaseReportPerm(k);
 const KEYMAP={rpt:"rep"};
-function can(k){const u=me();if(k==='emp')return !!window.hsCloud?.hrmEmployeesCan();if(k=="bnk"||k=="chq"||k=="vrc"||k=="vpy"||k=="fa"||k=="costcenters"||k=="periodlock")return u.admin||!!window.__hsAccPerm&&window.__hsAccPerm(k);k=KEYMAP[k]||k;if(k=="users")return u.admin;if(u.admin)return true;if(k=="rep"&&(u.perms||[]).some(p=>p.indexOf("rpt_")==0))return true;if(k=="acc"&&(u.perms||[]).some(p=>p.indexOf("acc_")==0))return true;if((k=="hpnew"||k=="hpinv"||k=="pret")&&(u.perms||[]).indexOf("buy")>-1)return true;if(!ALLK.includes(k))return true;return u.perms.includes(k)}
+function can(k){const u=me();if(k==='emp')return !!(window.hsCloud?.hrmEmployeesCan()||window.hsCloud?.hrmV1May?.());if(k=="bnk"||k=="chq"||k=="vrc"||k=="vpy"||k=="fa"||k=="costcenters"||k=="periodlock")return u.admin||!!window.__hsAccPerm&&window.__hsAccPerm(k);k=KEYMAP[k]||k;if(k=="users")return u.admin;if(u.admin)return true;if(k=="rep"&&(u.perms||[]).some(p=>p.indexOf("rpt_")==0))return true;if(k=="acc"&&(u.perms||[]).some(p=>p.indexOf("acc_")==0))return true;if((k=="hpnew"||k=="hpinv"||k=="pret")&&(u.perms||[]).indexOf("buy")>-1)return true;if(!ALLK.includes(k))return true;return u.perms.includes(k)}
 window.BAS_can=can;window.BAS_me=me;window.hsTokRole=hsTokRole;
 /* tabs */
 tabs.stockv="عرض المخزون";tabs.quotes="عروض الأسعار";tabs.users="المستخدمون";
@@ -5464,7 +5465,7 @@ function staffUI(shop0,mig){var old=document.getElementById("hsStaffUI");if(old)
  o.querySelector("#stX").onclick=function(){o.remove()};
  o.querySelector("#stGo").onclick=function(){E(A("جاري الدخول...","Logging in..."));staffSignIn(o.querySelector("#stS").value.trim(),o.querySelector("#stU").value.trim(),o.querySelector("#stW").value,!!mig).then(function(r){if(!r.ok)E(r.message)})}}
 /* settings card */
-function ui(){try{lockCheck()}catch(e){}try{autoEnter()}catch(e){}var c=document.getElementById("hsCloudCard");if(c&&c.parentNode)fill(c);pill();try{const hn=document.querySelector('#nav a[href="#app/emp"]');if(Boolean(hn)!==Boolean(window.hsCloud?.hrmEmployeesCan()))nav();}catch(e){}}
+function ui(){try{lockCheck()}catch(e){}try{autoEnter()}catch(e){}var c=document.getElementById("hsCloudCard");if(c&&c.parentNode)fill(c);pill();try{const hn=document.querySelector('#nav a[href="#app/emp"]');window.hsCloud?.hrmV1Warm?.();if(Boolean(hn)!==Boolean(window.hsCloud?.hrmEmployeesCan()||window.hsCloud?.hrmV1May?.()))nav();}catch(e){}}
 function fill(c){var on=connected(),cu=window.__hsCust,h="";
  h='<h3 style="margin:0 0 6px">☁️ '+A("الحساب السحابي والنسخ الاحتياطي","Cloud account and backup")+'</h3>';
  if(!on){h+='<p style="margin:0 0 8px;opacity:.85">'+A("اربط بياناتك بحساب على السيرفر: نسخة احتياطية تلقائية، وتفتح من أي جهاز. بياناتك الحالية على الجهاز ما بتتمسحش.","Link your data to a server account: automatic backup, open it on any device. Your current data on this device is never erased.")+'</p>'+
@@ -5620,6 +5621,23 @@ window.hsCloud.startBlankTrialBooks=async()=>{
 
 const dirAccess=()=>connected()&&!gated&&!lockReason()&&navigator.onLine&&!!window.BAS_me?.().admin&&window.hsTokRole?.()!=='staff';
 let pendingDirectory=null;
+
+let hrChecked=null,hrAllowed=null,hrPending=null;
+window.hsCloud.hrmV1May=()=>dirAccess()&&hrAllowed===gh(K.tok);
+window.hsCloud.hrmV1Call=async(a,b)=>{
+ if(!window.hsCloud.hrmV1May()||!['capability','company-setup','directory','employee-save','attendance-mode','attendance-report','schedule','schedule-save','leave','leave-save','invite','disable','payroll-list','payroll-draft'].includes(a))return null;
+ const token=gh(K.tok),r=await call('/api/employees/v1/'+a,b?{method:'POST',body:b}:{});
+ return token===gh(K.tok)&&window.hsCloud.hrmV1May()?r:null;
+};
+window.hsCloud.hrmV1Warm=async()=>{
+ if(!dirAccess()||window.hsCloud.hrmEmployeesCan())return;
+ const token=gh(K.tok);if(!token||hrChecked===token||hrPending===token)return;
+ hrPending=token;
+ try{const r=await call('/api/employees/v1/capability');if(token!==gh(K.tok)||!dirAccess())return;
+  hrChecked=token;if(r?.ok){hrAllowed=token;window.nav?.();window.hsFromHash?.();}
+ }finally{if(hrPending===token)hrPending=null;}
+};
+
 const stockOwner=()=>dirAccess()&&window.__hsCust?.id===35;
 window.hsCloud.hrmEmployeesCan=()=>dirAccess()&&window.__hsCust?.id===13&&window.__hsCust?.plan==="demo";
 window.hsCloud.hrmEmployees=async(action,country,body)=>{if(!window.hsCloud.hrmEmployeesCan()||!['list','detail','save','payroll','payrollsave'].includes(action)||!['EG','SA'].includes(country))return null;const token=gh(K.tok),j=await call('/api/hrm-employees/'+action+'-'+country.toLowerCase(),body?{method:'POST',body}:{});return token===gh(K.tok)&&window.hsCloud.hrmEmployeesCan()?j:null;};
@@ -7741,7 +7759,106 @@ async function pay(root,active,market,person,viewTab){const f=person.fields,id=p
   save.disabled=true;msg(output,t('بنحفظ المسودة…','Saving draft…'));let r;try{r=await api('payrollsave',market,{id,period:period.value,expected,employeeRev:person.rev,op:pending.op,changes});}catch{}if(!active())return;save.disabled=false;
   if(r?.ok){pending=null;const at=drafts.findIndex(x=>x.period===r.payroll.period);if(at>=0)drafts[at]=r.payroll;else drafts.push(r.payroll);msg(output,t('اتحفظت كمسودة. لا صرف ولا قيد.','Saved as a draft. No payment or journal posted.'));return;}if(r?.error&&r.error!=='server')pending=null;msg(output,failure(r));};
 }
-R.emp=view;
+R.emp=()=>window.hsCloud?.hrmEmployeesCan()?view():window.hrmV1Render?.();
+(()=>{'use strict';
+const $=(tag,label='',cls='')=>{const n=document.createElement(tag);n.textContent=label;if(cls)n.className=cls;return n;};
+const btn=(label,fn,cls='')=>{const n=$('button',label,cls);n.type='button';n.onclick=fn;return n;};
+const card=heading=>{const n=$('section','','hr-card');n.append($('h3',heading));return n;};
+const messages={stale:'البيانات اتغيرت. افتح السجل من جديد.',conflict:'البيانات متكررة أو اتغيرت. راجع السجل.',mail_not_confirmed:'الإرسال ما اتأكدش. ما تستخدمش أي رابط قديم.',update_required:'حدّث حساب وان قبل الحفظ.',invite_not_available:'التفعيل اتبعت قريب أو الموظف مفعّل بالفعل.',bad_profile:'راجع بيانات الموظف قبل الحفظ.',bad_schedule:'اكتب وقت بداية ونهاية مختلفين أو اختار راحة.',bad_leave:'راجع تاريخ بداية ونهاية الإجازة.',payroll_sources_unavailable:'مفيش بيانات كفاية لإنشاء مسودة الشهر.',current_period_only:'مسودة جديدة متاحة للشهر الحالي فقط.'};
+const readMinor=raw=>{const normalized=raw.trim().replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace('٫','.');if(!/^\d{1,9}(?:\.\d{1,2})?$/.test(normalized))return NaN;const [a,b='']=normalized.split('.');return 100*Number(a)+Number(b.padEnd(2,'0'));};
+const field=(host,label,name,value,opts={})=>{const wrap=$('label',label);const x=$(opts.choices?'select':'input');x.name=name;if(opts.choices){for(const [k,title] of opts.choices){const o=$('option',title);o.value=k;x.append(o);}}else{x.type=opts.type||'text';if(opts.max)x.maxLength=opts.max;if(opts.mode)x.inputMode=opts.mode;}x.value=value??'';if(opts.required)x.required=true;wrap.append(x);host.append(wrap);return x;};
+window.hrmV1Render=async function(){
+ const host=document.querySelector('#main'),root=$('article');root.id='hs-staff';host.replaceChildren(root);
+ const cloud=window.hsCloud, live=()=>root.isConnected&&cloud.hrmV1May()&&cur==='emp'&&!document.querySelector('#hsLock');
+ const welcome=$('div','','hr-hero');welcome.append($('h2','الموظفين'),$('p','ملفات الموظفين، البصمة، ومسودات الرواتب.','hr-note'));root.append(welcome);
+ const note=$('p','بنفتح القسم…','hr-status');note.setAttribute('role','status');root.append(note);
+ const status=(x)=>{if(live())note.textContent=x||'';};
+ const api=(a,b)=>cloud.hrmV1Call(a,b);
+ const settle=async(control,job)=>{if(control.disabled)return;control.disabled=true;try{await job();}catch{status('الطلب ما اتأكدش. راجع البيانات وحاول تاني.');}finally{control.disabled=false;}};
+ const err=x=>messages[x?.error]||'العملية ما اتأكدتش. راجع البيانات وحاول تاني.';
+ const cfg=await api('capability');if(!live())return;
+ if(!cfg?.ok){status('قسم الموظفين مش متاح للحساب ده حالياً.');return;}
+ status('');
+ const formIn=(target,title)=>{const v=card(title),form=$('form');const fields=$('div','','hr-fields');form.append(fields);v.append(form);target.append(v);return [v,form,fields];};
+ const submit=(form,title,fn)=>{const run=$('button',title,'hr-main');run.type='submit';form.append(run);form.onsubmit=e=>{e.preventDefault();void settle(run,fn);};return run;};
+ const again=()=>{if(live())void window.hrmV1Render();};
+ if(cfg.setup){
+  const [section,form,fields]=formIn(root,'تهيئة الموظفين للشركة');
+  section.insertBefore($('p','اختار عملة المرتبات لهذه الشركة. لو عملة الدفاتر محددة، لازم تكون نفس العملة.'),form);
+  const selected=field(fields,'العملة','currency',cfg.currency||'',{choices:(cfg.currency?[cfg.currency]:['',...cfg.allowedCurrencies]).map(x=>[x,x||'اختار العملة']),required:true});
+  submit(form,'تهيئة القسم',async()=>{const r=await api('company-setup',{currency:selected.value,confirm:true});if(r?.ok)again();else status(err(r));});return;
+ }
+ const launch=card('تطبيق بصمة الموظف');const link=$('a','افتح البصمة');link.href=cfg.attendanceUrl;link.target='_blank';link.rel='noopener noreferrer';const companyCode=$('bdi',cfg.companyCode);companyCode.dir='ltr';const companyLine=$('p','كود الشركة لتسجيل الدخول: ');companyLine.append(companyCode);launch.append(companyLine,link);root.append(launch);
+ const data=await api('directory');if(!live())return;if(!data?.ok){status(err(data));return;}
+ const branchChoices=data.branches.map(x=>[x.id,x.name]);
+ const hr=card('ملفات الموظفين'),editor=$('div');editor.style.scrollMarginTop='76px';root.append(hr,editor);
+ const add=btn('موظف جديد',()=>person(null),'hr-main');hr.append(add);add.disabled=!data.branches.length;
+ if(!data.employees.length)hr.append($('p',data.branches.length?'لسه مفيش موظفين.':'أضف فرع الأول عشان تسجل موظف.'));
+ for(const row of data.employees){const r=$('div','','hr-log');r.append($('b',row.name),$('p',[row.code,row.job_title].filter(Boolean).join(' · ')),btn('افتح الملف',()=>person(row)));hr.append(r);}
+ const [branches,bform,bfields]=formIn(root,'الفروع وتسجيل الحضور');
+ const which=field(bfields,'اختار فرع','which','',{choices:[['','فرع جديد'],...branchChoices]});
+ const branchName=field(bfields,'اسم الفرع','label','',{max:80,required:true});
+ const modes=field(bfields,'البصمة للفرع','mode','off',{choices:[['off','متوقفة'],['device_only','مفعّلة من الجهاز، بدون تحديد الفرع بالموقع']]});
+ which.onchange=()=>{const found=data.branches.find(x=>x.id===which.value);branchName.value=found?.name||'';modes.value=found?.attendance_mode||'off';};
+ branches.insertBefore($('p','وضع الجهاز ما بيثبتش إن الموظف جوه الفرع، ومش بيحفظ الإحداثيات.','hr-meta'),bform);
+ let newBranchId=crypto.randomUUID();submit(bform,'حفظ الفرع',async()=>{const existing=data.branches.find(x=>x.id===which.value);const r=await api('attendance-mode',{branch:existing?.id||newBranchId,label:branchName.value.trim(),mode:modes.value,expected:existing?.version||0});if(r?.ok)again();else status(err(r));});
+ function person(record){
+  editor.replaceChildren();const [pane,form,list]=formIn(editor,record?'ملف '+record.name:'ملف موظف جديد');
+  const desc=[['name','الاسم الكامل','name',100],['code','رقم الموظف','code',25],['email','بريد التفعيل','email',254,'email'],['jobTitle','المسمى الوظيفي','job_title',80],['department','القسم','department',80],['hiredOn','تاريخ التعيين','hired_on',0,'date']];
+  const inputs={};for(const [k,l,old,max,type] of desc)inputs[k]=field(list,l,k,record?.[old]||'',{max,type,required:['name','code','email','hiredOn'].includes(k)});
+  inputs.branch=field(list,'الفرع','branch',record?.branch||branchChoices[0]?.[0],{choices:branchChoices,required:true});
+  inputs.state=field(list,'الحالة','state',record?.state||'active',{choices:[['active','على رأس العمل'],['leave','إجازة'],['ended','انتهت الخدمة']]});
+  const m=(k,label,old)=>field(list,label+' ('+cfg.currency+')',k,((record?.[old]||0)/100).toFixed(2),{mode:'decimal',max:14,required:true});
+  inputs.baseMinor=m('baseMinor','الراتب الأساسي','base_minor');inputs.allowancesMinor=m('allowancesMinor','البدلات الثابتة','allowances_minor');
+  let pending=null;const recordId=record?.id||crypto.randomUUID();
+  submit(form,'حفظ الملف',async()=>{
+   const fields=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value.trim()]));
+   fields.code=fields.code.toUpperCase();fields.email=fields.email.toLowerCase();fields.baseMinor=readMinor(fields.baseMinor);fields.allowancesMinor=readMinor(fields.allowancesMinor);
+   if(!Number.isSafeInteger(fields.baseMinor)||!Number.isSafeInteger(fields.allowancesMinor)){status('راجع مبالغ الراتب والبدلات.');return;}
+   const fingerprint=JSON.stringify(fields);if(pending&&pending.fingerprint!==fingerprint){status('المحاولة السابقة ما اتأكدتش. أعدها بنفس البيانات أو افتح الملف من جديد.');return;}
+   pending??={fingerprint,id:crypto.randomUUID()};
+   const r=await api('employee-save',{id:recordId,expected:record?.version||0,operation:pending.id,fields});if(r?.ok)again();else{if(r?.http<500)pending=null;status(err(r));}
+  });
+  if(record){const row=$('div','','hr-actions');const invite=btn('إرسال رابط التفعيل',()=>void settle(invite,async()=>{if(!confirm('إرسال رابط التفعيل إلى '+record.email+'؟'))return; const x=await api('invite',{employee:record.id,revision:record.version,confirm:true});status(x?.ok?'تم قبول إرسال رابط التفعيل.':err(x));}));invite.disabled=record.state!=='active'||!!record.login_active;
+   const disable=btn('إيقاف دخول البصمة',()=>void settle(disable,async()=>{if(!confirm('إيقاف تسجيل دخول الموظف ده؟ سجلات الحضور هتفضل محفوظة.'))return;const x=await api('disable',{employee:record.id});if(x?.ok)again();else status(err(x));}));
+   const receipt=btn('سجل الحضور',()=>void settle(receipt,async()=>{const x=await api('attendance-report',{employee:record.id});if(!live()||!pane.isConnected)return;if(!x?.ok){status(err(x));return;}
+    const report=card('آخر التسجيلات');for(const r of x.receipts){const date=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short',timeZone:r.timezone}).format(r.at_ms);report.append($('p',(r.kind==='in'?'حضور':'انصراف')+' · '+date));}if(!x.receipts.length)report.append($('p','لسه مفيش تسجيلات.'));pane.querySelector('[data-report]')?.remove();report.dataset.report='';pane.append(report);}));row.append(invite,disable,receipt);pane.append(row);
+  }
+  if(record&&record.state!=='ended'){
+   const work=card('الدوام والإجازات');pane.append(work);
+   const wb=btn('عرض الدوام والإجازات',()=>void settle(wb,async()=>{
+    const [schedule,leave]=await Promise.all([api('schedule',{employee:record.id}),api('leave',{employee:record.id})]);if(!live()||!work.isConnected)return;
+    if(!schedule?.ok||!leave?.ok){status(err(null));return;}
+    const form=$('form'),grid=$('div','','hr-fields');form.append(grid);
+    const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+    const day=field(grid,'اليوم','day','0',{choices:days.map((label,i)=>[String(i),label])});
+    const start=field(grid,'بداية الدوام','start','',{type:'time'}),end=field(grid,'نهاية الدوام','end','',{type:'time'});
+    const fmt=n=>n==null?'':String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+    const minute=x=>/^\d{2}:\d{2}$/.test(x)?60*Number(x.slice(0,2))+Number(x.slice(3)):null;
+    const activeDay=()=>schedule.rows.find(x=>x.weekday===+day.value);
+    const populate=()=>{const s=activeDay();start.value=fmt(s?.starts_min);end.value=fmt(s?.ends_min);};day.onchange=populate;populate();
+    form.prepend($('h3','جدول أسبوعي'),$('p','سيب الوقتين فاضيين لو اليوم راحة. لو وقت النهاية قبل البداية فالدوام بينتهي اليوم اللي بعده.','hr-meta'));
+    submit(form,'حفظ الدوام',async()=>{const x=await api('schedule-save',{employee:record.id,weekday:+day.value,start:minute(start.value),end:minute(end.value),expected:activeDay()?.version||0});if(x?.ok){status('تم حفظ الدوام.');wb.click();}else status(err(x));});
+    const leavePane=$('section');leavePane.append($('h3','الإجازات المعتمدة'));
+    for(const item of leave.rows){const log=$('div','','hr-log');log.append($('p',item.start_day+' إلى '+item.end_day+(item.state==='cancelled'?' · أُلغيت':'')));if(item.state==='approved'){const cancel=btn('إلغاء الإجازة',()=>void settle(cancel,async()=>{if(!confirm('إلغاء الإجازة المسجلة؟'))return;const x=await api('leave-save',{employee:record.id,id:item.id,start:item.start_day,end:item.end_day,state:'cancelled',expected:item.version});if(x?.ok)wb.click();else status(err(x));}));log.append(cancel);}leavePane.append(log);}
+    const lf=$('form'),lg=$('div','','hr-fields');const a=field(lg,'أول يوم إجازة','start','',{type:'date',required:true}),b=field(lg,'آخر يوم إجازة','end','',{type:'date',required:true});lf.append(lg);leavePane.append(lf);
+    const leaveId=crypto.randomUUID();submit(lf,'اعتماد الإجازة',async()=>{const x=await api('leave-save',{employee:record.id,id:leaveId,start:a.value,end:b.value,state:'approved',expected:0});if(x?.ok){status('تم حفظ الإجازة.');wb.click();}else status(err(x));});
+    work.querySelector('[data-schedule-detail]')?.remove();const details=$('div');details.dataset.scheduleDetail='';details.append(form,leavePane);work.append(details);
+   }));work.append(wb);
+  }
+  editor.scrollIntoView({block:'start'});form.querySelector('input')?.focus({preventScroll:true});
+ }
+ if(cfg.payroll==='draft_only'){
+  const draft=card('مسودات الرواتب'), current=new Intl.DateTimeFormat('sv-SE',{timeZone:cfg.zone,year:'numeric',month:'2-digit'}).format(Date.now());
+  draft.append($('p','الراتب الأساسي + البدلات الثابتة. الحضور للعرض والمراجعة فقط. مفيش خصومات أو صرف أو ترحيل.','hr-meta'));
+  const show=(title,d)=>{const n=$('article','','hr-log');const fmt=x=>new Intl.NumberFormat('ar-EG-u-nu-latn',{style:'currency',currency:d.currency,currencyDisplay:'code'}).format(x/100);n.append($('h3',title));const a=$('bdi',fmt(d.totalMinor)),total=$('p','إجمالي المسودة: ');total.append(a);n.append(total);for(const r of d.lines){const line=$('p',r.label+': ');line.append($('bdi',fmt(r.amountMinor)),document.createTextNode(' · أيام حضور مسجّلة: '+r.attendanceDays+' · أيام إجازة معتمدة: '+r.approvedLeaveDays));n.append(line);}return n;};
+  let op=crypto.randomUUID();const make=btn('عمل مسودة '+current,()=>void settle(make,async()=>{const x=await api('payroll-draft',{period:current,id:op});if(!live())return;if(x?.ok){view.replaceChildren(show('مسودة محفوظة '+current,x.draft));status('اتحفظت كمسودة فقط.');}else{status(err(x));if(x?.http<500)op=crypto.randomUUID();}}),'hr-main');
+  const view=$('div');draft.append(make,view);root.append(draft);
+  const recent=await api('payroll-list');if(!live())return;if(recent?.ok&&recent.drafts.length&&!view.children.length)view.replaceChildren(...recent.drafts.map(r=>show('مسودة '+r.period,r.body)));
+ }
+};
+})();
+
 new MutationObserver(()=>{if(section?.isConnected&&document.querySelector('#hsLock')){serial++;section.replaceChildren(el('p',t('سجل دخولك لفتح الموظفين.','Sign in to open Employees.')));section=null;}}).observe(document.body,{childList:true,subtree:true});
 })();
 
