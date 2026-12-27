@@ -8540,6 +8540,29 @@ window.hsFormExtraFields=function(list,record,inputs){
     if(record&&record.id){
      const a=await api('emp-annual-get',{employee:record.id});
      if(a&&a.ok){window.__hsFormState.annualVersion=a.version||0;if(a.annual_days!=null)annual.value=String(a.annual_days);}
+     try{
+      const lv=await api('leave',{employee:record.id});
+      const rows=(lv&&lv.ok&&lv.rows)||[];
+      const yr=new Date().getFullYear();
+      const d2=ms=>Math.floor(ms/86400000);
+      const parse=v=>{const t=String(v||'');const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t);return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null;};
+      let used=0,untyped=0;
+      for(const r of rows){
+       if(r.state!=='approved')continue;
+       const s0=parse(r.start_day),e0=parse(r.end_day);
+       if(s0==null||e0==null)continue;
+       const cs=Math.max(s0,Date.UTC(yr,0,1)),ce=Math.min(e0,Date.UTC(yr,11,31));
+       if(ce<cs)continue;
+       const days=d2(ce)-d2(cs)+1;
+       if(r.kind&&String(r.kind).trim())used+=days;else untyped+=days;
+      }
+      const bal=Number(annual.value||0);
+      const note=document.createElement('p');
+      note.className='hr-meta';note.dataset.annualNote='1';
+      const rem=Math.max(0,bal-used);
+      note.textContent='مستخدم: '+used+' يوم · متبقي: '+rem+' يوم'+(untyped?(' · '+untyped+' يوم بدون نوع (غير محسوب)'):'');
+      annual.parentElement&&annual.parentElement.append(note);
+     }catch{}
     }
     window.__hsFormState.annualLoaded=true;
    }catch{}
