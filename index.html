@@ -709,6 +709,15 @@ window.HSAggregate=Object.freeze({bucket:aggregateBucket,canLock:aggregateLockSa
 #hs-staff .hr-next-pdf:disabled{opacity:.6;cursor:default}
 #hs-staff .hr-next-branch-form{margin-top:1rem}
 #hs-staff .hr-next-branch-list-card .hr-next-branch-list{margin-top:.4rem}
+#hs-staff .hr-next-workdays{display:flex;flex-wrap:wrap;gap:.35rem;margin:.35rem 0 .2rem}
+#hs-staff .hr-next-workdays-wrap{display:block}
+#hs-staff .hr-next-pair{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end}
+#hs-staff .hr-next-pair>label{flex:1 1 120px;min-width:0}
+#hs-staff .hr-next-daychip input{margin:0}
+#hs-staff .hr-next-fieldlabel{display:block;font-weight:600;margin:.2rem 0}
+#hs-staff .hr-next-hours-body{display:grid;gap:.6rem;justify-items:stretch}
+#hs-staff .hr-next-daychip{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;padding:.34rem .62rem!important;border:1px solid #c7d4e4!important;border-radius:999px!important;background:#fff!important;color:#12355b!important;font:inherit!important;font-size:12.5px!important;line-height:1.4!important;cursor:pointer!important;box-shadow:none!important}
+#hs-staff .hr-next-daychip[aria-pressed=true]{background:#12355b!important;border-color:#12355b!important;color:#fff!important}
 </style>
 </head><body><style>
 #land{display:none;position:fixed;inset:0;z-index:9000;overflow:auto;background:#f4f7fc;color:#0e1b33;font-family:'Cairo','Montserrat',Tahoma,Arial,sans-serif;direction:rtl;-webkit-overflow-scrolling:touch}
@@ -7870,7 +7879,7 @@ const shell=$('div','','hr-next-nav');shell.setAttribute('role','navigation');sh
 const panels=new Map(), links=new Map();let current='overview';
 const open=(key,focus=false)=>{if(!live()||!panels.has(key))return;current=key;for(const [id,p] of panels)p.hidden=id!==key;for(const [id,link] of links){if(id===key)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}if(focus){const title=panels.get(key).querySelector('h3');if(title){title.tabIndex=-1;title.focus({preventScroll:true});}}};
 const nextPanel=(id,label)=>{const p=$('section','','hr-next-panel'), link=btn(label,()=>open(id,true));p.id='hr-next-'+id;p.hidden=id!==current;link.setAttribute('aria-controls',p.id);if(id===current)link.setAttribute('aria-current','page');links.set(id,link);panels.set(id,p);shell.append(link);return p;};
-const overview=nextPanel('overview','الرئيسية'),staff=nextPanel('staff','ملفات الموظفين'),timeoff=nextPanel('leave','الإجازات'),places=nextPanel('branches','الفروع'),attendance=nextPanel('basma','البصمة'),reports=nextPanel('reports','التقارير');
+const overview=nextPanel('overview','الرئيسية'),staff=nextPanel('staff','ملفات الموظفين'),timeoff=nextPanel('leave','الإجازات'),hours=nextPanel('hours','الدوام'),places=nextPanel('branches','الفروع'),attendance=nextPanel('basma','البصمة'),reports=nextPanel('reports','التقارير');
 const h3=(label)=>{const h=$('h3',label);h.tabIndex=-1;return h;};
 overview.append(h3('نظرة عامة'));timeoff.append(h3('الإجازات'));
 const metrics=$('div','','hr-next-metrics');
@@ -8010,9 +8019,155 @@ for(const [k,t,s] of [['attendance','ملخص الحضور','تسجيلات ال
 reports.append(h3('التقارير'),repGrid,repOut);
 
 
-root.append(shell,overview,staff,timeoff,places,attendance,reports);
+root.append(shell,overview,staff,timeoff,hours,places,attendance,reports);
  const branchChoices=data.branches.map(x=>[x.id,x.name]);
- const hr=card('ملفات الموظفين'),editor=$('div');editor.style.scrollMarginTop='76px';staff.append(hr,editor);
+ const hr=card('ملفات الموظفين'),editor=$('div');editor.style.scrollMarginTop='76px';const hoursNote=$('p','','hr-meta');hoursNote.hidden=true;
+const sayHours=t=>{hoursNote.textContent=t;hoursNote.hidden=false;clearTimeout(sayHours._t);sayHours._t=setTimeout(()=>{hoursNote.hidden=true;},9000);};
+const hhmm=n=>n==null?'':String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const toMin=v=>/^\d{2}:\d{2}$/.test(v)?60*Number(v.slice(0,2))+Number(v.slice(3)):null;
+const dayNames=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const dayShort=i=>dayNames[i]||'';
+const hoursErr=x=>x?.error==='bad_shift'?'اكتب اسم الشفت ووقت بداية ونهاية مختلفين.':x?.error==='bad_holiday'?'اكتب اسم الإجازة وتاريخ بداية ونهاية صحيح.':x?.error==='bad_work_days'?'اختار يوم عمل واحد على الأقل.':x?.error==='shift_in_use'?'الشفت ده هو الافتراضي. اختار شفت افتراضي تاني الأول.':err(x);
+hours.append($('h3','الدوام'));
+hours.append(hoursNote);
+
+const workCard=$('section','','hr-card');
+const workBody=$('div','','hr-next-hours-body');
+workCard.append($('h4','مواعيد العمل','hr-next-sub'),$('p','أيام العمل في الأسبوع، والشفت الافتراضي للشركة.','hr-meta'),workBody);
+const shiftListCard=$('section','','hr-card hr-next-branch-list-card');
+const shiftList=$('ul','','hr-next-branch-list');
+shiftListCard.append($('h4','الشفتات','hr-next-sub'),$('p','الشفت هو اسم ووقت بداية ونهاية. لو النهاية قبل البداية فالشفت بينتهي اليوم اللي بعده.','hr-meta'),shiftList);
+const shiftFormCard=$('section','','hr-card hr-next-branch-form');
+const holidayListCard=$('section','','hr-card hr-next-branch-list-card');
+const holidayList=$('ul','','hr-next-branch-list');
+holidayListCard.append($('h4','الإجازات الرسمية','hr-next-sub'),$('p','إجازات الشركة كلها في مكان واحد، من غير ما تسجل إجازة لكل موظف.','hr-meta'),holidayList);
+const holidayFormCard=$('section','','hr-card hr-next-branch-form');
+hours.append(workCard,shiftListCard,shiftFormCard,holidayListCard,holidayFormCard);
+
+let hoursLoaded=false;
+const hoursState={work:{work_days:[0,1,2,3,4],default_shift:'',version:0},shifts:[],holidays:[]};
+
+const shiftOptions=()=>[['','بدون شفت افتراضي'],...hoursState.shifts.map(s=>[s.id,s.name+' · '+hhmm(s.starts_min)+'–'+hhmm(s.ends_min)])];
+
+const renderWork=()=>{
+ workBody.replaceChildren();
+ const grid=$('div','','hr-fields');
+ const daysBox=$('div','','hr-next-workdays');daysBox.style.cssText='display:flex;flex-wrap:wrap;gap:.35rem;margin:.35rem 0 .2rem;width:100%';daysBox.setAttribute('role','group');daysBox.setAttribute('aria-label','أيام العمل');
+ const chips=[];
+ for(let i=0;i<7;i++){
+  const chip=document.createElement('button');chip.type='button';chip.className='hr-next-daychip';
+  chip.dataset.day=String(i);chip.textContent=dayShort(i);
+  const on=hoursState.work.work_days.indexOf(i)>=0;
+  chip.setAttribute('aria-pressed',on?'true':'false');
+  chip.onclick=()=>chip.setAttribute('aria-pressed',chip.getAttribute('aria-pressed')==='true'?'false':'true');
+  daysBox.append(chip);chips.push(chip);
+ }
+ const wrap=$('div','','hr-next-workdays-wrap');wrap.style.cssText='display:block;width:100%';
+ wrap.append($('span','أيام العمل','hr-next-fieldlabel'),daysBox);
+ const shiftSelect=field(grid,'الشفت الافتراضي','defaultShift',hoursState.work.default_shift||'',{choices:shiftOptions()});
+ const save=btn('حفظ مواعيد العمل',()=>void settle(save,async()=>{
+  const chosen=chips.filter(c=>c.getAttribute('aria-pressed')==='true').map(c=>+c.dataset.day).sort((a,b)=>a-b);
+  const r=await api('work-save',{work_days:chosen,default_shift:shiftSelect.value||'',expected:hoursState.work.version||0});
+  if(r?.ok){sayHours('تم حفظ مواعيد العمل.');await loadHours();}else sayHours(hoursErr(r));
+ }),'hr-next-edit');
+ save.style.marginInlineStart='0';
+ workBody.append(wrap,grid,save);
+};
+
+const renderShifts=()=>{
+ shiftList.replaceChildren();
+ if(!hoursState.shifts.length)shiftList.append($('li','لسه مفيش شفتات. أضف أول شفت من الفورم تحت.','hr-meta'));
+ for(const s of hoursState.shifts){
+  const row=$('li'),info=$('div','','hr-next-branch-info');
+  const range=hhmm(s.starts_min)+' – '+hhmm(s.ends_min)+(s.ends_min<=s.starts_min?' (اليوم اللي بعده)':'');
+  info.append($('b',s.name),$('span',range,'hr-next-branch-mode'));
+  row.append(info);
+  const edit=btn('تعديل',()=>{shiftName.value=s.name;shiftStart.value=hhmm(s.starts_min);shiftEnd.value=hhmm(s.ends_min);shiftEditing=s.id;shiftTitle.textContent='تعديل شفت';shiftName.focus({preventScroll:true});},'hr-next-edit');
+  const del=btn('حذف',async()=>{
+   if(del.dataset.armed!=='1'){del.dataset.armed='1';del.textContent='متأكد؟ احذف';setTimeout(()=>{if(del.isConnected&&del.dataset.armed==='1'){del.dataset.armed='';del.textContent='حذف';}},6000);return;}
+   del.disabled=true;del.dataset.armed='';del.textContent='بنحذف…';
+   const r=await api('shift-delete',{id:s.id,expected:s.version});
+   if(r?.ok){sayHours('تم حذف الشفت.');await loadHours();return;}
+   sayHours(hoursErr(r));del.disabled=false;del.textContent='حذف';
+  },'hr-next-del');
+  row.append(edit,del);
+  shiftList.append(row);
+ }
+};
+
+let shiftEditing='';
+const shiftTitle=$('h4','إضافة شفت','hr-next-sub');
+const shiftGrid=$('div','','hr-fields');
+const shiftName=field(shiftGrid,'اسم الشفت','shiftName','',{max:40,required:true});
+const shiftRow=$('div','','hr-next-pair');shiftGrid.append(shiftRow);
+const shiftStart=field(shiftRow,'من','shiftStart','',{type:'time'});
+const shiftEnd=field(shiftRow,'إلى','shiftEnd','',{type:'time'});
+const shiftSave=btn('حفظ الشفت',()=>void settle(shiftSave,async()=>{
+ const name=shiftName.value.trim();
+ const start=toMin(shiftStart.value),end=toMin(shiftEnd.value);
+ if(!name||start==null||end==null||start===end){sayHours(hoursErr({error:'bad_shift'}));return;}
+ const r=await api('shift-save',{id:shiftEditing||crypto.randomUUID(),name:name,start:start,end:end,expected:shiftEditing?(hoursState.shifts.find(s=>s.id===shiftEditing)?.version||0):0});
+ if(r?.ok){sayHours(shiftEditing?'تم تعديل الشفت.':'تم حفظ الشفت.');shiftName.value='';shiftStart.value='';shiftEnd.value='';shiftEditing='';shiftTitle.textContent='إضافة شفت';await loadHours();}
+ else sayHours(hoursErr(r));
+}),'hr-next-edit');
+shiftSave.style.marginInlineStart='0';
+shiftFormCard.append(shiftTitle,shiftGrid,shiftSave);
+
+const renderHolidays=()=>{
+ holidayList.replaceChildren();
+ if(!hoursState.holidays.length)holidayList.append($('li','لسه مفيش إجازات رسمية مسجلة.','hr-meta'));
+ for(const h of hoursState.holidays){
+  const row=$('li'),info=$('div','','hr-next-branch-info');
+  const from=$('bdi',h.start_day),to=$('bdi',h.end_day);from.dir=to.dir='ltr';
+  const span=$('span','','hr-next-branch-mode');
+  if(h.start_day===h.end_day)span.append(from);else span.append(from,document.createTextNode(' إلى '),to);
+  info.append($('b',h.name),span);
+  row.append(info);
+  const edit=btn('تعديل',()=>{holidayName.value=h.name;holidayFrom.value=h.start_day;holidayTo.value=h.end_day;holidayEditing=h.id;holidayTitle.textContent='تعديل إجازة';holidayName.focus({preventScroll:true});},'hr-next-edit');
+  const del=btn('حذف',async()=>{
+   if(del.dataset.armed!=='1'){del.dataset.armed='1';del.textContent='متأكد؟ احذف';setTimeout(()=>{if(del.isConnected&&del.dataset.armed==='1'){del.dataset.armed='';del.textContent='حذف';}},6000);return;}
+   del.disabled=true;del.dataset.armed='';del.textContent='بنحذف…';
+   const r=await api('holiday-delete',{id:h.id,expected:h.version});
+   if(r?.ok){sayHours('تم حذف الإجازة.');await loadHours();return;}
+   sayHours(hoursErr(r));del.disabled=false;del.textContent='حذف';
+  },'hr-next-del');
+  row.append(edit,del);
+  holidayList.append(row);
+ }
+};
+
+let holidayEditing='';
+const holidayTitle=$('h4','إضافة إجازة رسمية','hr-next-sub');
+const holidayGrid=$('div','','hr-fields');
+const holidayName=field(holidayGrid,'اسم الإجازة','holidayName','',{max:40,required:true});
+const holidayRow=$('div','','hr-next-pair');holidayGrid.append(holidayRow);
+const holidayFrom=field(holidayRow,'من تاريخ','holidayFrom','',{type:'date'});
+const holidayTo=field(holidayRow,'إلى تاريخ','holidayTo','',{type:'date'});
+const holidaySave=btn('حفظ الإجازة',()=>void settle(holidaySave,async()=>{
+ const name=holidayName.value.trim(),from=holidayFrom.value,to=holidayTo.value||from;
+ if(!name||!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||to<from){sayHours(hoursErr({error:'bad_holiday'}));return;}
+ const r=await api('holiday-save',{id:holidayEditing||crypto.randomUUID(),name:name,start:from,end:to,expected:holidayEditing?(hoursState.holidays.find(h=>h.id===holidayEditing)?.version||0):0});
+ if(r?.ok){sayHours(holidayEditing?'تم تعديل الإجازة.':'تم حفظ الإجازة الرسمية.');holidayName.value='';holidayFrom.value='';holidayTo.value='';holidayEditing='';holidayTitle.textContent='إضافة إجازة رسمية';await loadHours();}
+ else sayHours(hoursErr(r));
+}),'hr-next-edit');
+holidaySave.style.marginInlineStart='0';
+holidayFormCard.append(holidayTitle,holidayGrid,holidaySave);
+
+const loadHours=async()=>{
+ const [work,shifts,holidays]=await Promise.all([api('work-settings'),api('shift-list'),api('holiday-list')]);
+ if(!live())return;
+ if(!work?.ok||!shifts?.ok||!holidays?.ok){sayHours('ماقدرناش نحمّل بيانات الدوام. جرّب تفتح القسم تاني.');return;}
+ hoursState.work={work_days:Array.isArray(work.work_days)?work.work_days:[0,1,2,3,4],default_shift:work.default_shift||'',version:work.version||0};
+ hoursState.shifts=Array.isArray(shifts.rows)?shifts.rows:[];
+ hoursState.holidays=Array.isArray(holidays.rows)?holidays.rows:[];
+ renderWork();renderShifts();renderHolidays();
+};
+
+const hoursLink=links.get('hours');
+if(hoursLink)hoursLink.addEventListener('click',()=>{if(hoursLoaded)return;hoursLoaded=true;void loadHours();});
+if(current==='hours'){hoursLoaded=true;void loadHours();}
+
+staff.append(hr,editor);
  const add=btn('موظف جديد',()=>person(null),'hr-main');hr.append(add);add.disabled=!data.branches.length;
  if(!data.employees.length)hr.append($('p',data.branches.length?'لسه مفيش موظفين.':'أضف فرع الأول عشان تسجل موظف.'));
  for(const row of data.employees){const r=$('div','','hr-log');r.append($('b',row.name),$('p',[row.code,row.job_title].filter(Boolean).join(' · ')),btn('افتح الملف',()=>person(row)));hr.append(r);}
