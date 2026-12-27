@@ -8589,7 +8589,7 @@ window.hsFormExtraSave=async function(recordId,record,inputs){
    const fields=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value.trim()]));
    fields.code=fields.code.toUpperCase();fields.email=fields.email.toLowerCase();fields.baseMinor=readMinor(fields.baseMinor);fields.allowancesMinor=readMinor(fields.allowancesMinor);
    if(!Number.isSafeInteger(fields.baseMinor)||!Number.isSafeInteger(fields.allowancesMinor)){status('راجع مبالغ الراتب والبدلات.');return;}
-   const fingerprint=JSON.stringify(fields);if(pending&&pending.fingerprint!==fingerprint){status('المحاولة السابقة ما اتأكدتش. أعدها بنفس البيانات أو افتح الملف من جديد.');return;}
+   try{delete fields.shift;delete fields.annualDays;}catch{}const fingerprint=JSON.stringify(fields);if(pending&&pending.fingerprint!==fingerprint){status('المحاولة السابقة ما اتأكدتش. أعدها بنفس البيانات أو افتح الملف من جديد.');return;}
    pending??={fingerprint,id:crypto.randomUUID()};
    const r=await api('employee-save',{id:recordId,expected:record?.version||0,operation:pending.id,fields});if(r?.ok){try{await window.hsFormExtraSave(recordId,record,inputs);}catch{}again();}else{if(r?.http<500)pending=null;status(err(r));}
   });
