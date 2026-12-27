@@ -662,6 +662,38 @@ window.HSAggregate=Object.freeze({bucket:aggregateBucket,canLock:aggregateLockSa
 .hs-act-table{width:100%;table-layout:fixed;white-space:normal!important;margin-block:6px}.hs-act-table th,.hs-act-table td{white-space:normal!important;overflow-wrap:anywhere;padding-inline:7px;vertical-align:middle}.hs-act-table tbody th{font-weight:750;text-align:start;background:transparent;color:#18304a}.hs-act-table bdi{display:block;font-size:12px;color:#425775}.hs-act-tag{display:block;font-size:13px;font-weight:750}.hs-act-open{min-height:44px;margin-block:2px;white-space:normal;font-size:13px}
 @media print{.hs-act-tabs,.hs-act-all,.hs-act-open,.hs-act-notes{display:none!important}}
 </style>
+<style data-hr-stage-1>
+#hs-staff .hr-next-nav{display:flex;gap:.45rem;flex-wrap:wrap;margin:.8rem 0;padding:.55rem;border:1px solid #dfe7f0;border-radius:14px;background:#f4f7fb}
+#hs-staff .hr-next-nav button{padding:.5rem .72rem;font:inherit;border:1px solid #c7d4e4;border-radius:9px;background:#fff;color:#12355b;cursor:pointer}
+#hs-staff .hr-next-nav button[aria-current=page]{background:#12355b;color:#fff;border-color:#12355b}
+#hs-staff .hr-next-panel[hidden]{display:none!important}
+#hs-staff .hr-next-panel>h3{margin:.85rem 0 .65rem}
+#hs-staff .hr-next-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.6rem}
+#hs-staff .hr-next-stat{display:grid;text-align:start;gap:.22rem;padding:.7rem .85rem;font:inherit;border:1px solid #c7d4e4;border-radius:12px;background:#edf3fc;color:#12355b;cursor:pointer}
+#hs-staff .hr-next-stat b{font-size:1.35rem}
+#hs-staff .hr-next-leave li{display:flex;gap:.8rem;flex-wrap:wrap;padding:.35rem 0;border-bottom:1px solid #dfe7f0}
+#hs-staff .hr-next-leave li .hr-next-leave-state{font-weight:600}
+#hs-staff .hr-next-nav button::before{display:none}
+#hs-staff .hr-next-panel a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.6rem 1.05rem;border-radius:10px;background:#12355b;color:#fff;font-weight:600;text-decoration:none}
+@media (min-width:900px){
+#hs-staff .hr-next-nav{margin:.4rem 0 1rem}
+#hs-staff .hr-next-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+#hs-staff .hr-next-stat b{font-size:1.6rem}
+#hs-staff .hr-log{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+#hs-staff .hr-log p{margin:0}
+#hs-staff .hr-log button{margin-inline-start:auto}
+}
+#hs-staff .hr-next-sub{margin:.9rem 0 .5rem;font-size:1.02rem}
+#hs-staff .hr-next-branch-list{display:grid;gap:.5rem;margin:0 0 .9rem;padding:0;list-style:none}
+#hs-staff .hr-next-branch-list li{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding:.6rem .75rem;border:1px solid #dfe7f0;border-radius:12px;background:#f8fbff}
+#hs-staff .hr-next-branch-info{display:grid;gap:.15rem}
+#hs-staff .hr-next-branch-mode{font-size:12.5px;color:#4a6480}
+#hs-staff .hr-next-edit{margin-inline-start:auto;min-height:40px;padding:.4rem .9rem;font:inherit;border:1px solid #c7d4e4;border-radius:9px;background:#fff;color:#12355b;cursor:pointer}
+#hs-staff .hr-next-metrics .hr-next-stat{display:grid;justify-items:start;text-align:start;gap:.3rem;padding:.85rem 1rem}
+#hs-staff .hr-next-branch-list li::before{display:none!important;content:none!important}
+#hs-staff .hr-next-branch-list .hr-next-branch-info{display:flex!important;flex-direction:column;gap:.15rem;flex:1 1 auto;text-align:start}
+#hs-staff .hr-next-branch-list .hr-next-edit{margin-inline-start:auto}
+</style>
 </head><body><style>
 #land{display:none;position:fixed;inset:0;z-index:9000;overflow:auto;background:#f4f7fc;color:#0e1b33;font-family:'Cairo','Montserrat',Tahoma,Arial,sans-serif;direction:rtl;-webkit-overflow-scrolling:touch}
 #land *{box-sizing:border-box}
@@ -7818,17 +7850,44 @@ window.hrmV1Render=async function(){
  }
  const launch=card('تطبيق بصمة الموظف');const link=$('a','افتح البصمة');link.href=cfg.attendanceUrl;link.target='_blank';link.rel='noopener noreferrer';const companyCode=$('bdi',cfg.companyCode);companyCode.dir='ltr';const companyLine=$('p','كود الشركة لتسجيل الدخول: ');companyLine.append(companyCode);launch.append(companyLine,link);root.append(launch);
  const data=await api('directory');if(!live())return;if(!data?.ok){status(err(data));return;}
+const shell=$('div','','hr-next-nav');shell.setAttribute('role','navigation');shell.setAttribute('aria-label','أقسام الموظفين');
+const panels=new Map(), links=new Map();let current='overview';
+const open=(key,focus=false)=>{if(!live()||!panels.has(key))return;current=key;for(const [id,p] of panels)p.hidden=id!==key;for(const [id,link] of links){if(id===key)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}if(focus){const title=panels.get(key).querySelector('h3');if(title){title.tabIndex=-1;title.focus({preventScroll:true});}}};
+const nextPanel=(id,label)=>{const p=$('section','','hr-next-panel'), link=btn(label,()=>open(id,true));p.id='hr-next-'+id;p.hidden=id!==current;link.setAttribute('aria-controls',p.id);if(id===current)link.setAttribute('aria-current','page');links.set(id,link);panels.set(id,p);shell.append(link);return p;};
+const overview=nextPanel('overview','الرئيسية'),staff=nextPanel('staff','ملفات الموظفين'),timeoff=nextPanel('leave','الإجازات'),places=nextPanel('branches','الفروع'),attendance=nextPanel('basma','البصمة');
+const h3=(label)=>{const h=$('h3',label);h.tabIndex=-1;return h;};
+overview.append(h3('نظرة عامة'));timeoff.append(h3('الإجازات'));
+const metrics=$('div','','hr-next-metrics');
+const stat=(label,count,section)=>{const tile=btn('',()=>open(section,true),'hr-next-stat'), number=$('b',new Intl.NumberFormat('ar-EG-u-nu-latn').format(count));tile.append($('span',label),number);metrics.append(tile);};
+stat('الموظفين',data.employees.length,'staff');stat('على رأس العمل',data.employees.filter(row=>row.state==='active').length,'staff');stat('الفروع',data.branches.length,'branches');overview.append(metrics);
+const summary=$('p','اختار ملف الموظف أو راجع إجازاته المسجلة. إعدادات الفروع والبصمة في أقسامها.','hr-meta');overview.append(summary);
+const activeEmployees=data.employees.filter(row=>row.state!=='ended');const pickBox=$('div','','hr-card');timeoff.append(pickBox);
+const leaveSelection=field(pickBox,'الموظف','leaveEmployee','',{choices:[['','اختار موظف'],...activeEmployees.map(row=>[row.id,row.name])],required:true});
+const leaveResult=$('div','','hr-next-leave');leaveResult.setAttribute('aria-live','polite');pickBox.append(leaveResult);
+let leaveRequest=0;
+leaveSelection.onchange=async()=>{const key=leaveSelection.value,serial=++leaveRequest;leaveResult.replaceChildren();if(!key)return;leaveResult.append($('p','بنحمّل الإجازات…','hr-meta'));let res=null;try{res=await api('leave',{employee:key});}catch{}if(!live()||serial!==leaveRequest)return;
+ if(!res?.ok||!Array.isArray(res.rows)){leaveResult.replaceChildren($('p','ماقدرناش نحمّل الإجازات. اختار الموظف مرة تانية.'));return;}
+ if(!res.rows.length){leaveResult.replaceChildren($('p','مفيش إجازات مسجلة للموظف ده.'));return;}
+ const list=$('ul');for(const row of res.rows){const item=$('li'),dates=$('span'),from=$('bdi',row.start_day),to=$('bdi',row.end_day);from.dir=to.dir='ltr';dates.append(from,document.createTextNode(' إلى '),to);const badge=$('span',row.state==='cancelled'?'أُلغيت':row.state==='approved'?'معتمدة':'الحالة غير متاحة','hr-next-leave-state');item.append(dates,badge);list.append(item);}leaveResult.replaceChildren(list);
+};
+if(!activeEmployees.length){pickBox.replaceChildren($('p','مفيش موظفين متاحين لعرض الإجازات.'));}
+attendance.append(launch);root.append(shell,overview,staff,timeoff,places,attendance);
  const branchChoices=data.branches.map(x=>[x.id,x.name]);
- const hr=card('ملفات الموظفين'),editor=$('div');editor.style.scrollMarginTop='76px';root.append(hr,editor);
+ const hr=card('ملفات الموظفين'),editor=$('div');editor.style.scrollMarginTop='76px';staff.append(hr,editor);
  const add=btn('موظف جديد',()=>person(null),'hr-main');hr.append(add);add.disabled=!data.branches.length;
  if(!data.employees.length)hr.append($('p',data.branches.length?'لسه مفيش موظفين.':'أضف فرع الأول عشان تسجل موظف.'));
  for(const row of data.employees){const r=$('div','','hr-log');r.append($('b',row.name),$('p',[row.code,row.job_title].filter(Boolean).join(' · ')),btn('افتح الملف',()=>person(row)));hr.append(r);}
- const [branches,bform,bfields]=formIn(root,'الفروع وتسجيل الحضور');
+ const [branches,bform,bfields]=formIn(places,'الفروع وتسجيل الحضور');
  const which=field(bfields,'اختار فرع','which','',{choices:[['','فرع جديد'],...branchChoices]});
  const branchName=field(bfields,'اسم الفرع','label','',{max:80,required:true});
  const modes=field(bfields,'البصمة للفرع','mode','off',{choices:[['off','متوقفة'],['device_only','مفعّلة من الجهاز، بدون تحديد الفرع بالموقع']]});
  which.onchange=()=>{const found=data.branches.find(x=>x.id===which.value);branchName.value=found?.name||'';modes.value=found?.attendance_mode||'off';};
  branches.insertBefore($('p','وضع الجهاز ما بيثبتش إن الموظف جوه الفرع، ومش بيحفظ الإحداثيات.','hr-meta'),bform);
+const branchList=$('ul','','hr-next-branch-list');
+const modeLabel=m=>m==='device_only'?'البصمة مفعّلة من الجهاز':'البصمة متوقفة';
+if(!data.branches.length)branchList.append($('li','لسه مفيش فروع مسجلة. أضف أول فرع من الفورم تحت.','hr-meta'));
+for(const b of data.branches){const row=$('li'),info=$('div','','hr-next-branch-info');info.append($('b',b.name),$('span',modeLabel(b.attendance_mode),'hr-next-branch-mode'));row.append(info,btn('تعديل',()=>{which.value=b.id;branchName.value=b.name;modes.value=b.attendance_mode||'off';branchName.focus({preventScroll:true});},'hr-next-edit'));branchList.append(row);}
+branches.insertBefore($('h4','فروعك','hr-next-sub'),bform);branches.insertBefore(branchList,bform);
  let newBranchId=crypto.randomUUID();submit(bform,'حفظ الفرع',async()=>{const existing=data.branches.find(x=>x.id===which.value);const r=await api('attendance-mode',{branch:existing?.id||newBranchId,label:branchName.value.trim(),mode:modes.value,expected:existing?.version||0});if(r?.ok)again();else status(err(r));});
  function person(record){
   editor.replaceChildren();const [pane,form,list]=formIn(editor,record?'ملف '+record.name:'ملف موظف جديد');
