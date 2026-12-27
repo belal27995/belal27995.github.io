@@ -5702,7 +5702,7 @@ let pendingDirectory=null;
 let hrChecked=null,hrAllowed=null,hrPending=null,hrRetry=null,hrRetryAt=0;
 window.hsCloud.hrmV1May=()=>dirAccess()&&hrAllowed===gh(K.tok);
 window.hsCloud.hrmV1Call=async(a,b)=>{
- if(!window.hsCloud.hrmV1May()||!['capability','company-setup','directory','employee-save','attendance-mode','attendance-report','schedule','schedule-save','leave','leave-save','invite','disable','payroll-list','payroll-draft','branch-delete','shift-list','shift-save','shift-delete','holiday-list','holiday-save','holiday-delete','work-settings','work-save','payroll-run-list','payroll-run-save'].includes(a))return null;
+ if(!window.hsCloud.hrmV1May()||!['capability','company-setup','directory','employee-save','attendance-mode','attendance-report','schedule','schedule-save','leave','leave-save','invite','disable','payroll-list','payroll-draft','branch-delete','shift-list','shift-save','shift-delete','holiday-list','holiday-save','holiday-delete','work-settings','work-save'].includes(a))return null;
  const token=gh(K.tok),r=await call('/api/employees/v1/'+a,b?{method:'POST',body:b}:{});
  return token===gh(K.tok)&&window.hsCloud.hrmV1May()?r:null;
 };
@@ -7887,7 +7887,7 @@ const shell=$('div','','hr-next-nav');shell.setAttribute('role','navigation');sh
 const panels=new Map(), links=new Map();let current='overview';
 const open=(key,focus=false)=>{if(!live()||!panels.has(key))return;current=key;for(const [id,p] of panels)p.hidden=id!==key;for(const [id,link] of links){if(id===key)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}if(focus){const title=panels.get(key).querySelector('h3');if(title){title.tabIndex=-1;title.focus({preventScroll:true});}}};
 const nextPanel=(id,label)=>{const p=$('section','','hr-next-panel'), link=btn(label,()=>open(id,true));p.id='hr-next-'+id;p.hidden=id!==current;link.setAttribute('aria-controls',p.id);if(id===current)link.setAttribute('aria-current','page');links.set(id,link);panels.set(id,p);shell.append(link);return p;};
-const overview=nextPanel('overview','الرئيسية'),staff=nextPanel('staff','ملفات الموظفين'),timeoff=nextPanel('leave','الإجازات'),hours=nextPanel('hours','الدوام'),payroll=nextPanel('payroll','الرواتب'),places=nextPanel('branches','الفروع'),attendance=nextPanel('basma','البصمة'),reports=nextPanel('reports','التقارير');
+const overview=nextPanel('overview','الرئيسية'),staff=nextPanel('staff','ملفات الموظفين'),timeoff=nextPanel('leave','الإجازات'),hours=nextPanel('hours','الدوام'),places=nextPanel('branches','الفروع'),attendance=nextPanel('basma','البصمة'),reports=nextPanel('reports','التقارير');
 const h3=(label)=>{const h=$('h3',label);h.tabIndex=-1;return h;};
 overview.append(h3('نظرة عامة'));timeoff.append(h3('الإجازات'));
 const metrics=$('div','','hr-next-metrics');
@@ -8027,7 +8027,7 @@ for(const [k,t,s] of [['attendance','ملخص الحضور','تسجيلات ال
 reports.append(h3('التقارير'),repGrid,repOut);
 
 
-root.append(shell,overview,staff,timeoff,hours,payroll,places,attendance,reports);
+root.append(shell,overview,staff,timeoff,hours,places,attendance,reports);
  const branchChoices=data.branches.map(x=>[x.id,x.name]);
  const hr=card('ملفات الموظفين'),editor=$('div');editor.style.scrollMarginTop='76px';const hoursNote=$('p','','hr-meta');hoursNote.hidden=true;
 const sayHours=t=>{hoursNote.textContent=t;hoursNote.hidden=false;clearTimeout(sayHours._t);sayHours._t=setTimeout(()=>{hoursNote.hidden=true;},9000);};
