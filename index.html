@@ -5694,7 +5694,7 @@ let pendingDirectory=null;
 let hrChecked=null,hrAllowed=null,hrPending=null,hrRetry=null,hrRetryAt=0;
 window.hsCloud.hrmV1May=()=>dirAccess()&&hrAllowed===gh(K.tok);
 window.hsCloud.hrmV1Call=async(a,b)=>{
- if(!window.hsCloud.hrmV1May()||!['capability','company-setup','directory','employee-save','attendance-mode','attendance-report','schedule','schedule-save','leave','leave-save','invite','disable','payroll-list','payroll-draft','branch-delete'].includes(a))return null;
+ if(!window.hsCloud.hrmV1May()||!['capability','company-setup','directory','employee-save','attendance-mode','attendance-report','schedule','schedule-save','leave','leave-save','invite','disable','payroll-list','payroll-draft','branch-delete','shift-list','shift-save','shift-delete','holiday-list','holiday-save','holiday-delete','work-settings','work-save'].includes(a))return null;
  const token=gh(K.tok),r=await call('/api/employees/v1/'+a,b?{method:'POST',body:b}:{});
  return token===gh(K.tok)&&window.hsCloud.hrmV1May()?r:null;
 };
