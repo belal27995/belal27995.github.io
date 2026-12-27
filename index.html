@@ -8021,6 +8021,9 @@ root.append(shell,overview,staff,timeoff,places,attendance,reports);
  which.onchange=()=>{const found=data.branches.find(x=>x.id===which.value);branchName.value=found?.name||'';modes.value=found?.attendance_mode||'off';};
  branches.insertBefore($('p','وضع الجهاز ما بيثبتش إن الموظف جوه الفرع، ومش بيحفظ الإحداثيات.','hr-meta'),bform);
 const branchList=$('ul','','hr-next-branch-list');
+const branchNote=$('p','','hr-meta');
+branchNote.hidden=true;
+const say=t=>{branchNote.textContent=t;branchNote.hidden=false;clearTimeout(say._t);say._t=setTimeout(()=>{branchNote.hidden=true;},9000);};
 const modeLabel=m=>m==='device_only'?'البصمة مفعّلة من الجهاز':'البصمة متوقفة';
 if(!data.branches.length)branchList.append($('li','لسه مفيش فروع مسجلة. أضف أول فرع من الفورم تحت.','hr-meta'));
 for(const b of data.branches){
@@ -8034,13 +8037,13 @@ for(const b of data.branches){
   if(r&&r.ok){again();return;}
   const d=await api('directory');
   const busy=((d&&d.employees)||[]).filter(e=>e.branch===b.id).map(e=>e.name);
-  status(busy.length?'الفرع ده عليه '+busy.join('، ')+'. انقلهم لفرع تاني من ملف الموظف الأول.':'مش ممكن نحذف الفرع ده دلوقتي. حدّث الصفحة وجرب تاني.');
+  say(busy.length?'الفرع ده عليه '+busy.join('، ')+'. انقلهم لفرع تاني من ملف الموظف الأول.':'الفرع ده عليه بصمات مسجلة، والسجل مبيتمسحش. لو عايز توقف البصمة عليه استخدم «تعديل».');
   del.disabled=false;del.textContent='حذف';
  },'hr-next-del');
  row.append(del);
  branchList.append(row);
 }
-branches.insertBefore($('h4','فروعك','hr-next-sub'),bform);branches.insertBefore(branchList,bform);
+branches.insertBefore($('h4','فروعك','hr-next-sub'),bform);branches.insertBefore(branchNote,bform);branches.insertBefore(branchList,bform);
  let newBranchId=crypto.randomUUID();submit(bform,'حفظ الفرع',async()=>{const existing=data.branches.find(x=>x.id===which.value);const r=await api('attendance-mode',{branch:existing?.id||newBranchId,label:branchName.value.trim(),mode:modes.value,expected:existing?.version||0});if(r?.ok)again();else status(err(r));});
  function person(record){
   editor.replaceChildren();const [pane,form,list]=formIn(editor,record?'ملف '+record.name:'ملف موظف جديد');
