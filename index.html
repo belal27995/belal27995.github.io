@@ -8160,7 +8160,7 @@ const dashRenderAsync=async()=>{
  else{const ul=$('ul','','hr-next-branch-list');for(const p of punched){const li=$('li'),info=$('div','','hr-next-branch-info');info.append($('b',p.name),$('span','دخول '+p.in+(p.out?' · خروج '+p.out:''),'hr-next-branch-mode'));li.append(info);ul.append(li);}punchBox.append(ul);}
  const awayBox=dashCard('في إجازة اليوم');
  if(!away.length)awayBox.append($('p','مفيش إجازات معتمدة النهاردة.','hr-meta'));
- else{const ul=$('ul','','hr-next-branch-list');for(const a of away){const li=$('li'),info=$('div','','hr-next-branch-info');const bd=$('bdi',a.until?String(a.until):'—');bd.dir='ltr';info.append($('b',a.name),$('span','').append(document.createTextNode('لحد '),bd));li.append(info);ul.append(li);}awayBox.append(ul);}
+ else{const ul=$('ul','','hr-next-branch-list');for(const a of away){const li=$('li'),info=$('div','','hr-next-branch-info');const bd=$('bdi',a.until?String(a.until):'—');bd.dir='ltr';const sp=$('span','');sp.append(document.createTextNode('لحد '),bd);info.append($('b',a.name),sp);li.append(info);ul.append(li);}awayBox.append(ul);}
  dashLive.replaceChildren(tiles,dashBranches(),dashPay(),punchBox,awayBox,dashLinks());
 };
 void dashRenderAsync();
