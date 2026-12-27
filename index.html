@@ -7918,8 +7918,10 @@ const repPdf=async()=>{
   const h2=$('h2',repShop());h2.style.cssText='margin:0 0 4px;font-size:18px;text-align:center';
   const h3=$('h3',repLast.title);h3.style.cssText='margin:0 0 6px;font-size:15px;font-weight:700;text-align:center';
   const stamp=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short'}).format(new Date());
-  const meta=$('p','كود الشركة '+((cfg&&cfg.companyCode)||'—')+' · العملة '+((cfg&&cfg.currency)||'EGP')+' · '+stamp);
+  const meta=document.createElement('p');
   meta.style.cssText='margin:0 0 8px;font-size:12px;text-align:center;color:#3c5068';
+  const iso=(txt,ltr)=>{const b=document.createElement('bdi');b.textContent=txt;b.style.unicodeBidi='isolate';if(ltr)b.style.direction='ltr';b.style.display='inline-block';return b;};
+  meta.append(document.createTextNode('كود الشركة '),iso((cfg&&cfg.companyCode)||'—',true),document.createTextNode(' · العملة '),iso((cfg&&cfg.currency)||'EGP',true),document.createTextNode(' · '),iso(stamp));
   sheet.append(h2,h3,meta);
   if(repLast.note){const n=$('p',repLast.note);n.style.cssText='margin:0 0 8px;font-size:12px;text-align:center;color:#3c5068';sheet.append(n);}
   const table=$('table');table.style.cssText='width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;line-height:1.6';const cg=document.createElement('colgroup');const n=repLast.head.length,lastW=n>2?18:100/n,otherW=(100-lastW)/(n-1);for(let ci=0;ci<n;ci++){const col=document.createElement('col');col.style.width=(ci===n-1?lastW:otherW)+'%';cg.append(col);}table.append(cg);
