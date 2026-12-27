@@ -777,6 +777,7 @@ window.HSAggregate=Object.freeze({bucket:aggregateBucket,canLock:aggregateLockSa
 #hs-staff .hr-next-branch-form form button[type=submit],#hs-staff .hr-next-branch-form button[type=submit]{margin-top:1rem}
 #hs-staff .hr-next-geo-note{margin:.1rem 0 .4rem}
 </style>
+<style data-hr-font>#hs-staff button,#hs-staff input,#hs-staff select,#hs-staff textarea{font-family:inherit;}</style>
 </head><body><style>
 #land{display:none;position:fixed;inset:0;z-index:9000;overflow:auto;background:#f4f7fc;color:#0e1b33;font-family:'Cairo','Montserrat',Tahoma,Arial,sans-serif;direction:rtl;-webkit-overflow-scrolling:touch}
 #land *{box-sizing:border-box}
@@ -8599,9 +8600,9 @@ window.hsFormExtraSave=async function(recordId,record,inputs){
     const report=card('آخر التسجيلات');for(const r of x.receipts){const date=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short',timeZone:r.timezone}).format(r.at_ms);report.append($('p',(r.kind==='in'?'حضور':'انصراف')+' · '+date));}if(!x.receipts.length)report.append($('p','لسه مفيش تسجيلات.'));pane.querySelector('[data-report]')?.remove();report.dataset.report='';pane.append(report);}));row.append(invite,disable,receipt);row.classList.add('hr-actions-top');pane.prepend(row);
   }
   if(record&&record.state!=='ended'){
-   const work=card('الدوام والإجازات');pane.append(work);try{if(window.hsShiftPicker)window.hsShiftPicker(pane,record);}catch{}try{if(window.hsAnnualCard)window.hsAnnualCard(pane,record);}catch{}
+   const work=card('الدوام والإجازات');
    const wb=btn('عرض الدوام والإجازات',()=>void settle(wb,async()=>{
-    const [schedule,leave]=await Promise.all([api('schedule',{employee:record.id}),api('leave',{employee:record.id})]);if(!live()||!work.isConnected)return;
+    const [schedule,leave]=await Promise.all([api('schedule',{employee:record.id}),api('leave',{employee:record.id})]);if(!live()||!pane.isConnected)return;
     if(!schedule?.ok||!leave?.ok){status(err(null));return;}
     const form=$('form'),grid=$('div','','hr-fields');form.append(grid);
     const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -8617,8 +8618,8 @@ window.hsFormExtraSave=async function(recordId,record,inputs){
     for(const item of leave.rows){const log=$('div','','hr-log');log.append($('p',item.start_day+' إلى '+item.end_day+(item.state==='cancelled'?' · أُلغيت':'')));if(item.state==='approved'){const cancel=btn('إلغاء الإجازة',()=>void settle(cancel,async()=>{if(!confirm('إلغاء الإجازة المسجلة؟'))return;const x=await api('leave-save',{employee:record.id,id:item.id,start:item.start_day,end:item.end_day,state:'cancelled',expected:item.version});if(x?.ok)wb.click();else status(err(x));}));log.append(cancel);}leavePane.append(log);}
     const lf=$('form'),lg=$('div','','hr-fields');const a=field(lg,'أول يوم إجازة','start','',{type:'date',required:true}),b=field(lg,'آخر يوم إجازة','end','',{type:'date',required:true});lf.append(lg);leavePane.append(lf);
     const leaveId=crypto.randomUUID();submit(lf,'اعتماد الإجازة',async()=>{const x=await api('leave-save',{employee:record.id,id:leaveId,start:a.value,end:b.value,state:'approved',expected:0});if(x?.ok){status('تم حفظ الإجازة.');wb.click();}else status(err(x));});
-    work.querySelector('[data-schedule-detail]')?.remove();const details=$('div');details.dataset.scheduleDetail='';details.append(form,leavePane);work.append(details);
-   }));work.append(wb);
+    work.querySelector('[data-schedule-detail]')?.remove();const details=$('div');details.dataset.scheduleDetail='';details.append(form,leavePane);pane.append(details);
+   }));pane.append(wb);
   }
   editor.scrollIntoView({block:'start'});form.querySelector('input')?.focus({preventScroll:true});
  }
