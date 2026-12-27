@@ -7909,64 +7909,7 @@ const btn=(label,fn,cls='')=>{const n=$('button',label,cls);n.type='button';n.on
 const card=heading=>{const n=$('section','','hr-card');n.append($('h3',heading));return n;};
 const messages={stale:'البيانات اتغيرت. افتح السجل من جديد.',conflict:'البيانات متكررة أو اتغيرت. راجع السجل.',mail_not_confirmed:'الإرسال ما اتأكدش. ما تستخدمش أي رابط قديم.',update_required:'حدّث حساب وان قبل الحفظ.',invite_not_available:'التفعيل اتبعت قريب أو الموظف مفعّل بالفعل.',bad_profile:'راجع بيانات الموظف قبل الحفظ.',bad_schedule:'اكتب وقت بداية ونهاية مختلفين أو اختار راحة.',bad_leave:'راجع تاريخ بداية ونهاية الإجازة.',payroll_sources_unavailable:'مفيش بيانات كفاية لإنشاء مسودة الشهر.',current_period_only:'مسودة جديدة متاحة للشهر الحالي فقط.'};
 const readMinor=raw=>{const normalized=raw.trim().replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace('٫','.');if(!/^\d{1,9}(?:\.\d{1,2})?$/.test(normalized))return NaN;const [a,b='']=normalized.split('.');return 100*Number(a)+Number(b.padEnd(2,'0'));};
-const field=(host,label,name,value,opts={})=>{const wrap=$('label',label);const x=$(opts.choices?'select':'input');x.name=name;if(opts.choices){for(const [k,title] of opts.choices){const o=$('option',title);o.value=k;x.appewindow.hsFormExtraFields=function(list,record,inputs){
- try{
-  const shift=inputs.shift=field(list,'الشفت','shift','',{choices:[['','بدون شفت']]});
-  const annual=inputs.annualDays=field(list,'رصيد الإجازة السنوية (يوم)','annualDays','',{max:3,mode:'numeric'});
-  window.__hsFormState={annualVersion:0,annualLoaded:false};
-  void (async()=>{
-   try{
-    const [shifts,work,sched]=await Promise.all([api('shift-list'),api('work-settings'),(record&&record.id)?api('schedule',{employee:record.id}):Promise.resolve({ok:true,rows:[]})]);
-    const rows=(shifts&&shifts.ok&&shifts.rows)||[];
-    const opts=[['','بدون شفت']].concat(rows.map(r=>[r.id,r.name]));
-    shift.replaceChildren(...opts.map(p=>{const o=document.createElement('option');o.value=p[0];o.textContent=p[1];return o;}));
-    const cur=(sched&&sched.ok&&sched.rows)||[];
-    if(cur.length){
-     const s0=cur[0];
-     const match=rows.find(r=>Number(r.starts_min)===Number(s0.starts_min)&&Number(r.ends_min)===Number(s0.ends_min));
-     if(match)shift.value=match.id;
-    }
-    if(record&&record.id){
-     const a=await api('emp-annual-get',{employee:record.id});
-     if(a&&a.ok){window.__hsFormState.annualVersion=a.version||0;if(a.annual_days!=null)annual.value=String(a.annual_days);}
-    }
-    window.__hsFormState.annualLoaded=true;
-   }catch{}
-  })();
- }catch{}
-};
-window.hsFormExtraSave=async function(recordId,record,inputs){
- const st=window.__hsFormState||{};
- try{
-  const raw=String((inputs.annualDays&&inputs.annualDays.value)||'').trim().replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x06F0));
-  if(raw!==''){
-   const d=Number(raw);
-   if(Number.isFinite(d)&&d>=0&&d<=366){
-    const r=await api('emp-annual-save',{employee:recordId,days:d,expected:st.annualVersion||0});
-    if(r&&r.ok)st.annualVersion=r.version||st.annualVersion;
-   }
-  }
-  const sid=(inputs.shift&&inputs.shift.value)||'';
-  if(sid){
-   const shifts=await api('shift-list');
-   const s=((shifts&&shifts.ok&&shifts.rows)||[]).find(r=>r.id===sid);
-   if(s){
-    const w=await api('work-settings');
-    const wd=(w&&w.ok&&Array.isArray(w.work_days)&&w.work_days.length)?w.work_days:[0,1,2,3,4];
-    const sched=await api('schedule',{employee:recordId});
-    const byDay={};
-    for(const r of ((sched&&sched.ok&&sched.rows)||[]))byDay[r.weekday]=r;
-    for(const d of wd){
-     const cur=byDay[d];
-     if(cur&&Number(cur.starts_min)===Number(s.starts_min)&&Number(cur.ends_min)===Number(s.ends_min))continue;
-     await api('schedule-save',{employee:recordId,weekday:d,start:s.starts_min,end:s.ends_min,expected:(cur&&cur.version)||0});
-    }
-   }
-  }
- }catch{}
-};
-
-nd(o);}}else{x.type=opts.type||'text';if(opts.max)x.maxLength=opts.max;if(opts.mode)x.inputMode=opts.mode;}x.value=value??'';if(opts.required)x.required=true;wrap.append(x);host.append(wrap);return x;};
+const field=(host,label,name,value,opts={})=>{const wrap=$('label',label);const x=$(opts.choices?'select':'input');x.name=name;if(opts.choices){for(const [k,title] of opts.choices){const o=$('option',title);o.value=k;x.append(o);}}else{x.type=opts.type||'text';if(opts.max)x.maxLength=opts.max;if(opts.mode)x.inputMode=opts.mode;}x.value=value??'';if(opts.required)x.required=true;wrap.append(x);host.append(wrap);return x;};
 window.hrmV1Render=async function(){
  const host=document.querySelector('#main'),root=$('article');root.id='hs-staff';host.replaceChildren(root);
  const cloud=window.hsCloud, live=()=>root.isConnected&&cloud.hrmV1May()&&cur==='emp'&&!document.querySelector('#hsLock');
@@ -8583,7 +8526,7 @@ if(outerCard&&!outerCard.querySelector('form,ul'))outerCard.hidden=true;
   inputs.branch=field(list,'الفرع','branch',record?.branch||branchChoices[0]?.[0],{choices:branchChoices,required:true});
   inputs.state=field(list,'الحالة','state',record?.state||'active',{choices:[['active','على رأس العمل'],['leave','إجازة'],['ended','انتهت الخدمة']]});
   const m=(k,label,old)=>field(list,label+' ('+cfg.currency+')',k,((record?.[old]||0)/100).toFixed(2),{mode:'decimal',max:14,required:true});
-  inputs.baseMinor=m('baseMinor','الراتب الأساسي','base_minor');inputs.allowancesMinor=m('allowancesMinor','البدلات الثابتة','allowances_minor');try{window.hsFormExtraFields(list,record,inputs);}catch(e){window.__xerr=String(e&&e.message||e);}
+  inputs.baseMinor=m('baseMinor','الراتب الأساسي','base_minor');inputs.allowancesMinor=m('allowancesMinor','البدلات الثابتة','allowances_minor');
   let pending=null;const recordId=record?.id||crypto.randomUUID();
   submit(form,'حفظ الملف',async()=>{
    const fields=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value.trim()]));
@@ -8591,7 +8534,7 @@ if(outerCard&&!outerCard.querySelector('form,ul'))outerCard.hidden=true;
    if(!Number.isSafeInteger(fields.baseMinor)||!Number.isSafeInteger(fields.allowancesMinor)){status('راجع مبالغ الراتب والبدلات.');return;}
    const fingerprint=JSON.stringify(fields);if(pending&&pending.fingerprint!==fingerprint){status('المحاولة السابقة ما اتأكدتش. أعدها بنفس البيانات أو افتح الملف من جديد.');return;}
    pending??={fingerprint,id:crypto.randomUUID()};
-   const r=await api('employee-save',{id:recordId,expected:record?.version||0,operation:pending.id,fields});if(r?.ok){try{await window.hsFormExtraSave(recordId,record,inputs);}catch{}again();}else{if(r?.http<500)pending=null;status(err(r));}
+   const r=await api('employee-save',{id:recordId,expected:record?.version||0,operation:pending.id,fields});if(r?.ok)again();else{if(r?.http<500)pending=null;status(err(r));}
   });
   if(record){const row=$('div','','hr-actions');const invite=btn('إرسال رابط التفعيل',()=>void settle(invite,async()=>{if(!confirm('إرسال رابط التفعيل إلى '+record.email+'؟'))return; const x=await api('invite',{employee:record.id,revision:record.version,confirm:true});status(x?.ok?'تم قبول إرسال رابط التفعيل.':err(x));}));invite.disabled=record.state!=='active'||!!record.login_active;
    const disable=btn('إيقاف دخول البصمة',()=>void settle(disable,async()=>{if(!confirm('إيقاف تسجيل دخول الموظف ده؟ سجلات الحضور هتفضل محفوظة.'))return;const x=await api('disable',{employee:record.id});if(x?.ok)again();else status(err(x));}));
