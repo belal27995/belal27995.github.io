@@ -4579,7 +4579,7 @@ window.nav=function(){const un=db.settings.name||"HesabOne";try{if(!window.__hsM
 const nvst=(()=>{try{return JSON.parse(localStorage.getItem("hs_navg")||"{}")}catch(e){return{}}})();const cgi=NAVG.findIndex(g=>g[1].includes(cur));if(cgi>=0&&nvst.open!==undefined&&nvst.open!==cgi&&!window.__acc){nvst.open=cgi;try{localStorage.setItem("hs_navg",JSON.stringify(nvst))}catch(e){}}
 const bt=k=>`<a class="nl${k==cur?" on":""}" href="#app/${k}" onclick="go('${k}');return false">${svg(k)}<span>${tabs[k]}</span></a>`;
 window.hsCloud?.hrmV1Warm?.();
-if((window.hsCloud?.hrmEmployeesCan()||window.hsCloud?.hrmV1May?.())&&window.__hsModOk("emp"))tabs.emp=HSL("الموظفين","Employees");else delete tabs.emp;
+if((window.hsCloud?.hrmEmployeesCan()||window.hsCloud?.hrmV1May?.())&&window.__hsModOk("emp"))tabs.emp=HSL("الموارد البشرية","Human resources");else delete tabs.emp;
 $("#nav").innerHTML=`<div class="brand"><img src="${LF}" alt="HesabOne"></div>`+(tabs.dash?bt("dash"):"")+Object.keys(tabs).filter(k=>window.__hsModOk(k)&&k!="dash"&&k!="buy"&&!NAVG.some(g=>g[1].includes(k))).map(bt).join("")+NAVG.map((g,i)=>{const ks=g[1].filter(k=>tabs[k]&&window.__hsModOk(k));if(!ks.length)return "";const op=nvst.open===undefined?true:nvst.open===i;return `<div class="nvgg"><div class="nvg" onclick="navg(${i})" style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;margin:8px 0 1px;font-size:12px;font-weight:700;letter-spacing:.3px;color:#7e93b8;cursor:pointer;border-radius:8px;user-select:none"><span>${g[0]==="الحسابات"?HSL("الحسابات","Accounting"):g[0]==="النظام"?HSL("النظام","System"):g[0]}</span><span style="transition:transform .15s;transform:rotate(${op?0:-90}deg);font-size:10px">▾</span></div><div class="nvgb" style="display:${op?"":"none"}">${ks.map(bt).join("")}</div></div>`}).join("")+`<div class="sup"><b>كل أعمالك .. في مكان واحد</b>البيانات محفوظة على السحابة. خذ نسخة احتياطية من تبويب المحاسبة.</div>`;
 $("#hname").textContent=aut().user||un;$("#hav").textContent=(aut().user||un).trim().slice(0,1).toUpperCase();$("#hdate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 const a=alerts();if(window.__hsBellSync){window.__hsBellSync(false,a);return}const n=a.length,b=$("#hbell");if(b){b.style.display=n?"flex":"none";b.textContent=n}};
@@ -7827,7 +7827,7 @@ function hrLaunch(root,onPick){
  root.querySelector('.hr-hero')?.replaceWith(x);
 }
 
-async function view(){if(!can())return;const root=reset(t('الموظفين','Employees'),trial()),active=stamp(root),market=country;
+async function view(){if(!can())return;const root=reset(t('الموارد البشرية','Human resources'),trial()),active=stamp(root),market=country;
  let target='profile';const roster=el('div','','hr-launch-roster');roster.tabIndex=-1;const title=el('h3',t('قائمة الموظفين','Employee list'),'hr-launch-h'),hint=el('p','','hr-meta');hint.setAttribute('aria-live','polite');roster.append(title,hint);hrLaunch(root,(id,label)=>{target=id;hint.textContent=id==='profile'?'':t('اختار الموظف لفتح: ','Choose an employee to open: ')+label;roster.scrollIntoView({block:'start'});roster.focus({preventScroll:true});});root.append(roster);
  const bar=el('div','','hr-bar');for(const [k,tx] of Object.entries(markets)){const b=button(t(...tx)+' · '+currency(k),()=>{if(country!==k){country=k;search='';view();}});b.setAttribute('aria-pressed',String(k===market));bar.append(b);}const add=button(t('موظف جديد +','+ Add employee'),()=>edit(null),'hr-main hr-wide');add.disabled=true;bar.append(add);
  const [label,query]=field('search',search,{label:t('الاسم أو كود الموظف','Search by name or employee number'),type:'search',wide:true,max:80});bar.append(label);root.append(bar);const note=el('p','','hr-status');note.setAttribute('role','status');root.append(note);const list=el('ul','','hr-roster');root.append(list);msg(note,t('بنحمّل الموظفين…','Loading employees…'));
@@ -7913,7 +7913,7 @@ const field=(host,label,name,value,opts={})=>{const wrap=$('label',label);const 
 window.hrmV1Render=async function(){
  const host=document.querySelector('#main'),root=$('article');root.id='hs-staff';host.replaceChildren(root);
  const cloud=window.hsCloud, live=()=>root.isConnected&&cloud.hrmV1May()&&cur==='emp'&&!document.querySelector('#hsLock');
- const welcome=$('div','','hr-hero');welcome.append($('h2','الموظفين'),$('p','ملفات الموظفين، البصمة، ومسودات الرواتب.','hr-note'));root.append(welcome);
+ const welcome=$('div','','hr-hero');welcome.append($('h2','الموارد البشرية'),$('p','ملفات الموظفين، البصمة، ومسودات الرواتب.','hr-note'));root.append(welcome);
  const note=$('p','بنفتح القسم…','hr-status');note.setAttribute('role','status');root.append(note);
  const status=(x)=>{if(live())note.textContent=x||'';};
  const api=(a,b)=>cloud.hrmV1Call(a,b);
