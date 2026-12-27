@@ -8150,7 +8150,7 @@ const dashRenderAsync=async()=>{
   const receipts=(att&&att.ok&&att.receipts)||[];
   const mine=receipts.filter(r=>dashDay(r.at_ms,r.timezone)===today);
   if(mine.length){const first=mine[mine.length-1],last=mine[0];punched.push({name:e.name,in:dashClock(first.at_ms,first.timezone),out:mine.length>1?dashClock(last.at_ms,last.timezone):''});}
-  for(const r of (lv&&lv.ok&&lv.rows)||[]){if(r.state==='approved'&&r.start_day<=today&&today<=r.end_day){away.push({name:e.name,until:r.end_day});break;}}
+  for(const r of (lv&&lv.ok&&lv.rows)||[]){if(r.state==='approved'&&r.start_day<=today&&today<=r.end_day){away.push({name:e.name,until:r.end_day||r.end||''});break;}}
  }
  const tiles=$('div','','hr-next-metrics');
  const tile=(label,value,note)=>{const t=$('div','','hr-next-stat');t.append($('span',label),$('b',value));if(note)t.append($('span',note,'hr-next-stat-note'));return t;};
@@ -8160,7 +8160,7 @@ const dashRenderAsync=async()=>{
  else{const ul=$('ul','','hr-next-branch-list');for(const p of punched){const li=$('li'),info=$('div','','hr-next-branch-info');info.append($('b',p.name),$('span','دخول '+p.in+(p.out?' · خروج '+p.out:''),'hr-next-branch-mode'));li.append(info);ul.append(li);}punchBox.append(ul);}
  const awayBox=dashCard('في إجازة اليوم');
  if(!away.length)awayBox.append($('p','مفيش إجازات معتمدة النهاردة.','hr-meta'));
- else{const ul=$('ul','','hr-next-branch-list');for(const a of away){const li=$('li'),info=$('div','','hr-next-branch-info');const bd=$('bdi',a.until);bd.dir='ltr';info.append($('b',a.name),$('span','').append(document.createTextNode('لحد '),bd));li.append(info);ul.append(li);}awayBox.append(ul);}
+ else{const ul=$('ul','','hr-next-branch-list');for(const a of away){const li=$('li'),info=$('div','','hr-next-branch-info');const bd=$('bdi',a.until?String(a.until):'—');bd.dir='ltr';info.append($('b',a.name),$('span','').append(document.createTextNode('لحد '),bd));li.append(info);ul.append(li);}awayBox.append(ul);}
  dashLive.replaceChildren(tiles,dashBranches(),dashPay(),punchBox,awayBox,dashLinks());
 };
 void dashRenderAsync();
