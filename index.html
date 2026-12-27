@@ -7965,8 +7965,44 @@ placesUI.card('إضافة فرع','تسجيل فرع جديد',()=>placesUI.show
 overview.append(h3('نظرة عامة'));timeoff.append(h3('الإجازات'));
 
 const activeEmployees=data.employees.filter(row=>row.state!=='ended');const pickBox=$('div','','hr-card');
+
+window.hsLeaveBalances=async function(host,list){
+ try{
+  if(!host)return;
+  const emps=(list||[]).filter(e=>e&&e.state!=='ended');
+  const yr=new Date().getFullYear();
+  const p=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||''));return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null;};
+  const rows=[];
+  for(const e of emps){
+   let bal=null,used=0,untyped=0;
+   try{const a=await api('emp-annual-get',{employee:e.id});if(a&&a.ok)bal=a.annual_days;}catch{}
+   try{const lv=await api('leave',{employee:e.id});
+    for(const r of ((lv&&lv.rows)||[])){
+     if(r.state!=='approved')continue;
+     const s0=p(r.start_day),e0=p(r.end_day);if(s0==null||e0==null)continue;
+     const cs=Math.max(s0,Date.UTC(yr,0,1)),ce=Math.min(e0,Date.UTC(yr,11,31));if(ce<cs)continue;
+     const d=Math.round((ce-cs)/86400000)+1;
+     if(r.kind&&String(r.kind).trim())used+=d;else untyped+=d;
+    }
+   }catch{}
+   rows.push({name:e.name,bal:bal,used:used,untyped:untyped,rem:bal==null?null:Math.max(0,bal-used)});
+  }
+  const ul=$('ul','','hr-next-branch-list');
+  for(const r of rows){
+   const li=$('li'),info=$('div','','hr-next-branch-info');
+   const txt=(r.bal==null?'بدون رصيد محدد':('الرصيد '+r.bal+' · مستخدم '+r.used+' · متبقي '+r.rem))+(r.untyped?(' · '+r.untyped+' يوم بدون نوع'):'');
+   const sp=$('span','');sp.append(document.createTextNode(txt));sp.className='hr-next-branch-mode';
+   info.append($('b',r.name),sp);li.append(info);ul.append(li);
+  }
+  if(!rows.length)host.replaceChildren($('p','مفيش موظفين على رأس العمل.','hr-meta'));
+  else host.replaceChildren(ul);
+ }catch(e){}
+};
+
 const leaveUI=pagesFor('leave');const leavePage=leaveUI.page('الإجازات المسجلة');
 leaveUI.card('الإجازات المسجلة','إجازات كل موظف وحالتها',()=>leaveUI.show(leavePage));
+const leaveBalPage=leaveUI.page('أرصدة الإجازات');
+leaveUI.card('أرصدة الإجازات','رصيد كل موظف، المستخدم، والمتبقي',()=>{leaveUI.show(leaveBalPage);void window.hsLeaveBalances(leaveBalPage.body,data.employees||[]);});
 leavePage.body.append(pickBox);
 const leaveFormPage=leaveUI.page('تسجيل إجازة');
 leaveUI.card('تسجيل إجازة','من الرصيد السنوي أو بخصم من الراتب',()=>leaveUI.show(leaveFormPage));
