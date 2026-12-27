@@ -707,6 +707,8 @@ window.HSAggregate=Object.freeze({bucket:aggregateBucket,canLock:aggregateLockSa
 #hs-staff .hr-next-rep-head .hr-next-sub{margin:0}
 #hs-staff .hr-next-pdf{margin-inline-start:auto;min-height:40px;padding:.4rem .95rem;font:inherit;border:1px solid #c7d4e4;border-radius:9px;background:#fff;color:#12355b;cursor:pointer}
 #hs-staff .hr-next-pdf:disabled{opacity:.6;cursor:default}
+#hs-staff .hr-next-branch-form{margin-top:1rem}
+#hs-staff .hr-next-branch-list-card .hr-next-branch-list{margin-top:.4rem}
 </style>
 </head><body><style>
 #land{display:none;position:fixed;inset:0;z-index:9000;overflow:auto;background:#f4f7fc;color:#0e1b33;font-family:'Cairo','Montserrat',Tahoma,Arial,sans-serif;direction:rtl;-webkit-overflow-scrolling:touch}
@@ -8043,7 +8045,21 @@ for(const b of data.branches){
  row.append(del);
  branchList.append(row);
 }
-branches.insertBefore($('h4','فروعك','hr-next-sub'),bform);branches.insertBefore(branchNote,bform);branches.insertBefore(branchList,bform);
+const listCard=$('section','','hr-card hr-next-branch-list-card');
+listCard.append($('h4','فروعك','hr-next-sub'),branchNote,branchList);
+const formCard=$('section','','hr-card hr-next-branch-form');
+const formTitle=$('h4','إضافة فرع جديد','hr-next-sub');
+const devNote=[...places.querySelectorAll('p.hr-meta')].find(p=>p.textContent.indexOf('وضع الجهاز')>=0);
+formCard.append(formTitle);
+if(devNote)formCard.append(devNote);
+formCard.append(bform);
+places.append(listCard,formCard);
+const syncTitle=()=>{formTitle.textContent=which.value?'تعديل فرع':'إضافة فرع جديد';};
+which.addEventListener('change',syncTitle);
+branchList.addEventListener('click',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('hr-next-edit'))setTimeout(syncTitle,0);},true);
+syncTitle();
+const outerCard=[...places.children].find(c=>c.classList&&c.classList.contains('hr-card')&&c!==listCard&&c!==formCard);
+if(outerCard&&!outerCard.querySelector('form,ul'))outerCard.hidden=true;
  let newBranchId=crypto.randomUUID();submit(bform,'حفظ الفرع',async()=>{const existing=data.branches.find(x=>x.id===which.value);const r=await api('attendance-mode',{branch:existing?.id||newBranchId,label:branchName.value.trim(),mode:modes.value,expected:existing?.version||0});if(r?.ok)again();else status(err(r));});
  function person(record){
   editor.replaceChildren();const [pane,form,list]=formIn(editor,record?'ملف '+record.name:'ملف موظف جديد');
