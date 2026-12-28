@@ -9156,6 +9156,7 @@ window.hsPrintSalaryReceipt=async function(record,inputs){
     const fmt2=dd=>dd.getFullYear()+'-'+pad2(dd.getMonth()+1)+'-'+pad2(dd.getDate());
     let pen2={graceMin:15,lateRate:0,overtimeRate:1.5};
     try{const rp=localStorage.getItem('hs_penalties_v1');if(rp)pen2=Object.assign(pen2,JSON.parse(rp));}catch(e){}
+    try{const gp=await window.hsCloud.hrmV1Call('settings-get',{kind:'penalties'});if(gp&&gp.ok&&gp.body&&typeof gp.body==='object')pen2=Object.assign(pen2,gp.body);}catch(e){}
     calc=await window.hsPayrollCalc({id:rec.id,name:rec.name,code:rec.code,department:get('department'),base_minor:Number(get('baseMinor')||0),allowances_minor:Number(get('allowancesMinor')||0)},{pen:pen2,monthStart:new Date(y2,m2,1),monthEnd:new Date(y2,m2+1,0),fmt:fmt2,curC:(window.__hsCurrency||'EGP')});
    }
   }catch(e){calc=null;}
