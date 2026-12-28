@@ -8583,8 +8583,27 @@ window.hsFormExtraFields=function(list,record,inputs){
     shift.replaceChildren(...opts.map(p=>{const o=document.createElement('option');o.value=p[0];o.textContent=p[1];return o;}));
     shift.value=pick;
     if(record&&record.id){
+     let bal=null;
      const a=await api('emp-annual-get',{employee:record.id});
-     if(a&&a.ok){window.__hsFormState.annualVersion=a.version||0;if(a.annual_days!=null)annual.value=String(a.annual_days);}
+     if(a&&a.ok){window.__hsFormState.annualVersion=a.version||0;if(a.annual_days!=null){annual.value=String(a.annual_days);bal=Number(a.annual_days);}}
+     try{
+      const yr=new Date().getFullYear();
+      const pd=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||''));return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null;};
+      let used=0,untyped=0;
+      const lv=await api('leave',{employee:record.id});
+      for(const r of ((lv&&lv.rows)||[])){
+       if(r.state!=='approved')continue;
+       const s0=pd(r.start_day),e0=pd(r.end_day);if(s0==null||e0==null)continue;
+       const cs=Math.max(s0,Date.UTC(yr,0,1)),ce=Math.min(e0,Date.UTC(yr,11,31));if(ce<cs)continue;
+       const dd=Math.round((ce-cs)/86400000)+1;
+       if(r.kind&&String(r.kind).trim())used+=dd;else untyped+=dd;
+      }
+      const rem=bal==null?null:Math.max(0,bal-used);
+      const note=document.createElement('p');note.className='hr-meta';note.setAttribute('data-annual-note','1');
+      note.textContent='مستخدم: '+used+' يوم · متبقي: '+(rem==null?'—':rem+' يوم')+' · '+untyped+' يوم بدون نوع (غير محسوب)';
+      const holder=annual.closest('label')||annual;
+      if(holder.parentElement)holder.parentElement.insertBefore(note,holder.nextSibling);
+     }catch{}
      try{
       const pr=await api('emp-profile-get',{employee:record.id});
       if(pr&&pr.ok&&pr.profile){window.__hsFormState.profileVersion=pr.profile.version||0;
