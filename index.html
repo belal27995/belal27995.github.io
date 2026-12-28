@@ -1393,13 +1393,65 @@ const s={...(quote?{quoteId:quote.record.id}:{}),date:new Date().toISOString(),c
 const key=typeof crypto.randomUUID==='function'?crypto.randomUUID():'';if(!key)return hsSaleWarn(hsSaleStatus({state:'offline'}));
 return hsSaleWait({key,currency:db.settings.cur,sale:s,quote:quote?JSON.stringify(quote.record):null});}
 (function(){if(document.getElementById("ipcss"))return;const c=document.createElement("style");c.id="ipcss";c.textContent=`.inv .ihd{text-align:center;margin-bottom:8px}.inv .ihd h2{font-size:22px;margin:0 0 3px;color:#022047}.inv .ihd .isub{font-size:12px;color:#4b5b70;line-height:1.7}.inv .ittl{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#022047;color:#fff!important;border-radius:8px;padding:8px 12px;margin:10px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.inv .ittl b{font-size:15px}.inv .ittl span{font-size:12px;opacity:.9}.inv .imeta{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;line-height:1.8;margin-bottom:8px}.inv .imeta>div{flex:1;border:1px solid #d5deea;border-radius:8px;padding:6px 10px}.inv .imeta small{color:#6a7b90;display:block;font-size:11px}.inv table.itb{width:100%;border-collapse:collapse;margin-top:4px}.inv table.itb th{background:#eaf1f9;color:#022047;font-size:12px;padding:6px;border-bottom:2px solid #022047;text-align:start;-webkit-print-color-adjust:exact;print-color-adjust:exact}.inv table.itb td{font-size:12.5px;padding:6px;border-bottom:1px solid #e3eaf3}.inv table.itb tr:nth-child(even) td{background:#f7fafd;-webkit-print-color-adjust:exact;print-color-adjust:exact}.inv table.itb .n{text-align:end;white-space:nowrap}.inv .itot{margin:10px 0 0 auto;width:62%;font-size:13px}.inv .itot div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dotted #cbd6e3}.inv .itot .gr{font-size:15px;font-weight:700;color:#022047;border-bottom:2px solid #022047;border-top:2px solid #022047;padding:6px 0;margin-top:4px}.inv .itot .due{color:#b3261e;font-weight:700}.inv table.itb th:nth-child(3),.inv table.itb td:nth-child(3){width:34%}.inv.th table.itb{table-layout:fixed}.inv.th table.itb th:nth-child(1),.inv.th table.itb td:nth-child(1){display:none}.inv.th table.itb th:nth-child(2),.inv.th table.itb td:nth-child(2){width:52%}.inv.th table.itb th:nth-child(3),.inv.th table.itb td:nth-child(3){width:10%}.inv.th table.itb th:nth-child(4),.inv.th table.itb td:nth-child(4){width:19%}.inv.th table.itb th:nth-child(5),.inv.th table.itb td:nth-child(5){width:19%}.inv.th table.itb td{font-size:10.5px}.inv.th table.itb th{font-size:9.5px;padding:6px 2px}#labpv{position:fixed;inset:0;background:rgba(2,10,30,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px}#labpv .pvc{background:#fff;border-radius:14px;padding:14px;max-width:94vw;max-height:88vh;overflow:auto;box-shadow:0 20px 50px rgba(2,32,71,.35)}.inv .ifoot{text-align:center;margin-top:12px;font-size:12px;color:#4b5b70}.inv.th .ittl{background:none;color:#000!important;border:1px dashed #000;padding:4px 6px}.inv.th .imeta{flex-direction:column;gap:4px}.inv.th .imeta>div{border:0;padding:0}.inv.th .itot{width:100%}.inv.th table.itb th{background:none;border-bottom:1px solid #000}.inv.th table.itb td{font-size:11.5px;padding:3px}.inv.th table.itb tr:nth-child(even) td{background:none}.inv.th .ihd h2{font-size:17px}`;document.head.appendChild(c)})();
+function hsTafqeet(amount,cur){
+ const v=Math.round(Number(amount||0)*100);
+ if(!Number.isFinite(v)||v<0)return '';
+ const whole=Math.floor(v/100), frac=v%100;
+ const c=String(cur||'EGP').toUpperCase();
+ const U=c==='SAR'?['ريال','ريالان','ريالات','ريالاً','ريال']:c==='AED'?['درهم','درهمان','دراهم','درهماً','درهم']:c==='USD'?['دولار','دولاران','دولارات','دولاراً','دولار']:['جنيه','جنيهان','جنيهات','جنيهاً','جنيه'];
+ const S=c==='SAR'?['هللة','هللتان','هللات','هللة','هللة']:c==='AED'?['فلس','فلسان','فلوس','فلساً','فلس']:c==='USD'?['سنت','سنتان','سنتات','سنتاً','سنت']:['قرش','قرشان','قروش','قرشاً','قرش'];
+ const ones=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'];
+ const teens=['عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+ const tens=['','عشرة','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+ const hunds=['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
+ const g3=n=>{const p=[];const h=Math.floor(n/100),r=n%100;if(h)p.push(hunds[h]);
+  if(r){if(r<10)p.push(ones[r]);else if(r<20)p.push(teens[r-10]);else{const t=Math.floor(r/10),u=r%10;if(u)p.push(ones[u]);p.push(tens[t]);}}
+  return p.join(' و');};
+ const pick=(n,forms)=>n===1?forms[0]:n===2?forms[1]:(n>=3&&n<=10)?forms[2]:forms[4];
+ const groups=[[1000000000,['مليار','ملياران','مليارات','ملياراً','مليار']],[1000000,['مليون','مليونان','ملايين','مليوناً','مليون']],[1000,['ألف','ألفان','آلاف','ألفاً','ألف']]];
+ let out='',rest=whole;
+ for(const g of groups){
+  const cnt=Math.floor(rest/g[0]);
+  if(cnt){
+   let phrase;
+   if(cnt===1)phrase=g[1][0];
+   else if(cnt===2)phrase=g[1][1];
+   else if(cnt>=3&&cnt<=10)phrase=g3(cnt)+' '+g[1][2];
+   else phrase=g3(cnt)+' '+g[1][4];
+   out+=(out?' و':'')+phrase;
+   rest%=g[0];
+  }
+ }
+ if(rest)out+=(out?' و':'')+g3(rest);
+ if(!out)out='صفر';
+ let txt;
+ if(whole===0)txt='صفر '+U[4];
+ else if(whole===1)txt=U[0]+' واحد';
+ else if(whole===2)txt=U[1];
+ else if(rest===0)txt=out+' '+U[4];
+ else{const lv=rest%100;
+  if(lv>=3&&lv<=10)txt=out+' '+U[2];
+  else if(lv>=11)txt=out+' '+U[3];
+  else txt=out+' '+U[4];}
+ if(frac){
+  let ft;
+  if(frac===1)ft=S[0]+' واحد';
+  else if(frac===2)ft=S[1];
+  else if(frac>=3&&frac<=10)ft=g3(frac)+' '+S[2];
+  else ft=g3(frac)+' '+S[3];
+  txt+=' و'+ft;
+ }
+ return txt;
+}
+window.hsTafqeet=hsTafqeet;
 function invoiceMarkup(s,paper){const st=db.settings;const cc=s.cid?db.customers.find(x=>x.id==s.cid):null;const vm=hsVatStored(s.vatTreatment),mixed=hsVatSavedSaleLines(s),txRaw=(mixed?mixed.some(l=>l.vatTreatment.kind!=='none'):vm?vm.kind!=='none':sTX(s))&&(TX()||Number(s.vat||0)>0),tx=txRaw&&hsInvTaxOn(),hideTax=txRaw&&!tx,rv=tx?(vm?(vm.rateBps||0)/10000:vrS(s)):0,th=paper==="th",L=HSL;const lines=s.lines.map((l,i)=>{const nl=Math.max(l.qty*l.price-(l.disc||0),0),p=l.posting;return `<tr><td>${i+1}</td>${th?"":`<td class="n" dir="ltr">${esc(String(l.code))}</td>`}<td><span translate="no" dir="auto">${esc(l.name)}</span>${mixed?hsVatRowLabel(l):''}${th?`<br><small dir="ltr">${esc(String(l.code))}</small>`:""}${l.ser&&!l.ns?`<br><small dir="ltr">S/N ${esc(l.ser)}${l.imei?" | IMEI "+esc(l.imei):""}</small>${l.w?`<br><small>${L("الضمان حتى ","Warranty until ")}${esc(l.w)}</small>`:""}`:""}</td><td class="n">${l.qty}</td><td class="n">${m(l.price)}</td>${th?"":`<td class="n">${m(l.disc||0)}</td>`}${tx&&!th?`<td class="n">${m(p?p.tax/100:nl*rv)}</td>`:""}<td class="n">${m(p?p.total/100:nl*(1+rv))}</td></tr>`}).join("");
 const due=s.total-paidOf(s);
 const html=`<div class="inv ${th?"th":"a4"}" dir="${document.documentElement.lang==='en'?'ltr':'rtl'}"><div class="ihd"><h2 translate="no">${esc(st.name)}</h2><div class="isub">${st.addr?esc(st.addr)+"<br>":""}${st.phone?L("هاتف: ","Tel: ")+esc(st.phone):""}${st.tax&&tx?"<br>"+L("الرقم الضريبي: ","Tax no.: ")+esc(st.tax):""}</div></div>
 <div class="ittl"><b>${tx?L("فاتورة ضريبية","Tax invoice"):L("فاتورة","Invoice")} #${s.no}</b><span>${new Date(s.date).toLocaleString(HSL("ar-EG","en-GB"))}</span></div>
 ${vm&&tx?`<p class="hs-vat-paper" data-hs-vat-print="${vm.kind}">${esc(hsVatLabel(vm))}</p>`:""}<div class="imeta"><div><small>${L("العميل","Customer")}</small>${s.cust?`<span translate="no" dir="auto">${esc(s.cust)}</span>`:L("عميل نقدي","Cash customer")}${s.phone?"<br>"+esc(s.phone):""}${cc&&cc.tax&&tx?"<br>"+L("الرقم الضريبي: ","Tax no.: ")+esc(cc.tax):""}${cc&&cc.addr?"<br>"+esc(cc.addr):""}</div><div><small>${L("طريقة الدفع","Payment")}</small>${esc(pmName(s))}${due>0.005?"<br>"+L("آجل","On credit"):""}</div></div>
 <table class="itb"><tr><th>#</th>${th?"":`<th>${L("الكود","Code")}</th>`}<th>${L("الصنف","Item")}</th><th class="n">${th?L("كمية","Qty"):L("الكمية","Qty")}</th><th class="n">${L("السعر","Price")}</th>${th?"":`<th class="n">${L("الخصم","Disc.")}</th>`}${tx&&!th?`<th class="n">${L("الضريبة","VAT")}</th>`:""}<th class="n">${L("الإجمالي","Total")}</th></tr>${lines}</table>
-<div class="itot">${hideTax?"":`<div><span>${tx?L("الإجمالي قبل الضريبة","Subtotal before VAT"):L("المجموع","Subtotal")}</span><span>${m(s.sub)}</span></div>`}${s.disc?`<div><span>${L("الخصم","Discount")}</span><span>${m(s.disc)}</span></div>`:""}${tx?`<div><span>${L("ضريبة القيمة المضافة","VAT")}${mixed?'':' ('+(Math.round(rv*10000)/100)+'%)'}</span><span>${m(s.vat)}</span></div>`:""}<div class="gr"><span>${L("الصافي المستحق","Total")}</span><span>${m(s.total)} ${esc(s.currency??st.cur)}</span></div>${due>0.005?`<div><span>${L("المدفوع","Paid")}</span><span>${m(paidOf(s))}</span></div><div class="due"><span>${L("المتبقي (آجل)","Balance (credit)")}</span><span>${m(due)}</span></div>`:""}</div>
+<div class="itot">${hideTax?"":`<div><span>${tx?L("الإجمالي قبل الضريبة","Subtotal before VAT"):L("المجموع","Subtotal")}</span><span>${m(s.sub)}</span></div>`}${s.disc?`<div><span>${L("الخصم","Discount")}</span><span>${m(s.disc)}</span></div>`:""}${tx?`<div><span>${L("ضريبة القيمة المضافة","VAT")}${mixed?'':' ('+(Math.round(rv*10000)/100)+'%)'}</span><span>${m(s.vat)}</span></div>`:""}<div class="gr"><span>${L("إجمالي الفاتورة","Invoice total")}</span><span>${m(s.total)} ${esc(s.currency??st.cur)}</span></div></div>
+<div dir="rtl" style="margin-top:8px;padding:7px 10px;border:1px dashed #cfd9e4;border-radius:6px;background:#f8fafc;font-weight:700;text-align:center;font-size:11.5px">${L("فقط ","Only ")}${esc(hsTafqeet(s.total, s.currency??st.cur))} ${L("لا غير","only")}</div>
 <div class="ifoot">${bcSVG("INV"+s.no,30)}<br>${L("شكراً لتعاملكم معنا","Thank you for your business")}</div></div>`;return window.hsDecorateInvoice?window.hsDecorateInvoice(html):html}
 let invoicePrintBusy=false;
 async function printInv(s){if(!s||invoicePrintBusy)return;invoicePrintBusy=true;const dest=document.getElementById("print");try{dest.innerHTML=invoiceMarkup(s,db.settings.paper);await invoiceAssets(dest);window.print()}finally{invoicePrintBusy=false}}
