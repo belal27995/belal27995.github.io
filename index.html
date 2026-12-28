@@ -8048,6 +8048,7 @@ try{repUI.card('مسير الرواتب','رواتب الشهر والخصوما
 window.hsPayrollSheet=async function(host){
  try{
   host.replaceChildren($('p','بحسب الشهر الحالي. التأخير محسوب من البصمات بعد المهلة، والإضافي بعد نهاية الشيفت، والحد القانوني مطبَّق على كل صف. تقدر تعدّل أي رقم في خانات التأخير والإضافي.','hr-meta'));
+  try{let pn=host;for(let i2=0;i2<4&&pn;i2++){pn.style.maxWidth='none';pn.style.width='100%';pn=pn.parentElement;}}catch(e){}
   let pen={graceMin:15,lateRate:0,overtimeRate:1.5};
   try{const raw=localStorage.getItem('hs_penalties_v1');if(raw)pen=Object.assign(pen,JSON.parse(raw));}catch(e){}
   try{const g=await api('settings-get',{kind:'penalties'});if(g&&g.ok&&g.body&&typeof g.body==='object')pen=Object.assign(pen,g.body);}catch(e){}
