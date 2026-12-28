@@ -8858,16 +8858,6 @@ window.hsFormExtraFields=function(list,record,inputs){
  try{
   const shift=inputs.shift=field(list,'الشفت','shift','',{choices:[['','بدون شفت']]});
   const annual=inputs.annualDays=field(list,'رصيد الإجازة السنوية (يوم)','annualDays','',{max:3,mode:'numeric'});
-  try{
-   const pb=document.createElement('button');pb.type='button';pb.textContent='طباعة الملف';
-   pb.style.cssText='margin:10px 8px 0 0;padding:9px 16px;border:1px solid #1d3557;background:#fff;color:#1d3557;border-radius:8px;font:inherit;cursor:pointer';
-   pb.onclick=function(){window.hsPrintEmployeeFile(record,inputs);};
-   list.appendChild(pb);
-   const rb=document.createElement('button');rb.type='button';rb.textContent='سند استلام راتب';
-   rb.style.cssText='margin:10px 0 0;padding:9px 16px;border:1px solid #1d3557;background:#fff;color:#1d3557;border-radius:8px;font:inherit;cursor:pointer';
-   rb.onclick=function(){window.hsPrintSalaryReceipt(record,inputs);};
-   list.appendChild(rb);
-  }catch{}
   const pf=[['contractStart','بداية العقد'],['contractEnd','نهاية العقد'],['nationalId','الرقم القومي / الهوية'],['birthDate','تاريخ الميلاد'],['phone','التليفون'],['nationality','الجنسية'],['bankAccount','الحساب البنكي']];
   for(const [k,l] of pf){inputs[k]=field(list,l,k,'',{});}
   window.__hsFormState={annualVersion:0,annualLoaded:false,profileVersion:0};
@@ -9126,8 +9116,10 @@ window.hsFormExtraSave=async function(recordId,record,inputs){
   });
   if(record){const row=$('div','','hr-actions');const invite=btn('إرسال رابط التفعيل',()=>void settle(invite,async()=>{if(!confirm('إرسال رابط التفعيل إلى '+record.email+'؟'))return; const x=await api('invite',{employee:record.id,revision:record.version,confirm:true});status(x?.ok?'تم قبول إرسال رابط التفعيل.':err(x));}));invite.disabled=record.state!=='active'||!!record.login_active;
    const disable=btn('إيقاف دخول البصمة',()=>void settle(disable,async()=>{if(!confirm('إيقاف تسجيل دخول الموظف ده؟ سجلات الحضور هتفضل محفوظة.'))return;const x=await api('disable',{employee:record.id});if(x?.ok)again();else status(err(x));}));
+   const printFile=btn('طباعة الملف',()=>{try{window.hsPrintEmployeeFile(record,inputs);}catch(e){}});
+   const printReceipt=btn('سند استلام راتب',()=>{try{window.hsPrintSalaryReceipt(record,inputs);}catch(e){}});
    const receipt=btn('سجل الحضور',()=>void settle(receipt,async()=>{const x=await api('attendance-report',{employee:record.id});if(!live()||!pane.isConnected)return;if(!x?.ok){status(err(x));return;}
-    const report=card('آخر التسجيلات');for(const r of x.receipts){const date=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short',timeZone:r.timezone}).format(r.at_ms);report.append($('p',(r.kind==='in'?'حضور':'انصراف')+' · '+date));}if(!x.receipts.length)report.append($('p','لسه مفيش تسجيلات.'));pane.querySelector('[data-report]')?.remove();report.dataset.report='';pane.append(report);}));row.append(invite,disable,receipt);row.classList.add('hr-actions-top');pane.prepend(row);
+    const report=card('آخر التسجيلات');for(const r of x.receipts){const date=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short',timeZone:r.timezone}).format(r.at_ms);report.append($('p',(r.kind==='in'?'حضور':'انصراف')+' · '+date));}if(!x.receipts.length)report.append($('p','لسه مفيش تسجيلات.'));pane.querySelector('[data-report]')?.remove();report.dataset.report='';pane.append(report);}));row.append(invite,disable,receipt,printFile,printReceipt);row.classList.add('hr-actions-top');pane.prepend(row);
   }
   if(record&&record.state!=='ended'){
    const work=card('الدوام والإجازات');
