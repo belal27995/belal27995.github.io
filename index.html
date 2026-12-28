@@ -8104,7 +8104,7 @@ window.hsPayrollSheet=async function(host){
   const tile=(l,v)=>{const t=$('div','','hr-next-stat');t.append($('span',l),$('b',v));return t;};
   tiles.append(tile('إجمالي الأساسي',money(tot.base)+' ج.م'),tile('البدلات',money(tot.all)+' ج.م'),tile('خصم الغياب',money(0)+' ج.م'),tile('أقساط السلف',money(tot.loan)+' ج.م'),tile('صافي المستحق',money(tot.base+tot.all-tot.loan)+' ج.م'));
   const wrap=$('div','','hr-next-table-wrap'), t=$('table','','hr-next-table');
-  const h=$('tr');['الموظف','القسم','الأساسي','البدلات','أيام بدون نوع','تأخير (دقيقة)','خصم التأخير','إضافي','خصم','خصم الغياب','قسط السلف','الصافي'].forEach(c=>h.append($('th',c)));t.append(h);
+  const h=$('tr');['الموظف','القسم','الأساسي','البدلات','أيام بدون نوع','تأخير (دقيقة)','خصم التأخير','إضافي','خصم','خصم الغياب','قسط السلف','مرحّل','الصافي'].forEach(c=>h.append($('th',c)));t.append(h);
   const tAbs=tiles.children[2], tNet=tiles.children[4];
   let tfAbs=null,tfNet=null,tfLate=null,tfOt=null,tfCarry=null;
   const recompute=function(){
