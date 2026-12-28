@@ -8323,6 +8323,7 @@ hours.append($('h3','الدوام'));
 hours.append(hoursNote);
 
 const hoursUI=pagesFor('hours');
+const penaltiesPage=hoursUI.page('لائحة الجزاءات');
 const workPage=hoursUI.page('مواعيد العمل');
 const shiftsPage=hoursUI.page('الشفتات');
 const shiftFormPage=hoursUI.page('إضافة شفت');
@@ -8351,6 +8352,52 @@ hoursUI.card('مواعيد العمل','أيام العمل والشفت الا�
 hoursUI.card('الشفتات','عرض وتعديل شفتات الشركة',()=>hoursUI.show(shiftsPage));
 hoursUI.card('إضافة شفت','اسم الشفت ووقت البداية والنهاية',()=>{resetShift();hoursUI.show(shiftFormPage);});
 hoursUI.card('الإجازات الرسمية','إجازات الشركة المسجلة',()=>hoursUI.show(holidaysPage));
+hoursUI.card('لائحة الجزاءات','مهلة التأخير والغياب وسعر الإضافي',()=>hoursUI.show(penaltiesPage));
+
+
+const penaltiesCard=$('section','','hr-card');
+penaltiesPage.body.append(penaltiesCard);
+window.hsPenalties=function(host){
+ try{
+  const KEY='hs_penalties_v1';
+  let cfg={graceMin:15,lateMode:'per_minute',lateRate:0,allowedAbsenceDays:1,unallowedAbsenceDays:1,overtimeRate:1.5,holidayOvertimeRate:2};
+  try{const raw=localStorage.getItem(KEY);if(raw)cfg=Object.assign(cfg,JSON.parse(raw));}catch(e){}
+  const cur=(window.__hsCurrency||'EGP');
+  const lawLine=cur==='SAR'
+   ?'نظام العمل السعودي (م 70): غرامة المخالفة الواحدة لا تزيد عن أجر 5 أيام، وإجمالي الخصم للغرامات لا يزيد عن أجر 5 أيام في الشهر.'
+   :'قانون العمل المصري 14 لسنة 2025 (م 114): إجمالي ما يُستقطع من الأجر لا يزيد عن 25% من الأجر الشهري.';
+  const capPct=cur==='SAR'?null:25;
+  const capDays=cur==='SAR'?5:null;
+  host.replaceChildren();
+  host.append($('p','إعدادات الشركة للجزاءات. القيم دي افتراضية وقابلة للتعديل، والحدود القانونية معروضة تحت كل بند.','hr-meta'));
+  const box=$('div','','hr-next-hours-body');
+  const mk=(label,key,type,note)=>{const l=document.createElement('label');l.className='hr-field';const sp=document.createElement('span');sp.textContent=label;const inp=document.createElement('input');inp.type=type;inp.value=String(cfg[key]);inp.dataset.k=key;if(type==='number'){inp.min='0';inp.step='0.5';}l.append(sp,inp);if(note){const n=document.createElement('small');n.className='hr-meta';n.textContent=note;l.append(n);}box.append(l);return inp;};
+  mk('مهلة التأخير (دقائق)','graceMin','number','التأخير قبل المهلة مش خصم.');
+  mk('خصم الدقيقة تأخير (ج.م)','lateRate','number','يُحسب بعد المهلة فقط.');
+  mk('أيام غياب مسموحة في الشهر','allowedAbsenceDays','number','لا تقل عن يوم.');
+  mk('أيام غياب غير مسموحة في الشهر','unallowedAbsenceDays','number','لا تقل عن يوم.');
+  mk('سعر الساعة الإضافية (معامل)','overtimeRate','number','1.5 يعني ساعة ونصف.');
+  mk('سعر الساعة في العطلة (معامل)','holidayOvertimeRate','number','2 يعني ضعف الساعة.');
+  const law=$('p',lawLine,'hr-meta');law.style.cssText='background:#eef4fb;border:1px solid #dbe7f5;border-radius:8px;padding:8px 10px;margin:8px 0';
+  const warn=$('p','','hr-meta');warn.hidden=true;warn.style.color='#b91c1c';
+  const save=document.createElement('button');save.type='button';save.textContent='حفظ اللائحة';
+  save.style.cssText='margin-top:10px;padding:9px 18px;border:0;background:#1d3557;color:#fff;border-radius:8px;font:inherit;cursor:pointer';
+  save.onclick=function(){
+   const next={};box.querySelectorAll('input[data-k]').forEach(function(i){next[i.dataset.k]=Number(i.value||0);});
+   if(next.allowedAbsenceDays<1)next.allowedAbsenceDays=1;
+   if(next.unallowedAbsenceDays<1)next.unallowedAbsenceDays=1;
+   if(next.graceMin<0)next.graceMin=0;
+   try{localStorage.setItem(KEY,JSON.stringify(next));}catch(e){}
+   Object.assign(cfg,next);
+   save.textContent='تم الحفظ على هذا الجهاز';
+   setTimeout(function(){save.textContent='حفظ اللائحة';},1800);
+  };
+  host.append(box,law,warn,save);
+  const note=$('p','محفوظ على هذا الجهاز لحد ما إعدادات الشركة تنتقل للسيرفر.','hr-meta');
+  host.append(note);
+ }catch(e){}
+};
+try{window.hsPenalties(penaltiesCard);}catch(e){}
 
 let hoursLoaded=false;
 const hoursState={work:{work_days:[0,1,2,3,4],default_shift:'',version:0},shifts:[],holidays:[]};
