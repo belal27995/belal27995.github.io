@@ -8040,6 +8040,73 @@ const attUI=pagesFor('basma');const attPage=attUI.page('تسجيل الحضور'
 const repUI=pagesFor('reports',repGrid),repPages=new Map();
 const repTitles={attendance:'ملخص الحضور',employees:'تقرير الموظفين',payroll:'تقرير الرواتب',leave:'تقرير الإجازات'};
 const repPage=key=>{if(!repPages.has(key)){const p=repUI.page(repTitles[key]||'تقرير');const out=$('div','','hr-next-report-out');p.body.append(out);repPages.set(key,{page:p,out:out});}return repPages.get(key);};
+
+const prPage=repUI.page('مسير الرواتب');
+const prOut=$('div','','hr-next-report-out');
+prPage.body.append(prOut);
+try{repUI.card('مسير الرواتب','رواتب الشهر والخصومات والصافي',()=>{repUI.show(prPage);void window.hsPayrollSheet(prOut);});}catch(e){}
+window.hsPayrollSheet=async function(host){
+ try{
+  host.replaceChildren($('p','بحسب الشهر الحالي. خصم الغياب = الراتب ÷ 30 لكل يوم. خصم التأخير بيتحسب من البصمات (قيد التنفيذ).','hr-meta'));
+  let pen={graceMin:15,lateRate:0};
+  try{const raw=localStorage.getItem('hs_penalties_v1');if(raw)pen=Object.assign(pen,JSON.parse(raw));}catch(e){}
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  const monthStart=new Date(y,m,1), monthEnd=new Date(y,m+1,0);
+  const pad=n=>String(n).padStart(2,'0');
+  const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const daysIn=new Date(y,m+1,0).getDate();
+  const label=now.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
+  const money=v=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const emp=data.employees.filter(e=>e.state!=='ended');
+  const rows=[];
+  for(const e of emp){
+   const base=Number(e.base_minor||e.baseMinor||0)/100, all=Number(e.allowances_minor||e.allowancesMinor||0)/100;
+   let untypedDays=0;
+   try{
+    const lv=await api('leave',{employee:e.id});
+    for(const r of ((lv&&lv.rows)||[])){
+     if(r.state!=='approved')continue;
+     if(r.kind&&String(r.kind).trim())continue;
+     const a=new Date(r.start_day), b=new Date(r.end_day);
+     const s0=Math.max(a,monthStart), e0=Math.min(b,monthEnd);
+     if(e0<s0)continue;
+     untypedDays+=Math.round((e0-s0)/86400000)+1;
+    }
+   }catch(e){}
+   const daily=base/30;
+   const absence=untypedDays*daily;
+   rows.push({name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,late:0,net:base+all-absence});
+  }
+  const tot=rows.reduce((a,r)=>({base:a.base+r.base,all:a.all+r.all,absence:a.absence+r.absence,net:a.net+r.net}),{base:0,all:0,absence:0,net:0});
+  const tiles=$('div','','hr-next-metrics');
+  const tile=(l,v)=>{const t=$('div','','hr-next-stat');t.append($('span',l),$('b',v));return t;};
+  tiles.append(tile('إجمالي الأساسي',money(tot.base)+' ج.م'),tile('البدلات',money(tot.all)+' ج.م'),tile('خصم الغياب',money(tot.absence)+' ج.م'),tile('صافي المستحق',money(tot.net)+' ج.م'));
+  const wrap=$('div','','hr-next-table-wrap'), t=$('table','','hr-next-table');
+  const h=$('tr');['الموظف','القسم','الأساسي','البدلات','أيام بدون أجر','خصم الغياب','الصافي'].forEach(c=>h.append($('th',c)));t.append(h);
+  for(const r of rows){const tr=$('tr');[r.name+(r.code?' · '+r.code:''),r.dept||'—',money(r.base),money(r.all),String(r.days),money(r.absence),money(r.net)].forEach(c=>tr.append($('td',c)));t.append(tr);}
+  const tr=$('tr');['الإجمالي','',money(tot.base),money(tot.all),'',money(tot.absence),money(tot.net)].forEach(c=>tr.append($('td',c)));t.append(tr);
+  wrap.append(t);
+  const printBtn=document.createElement('button');printBtn.type='button';printBtn.textContent='طباعة المسير';
+  printBtn.style.cssText='margin-top:10px;padding:9px 18px;border:0;background:#1d3557;color:#fff;border-radius:8px;font:inherit;cursor:pointer';
+  printBtn.onclick=function(){
+   try{
+    const LOGO=(function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.logo)return db.settings.logo;}catch(e){}try{return window.hsQuoteFallbackLogo?window.hsQuoteFallbackLogo():'';}catch(e){return '';}})();
+    let html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مسير الرواتب — '+label+'</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Tahoma,Arial,sans-serif;color:#1f2937}h2{text-align:center;margin:8px 0}.m{color:#6b7280;font-size:11px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border-bottom:1px solid #e5e7eb;padding:7px;font-size:12px;text-align:right}th{background:#f3f6fa}tfoot td{font-weight:800;background:#eef4fb}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1d3557;padding-bottom:8px}</style></head><body>';
+    html+='<div class="hd"><div class="m">'+label+' · '+rows.length+' موظف</div>'+(LOGO?'<img src="'+LOGO+'" style="max-height:46px;max-width:170px">':'<b>حساب وان</b>')+'</div>';
+    html+='<h2>مسير الرواتب — '+label+'</h2>';
+    html+='<table><thead><tr><th>الموظف</th><th>القسم</th><th>الأساسي</th><th>البدلات</th><th>أيام بدون أجر</th><th>خصم الغياب</th><th>الصافي</th></tr></thead><tbody>';
+    for(const r of rows)html+='<tr><td>'+r.name+'</td><td>'+(r.dept||'—')+'</td><td>'+money(r.base)+'</td><td>'+money(r.all)+'</td><td>'+r.days+'</td><td>'+money(r.absence)+'</td><td>'+money(r.net)+'</td></tr>';
+    html+='</tbody><tfoot><tr><td>الإجمالي</td><td></td><td>'+money(tot.base)+'</td><td>'+money(tot.all)+'</td><td></td><td>'+money(tot.absence)+'</td><td>'+money(tot.net)+'</td></tr></tfoot></table>';
+    html+='<p class="m">مسير رواتب — مسودة للمراجعة، لم يُرحّل قيد ولا يُصرف منه شيء إلا بموافقة صاحب العمل.</p></body></html>';
+    const f=document.createElement('iframe');f.style.position='fixed';f.style.right='-10000px';f.style.width='297mm';f.style.height='210mm';document.body.appendChild(f);
+    const doc=f.contentWindow.document;doc.open();doc.write(html);doc.close();
+    setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}setTimeout(function(){try{f.remove();}catch(e){}},60000);},400);
+   }catch(e){}
+  };
+  host.append(tiles,wrap,printBtn,$('p','الخصومات دي مسودة. الترحيل القيدي والصرف محتاجين موافقة صاحب العمل، ولسه مش مفعّلين.','hr-meta'));
+ }catch(e){host.replaceChildren($('p','تعذر تجهيز المسير.','hr-meta'));}
+};
+
 const repMoney=v=>new Intl.NumberFormat('ar-EG-u-nu-latn',{style:'currency',currency:cfg.currency||'EGP',currencyDisplay:'code'}).format((Number(v)||0)/100);
 const repBranch=id=>(data.branches.find(b=>b.id===id)||{}).name||'—';
 const repState=s=>s==='active'?'على رأس العمل':s==='leave'?'في إجازة':s==='ended'?'منتهي':'—';
