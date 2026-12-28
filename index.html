@@ -8566,7 +8566,8 @@ window.hsFormExtraFields=function(list,record,inputs){
   window.__hsFormState={annualVersion:0,annualLoaded:false};
   void (async()=>{
    try{
-    const one=async(a,b)=>{try{return await api(a,b);}catch(e){window.__hserr=(window.__hserr||'')+' '+a+':'+String(e&&e.message||e);return null;}};
+    const hc=async(a,b)=>{try{return await window.hsCloud.hrmV1Call(a,b);}catch(e){window.__hserr=(window.__hserr||'')+' '+a+':'+String(e&&e.message||e);return null;}};
+    const one=hc;
     const shifts=await one('shift-list');
     const rows=(shifts&&shifts.ok&&shifts.rows)||[];
     const sched=await one('schedule',record&&record.id?{employee:record.id}:undefined);
@@ -8584,13 +8585,13 @@ window.hsFormExtraFields=function(list,record,inputs){
     shift.value=pick;
     if(record&&record.id){
      let bal=null;
-     const a=await api('emp-annual-get',{employee:record.id});
+     const a=await hc('emp-annual-get',{employee:record.id});
      if(a&&a.ok){window.__hsFormState.annualVersion=a.version||0;if(a.annual_days!=null){annual.value=String(a.annual_days);bal=Number(a.annual_days);}}
      try{
       const yr=new Date().getFullYear();
       const pd=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||''));return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null;};
       let used=0,untyped=0;
-      const lv=await api('leave',{employee:record.id});
+      const lv=await hc('leave',{employee:record.id});
       for(const r of ((lv&&lv.rows)||[])){
        if(r.state!=='approved')continue;
        const s0=pd(r.start_day),e0=pd(r.end_day);if(s0==null||e0==null)continue;
@@ -8605,14 +8606,14 @@ window.hsFormExtraFields=function(list,record,inputs){
       if(holder.parentElement)holder.parentElement.insertBefore(note,holder.nextSibling);
      }catch{}
      try{
-      const pr=await api('emp-profile-get',{employee:record.id});
+      const pr=await hc('emp-profile-get',{employee:record.id});
       if(pr&&pr.ok&&pr.profile){window.__hsFormState.profileVersion=pr.profile.version||0;
        for(const [k] of pf){const v=pr.profile[k==='contractStart'?'contract_start':k==='contractEnd'?'contract_end':k==='nationalId'?'national_id':k==='birthDate'?'birth_date':k==='bankAccount'?'bank_account':k];
         if(v!=null&&inputs[k])inputs[k].value=String(v);}
       }
      }catch{}
      try{
-      const lv=await api('leave',{employee:record.id});
+      const lv=await hc('leave',{employee:record.id});
       const rows=(lv&&lv.ok&&lv.rows)||[];
       const yr=new Date().getFullYear();
       const d2=ms=>Math.floor(ms/86400000);
