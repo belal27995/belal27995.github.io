@@ -8635,7 +8635,7 @@ window.hsPrintEmployeeFile=function(record,inputs){
   const rec=record||{};
   const get=k=>v(k)||(rec[k]==null?'':String(rec[k]));
   const num=k=>{const t=String(get(k)).replace(/[^0-9.]/g,'');return t?Number(t):0;};
-  const cur=num('baseMinor')/100, all=num('allowancesMinor')/100;
+  const cur=num('baseMinor'), all=num('allowancesMinor');
   const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const row=(a,b)=>'<tr><th>'+esc(a)+'</th><td>'+esc(b||'—')+'</td></tr>';
