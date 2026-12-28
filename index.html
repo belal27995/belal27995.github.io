@@ -1393,7 +1393,7 @@ const s={...(quote?{quoteId:quote.record.id}:{}),date:new Date().toISOString(),c
 const key=typeof crypto.randomUUID==='function'?crypto.randomUUID():'';if(!key)return hsSaleWarn(hsSaleStatus({state:'offline'}));
 return hsSaleWait({key,currency:db.settings.cur,sale:s,quote:quote?JSON.stringify(quote.record):null});}
 (function(){if(document.getElementById("ipcss"))return;const c=document.createElement("style");c.id="ipcss";c.textContent=`.inv .ihd{text-align:center;margin-bottom:8px}.inv .ihd h2{font-size:22px;margin:0 0 3px;color:#022047}.inv .ihd .isub{font-size:12px;color:#4b5b70;line-height:1.7}.inv .ittl{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#022047;color:#fff!important;border-radius:8px;padding:8px 12px;margin:10px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.inv .ittl b{font-size:15px}.inv .ittl span{font-size:12px;opacity:.9}.inv .imeta{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;line-height:1.8;margin-bottom:8px}.inv .imeta>div{flex:1;border:1px solid #d5deea;border-radius:8px;padding:6px 10px}.inv .imeta small{color:#6a7b90;display:block;font-size:11px}.inv table.itb{width:100%;border-collapse:collapse;margin-top:4px}.inv table.itb th{background:#eaf1f9;color:#022047;font-size:12px;padding:6px;border-bottom:2px solid #022047;text-align:start;-webkit-print-color-adjust:exact;print-color-adjust:exact}.inv table.itb td{font-size:12.5px;padding:6px;border-bottom:1px solid #e3eaf3}.inv table.itb tr:nth-child(even) td{background:#f7fafd;-webkit-print-color-adjust:exact;print-color-adjust:exact}.inv table.itb .n{text-align:end;white-space:nowrap}.inv .itot{margin:10px 0 0 auto;width:62%;font-size:13px}.inv .itot div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dotted #cbd6e3}.inv .itot .gr{font-size:15px;font-weight:700;color:#022047;border-bottom:2px solid #022047;border-top:2px solid #022047;padding:6px 0;margin-top:4px}.inv .itot .due{color:#b3261e;font-weight:700}.inv table.itb th:nth-child(3),.inv table.itb td:nth-child(3){width:34%}.inv.th table.itb{table-layout:fixed}.inv.th table.itb th:nth-child(1),.inv.th table.itb td:nth-child(1){display:none}.inv.th table.itb th:nth-child(2),.inv.th table.itb td:nth-child(2){width:52%}.inv.th table.itb th:nth-child(3),.inv.th table.itb td:nth-child(3){width:10%}.inv.th table.itb th:nth-child(4),.inv.th table.itb td:nth-child(4){width:19%}.inv.th table.itb th:nth-child(5),.inv.th table.itb td:nth-child(5){width:19%}.inv.th table.itb td{font-size:10.5px}.inv.th table.itb th{font-size:9.5px;padding:6px 2px}#labpv{position:fixed;inset:0;background:rgba(2,10,30,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px}#labpv .pvc{background:#fff;border-radius:14px;padding:14px;max-width:94vw;max-height:88vh;overflow:auto;box-shadow:0 20px 50px rgba(2,32,71,.35)}.inv .ifoot{text-align:center;margin-top:12px;font-size:12px;color:#4b5b70}.inv.th .ittl{background:none;color:#000!important;border:1px dashed #000;padding:4px 6px}.inv.th .imeta{flex-direction:column;gap:4px}.inv.th .imeta>div{border:0;padding:0}.inv.th .itot{width:100%}.inv.th table.itb th{background:none;border-bottom:1px solid #000}.inv.th table.itb td{font-size:11.5px;padding:3px}.inv.th table.itb tr:nth-child(even) td{background:none}.inv.th .ihd h2{font-size:17px}`;document.head.appendChild(c)})();
-function invoiceMarkup(s,paper){const st=db.settings;const cc=s.cid?db.customers.find(x=>x.id==s.cid):null;const vm=hsVatStored(s.vatTreatment),mixed=hsVatSavedSaleLines(s),txRaw=mixed?mixed.some(l=>l.vatTreatment.kind!=='none'):vm?vm.kind!=='none':sTX(s),tx=txRaw&&hsInvTaxOn(),hideTax=txRaw&&!tx,rv=vm?(vm.rateBps||0)/10000:vrS(s),th=paper==="th",L=HSL;const lines=s.lines.map((l,i)=>{const nl=Math.max(l.qty*l.price-(l.disc||0),0),p=l.posting;return `<tr><td>${i+1}</td>${th?"":`<td class="n" dir="ltr">${esc(String(l.code))}</td>`}<td><span translate="no" dir="auto">${esc(l.name)}</span>${mixed?hsVatRowLabel(l):''}${th?`<br><small dir="ltr">${esc(String(l.code))}</small>`:""}${l.ser&&!l.ns?`<br><small dir="ltr">S/N ${esc(l.ser)}${l.imei?" | IMEI "+esc(l.imei):""}</small>${l.w?`<br><small>${L("الضمان حتى ","Warranty until ")}${esc(l.w)}</small>`:""}`:""}</td><td class="n">${l.qty}</td><td class="n">${m(l.price)}</td>${th?"":`<td class="n">${m(l.disc||0)}</td>`}${tx&&!th?`<td class="n">${m(p?p.tax/100:nl*rv)}</td>`:""}<td class="n">${m(p?p.total/100:nl*(1+rv))}</td></tr>`}).join("");
+function invoiceMarkup(s,paper){const st=db.settings;const cc=s.cid?db.customers.find(x=>x.id==s.cid):null;const vm=hsVatStored(s.vatTreatment),mixed=hsVatSavedSaleLines(s),txRaw=(mixed?mixed.some(l=>l.vatTreatment.kind!=='none'):vm?vm.kind!=='none':sTX(s))&&(TX()||Number(s.vat||0)>0),tx=txRaw&&hsInvTaxOn(),hideTax=txRaw&&!tx,rv=vm?(vm.rateBps||0)/10000:vrS(s),th=paper==="th",L=HSL;const lines=s.lines.map((l,i)=>{const nl=Math.max(l.qty*l.price-(l.disc||0),0),p=l.posting;return `<tr><td>${i+1}</td>${th?"":`<td class="n" dir="ltr">${esc(String(l.code))}</td>`}<td><span translate="no" dir="auto">${esc(l.name)}</span>${mixed?hsVatRowLabel(l):''}${th?`<br><small dir="ltr">${esc(String(l.code))}</small>`:""}${l.ser&&!l.ns?`<br><small dir="ltr">S/N ${esc(l.ser)}${l.imei?" | IMEI "+esc(l.imei):""}</small>${l.w?`<br><small>${L("الضمان حتى ","Warranty until ")}${esc(l.w)}</small>`:""}`:""}</td><td class="n">${l.qty}</td><td class="n">${m(l.price)}</td>${th?"":`<td class="n">${m(l.disc||0)}</td>`}${tx&&!th?`<td class="n">${m(p?p.tax/100:nl*rv)}</td>`:""}<td class="n">${m(p?p.total/100:nl*(1+rv))}</td></tr>`}).join("");
 const due=s.total-paidOf(s);
 const html=`<div class="inv ${th?"th":"a4"}" dir="${document.documentElement.lang==='en'?'ltr':'rtl'}"><div class="ihd"><h2 translate="no">${esc(st.name)}</h2><div class="isub">${st.addr?esc(st.addr)+"<br>":""}${st.phone?L("هاتف: ","Tel: ")+esc(st.phone):""}${st.tax&&tx?"<br>"+L("الرقم الضريبي: ","Tax no.: ")+esc(st.tax):""}</div></div>
 <div class="ittl"><b>${tx?L("فاتورة ضريبية","Tax invoice"):L("فاتورة","Invoice")} #${s.no}</b><span>${new Date(s.date).toLocaleString(HSL("ar-EG","en-GB"))}</span></div>
@@ -8255,7 +8255,9 @@ window.hsPayrollSheet=async function(host){
    };
    const HOLD=false;
    const DRY=false;
-   const loanBlock=totLoan>0;
+   const postedTag=function(tag){try{return (db.jrn||[]).some(function(x){return String(x.note||'').indexOf(tag)===0;});}catch(e){return false;}};
+   const loanUnposted=loans.some(function(L){return loanFor(L.id)>0&&!postedTag('صرف سلفة '+L.id);});
+   const loanBlock=loanUnposted;
    if(HOLD){btnA.disabled=true;btnP.disabled=true;btnA.style.opacity='.5';btnP.style.opacity='.5';btnA.style.cursor='not-allowed';btnP.style.cursor='not-allowed';}
    if(loanBlock){btnA.disabled=true;btnP.disabled=true;btnA.style.opacity='.5';btnP.style.opacity='.5';btnA.style.cursor='not-allowed';btnP.style.cursor='not-allowed';}
    if(readBlock){btnA.disabled=true;btnP.disabled=true;btnA.style.opacity='.5';btnP.style.opacity='.5';btnA.style.cursor='not-allowed';btnP.style.cursor='not-allowed';}
@@ -8798,10 +8800,14 @@ window.hsLoans=function(host){
    }catch(e){}
   };
   const cur=(window.__hsCurrency||'EGP');
+  const postedTag=function(tag){try{return (db.jrn||[]).some(function(x){return String(x.note||'').indexOf(tag)===0;});}catch(e){return false;}};
+  const ensureAcct=function(code,name,type){try{const coa=window.BASCOA?window.BASCOA():[];if(coa.some(function(a){return String(a[0])===code;}))return true;db.coax=db.coax||[];db.coax.push({code:code,name:name,type:type});try{save();}catch(e){}return true;}catch(e){return false;}};
+  const mkJ=function(dr,cr,amount,note){const mx=Math.max(0,...(db.jrn||[]).map(function(x){return parseInt(String(x.no||'').replace(/\D/g,''))||0;}));let jid=Date.now();while((db.jrn||[]).some(function(x){return String(x.id)===String(jid);}))jid++;return {id:jid,no:'JV-'+String(mx+1).padStart(4,'0'),date:new Date().toISOString().slice(0,10)+'T12:00:00',dr:dr,cr:cr,amount:Math.round(amount*100)/100,note:note};};
+  const postJ=function(items){try{if(!items.length)return false;const added=[];for(const it of items){db.jrn.push(it);added.push(it);}let ok=true;try{ok=(save()!==false);}catch(e){ok=false;}if(!ok){db.jrn=db.jrn.filter(function(x){return added.indexOf(x)<0;});return false;}return true;}catch(e){return false;}};
   let emps=[];
   try{if(typeof data!=='undefined'&&data&&Array.isArray(data.employees))emps=data.employees.filter(e=>e.state!=='ended');}catch(e){}
   host.replaceChildren();
-  host.append($('p','سلف الموظفين وأقساطها. القسط بيتخصم في مسير الرواتب كمسودة، ومفيش صرف نقدي أو ترحيل قيدي من هنا.','hr-meta'));
+  host.append($('p','سلف الموظفين وأقساطها. تسجيل السلفة بيرحّل صرفها: مدين 1160 سلف الموظفين / دائن حساب الخزنة أو البنك اللي تختاره، والقسط بيتخصم في مسير الرواتب.','hr-meta'));
   const law=cur==='SAR'
    ?'نظام العمل السعودي (م 70) بيحدد سقف غرامات الجزاءات، ومفيش نص بيحدد نسبة قسط السلفة. السقف المستخدم هنا سياسة شركة: إجمالي الخصم الشهري لا يزيد عن 25% من الأجر.'
    :'قانون العمل المصري 14 لسنة 2025 (م 114): إجمالي ما يُستقطع من الأجر لا يزيد عن 25% من الأجر الشهري، والسلفة والجزاءات بيتحسبوا مع بعض داخل السقف ده.';
@@ -8816,7 +8822,10 @@ window.hsLoans=function(host){
   const start=document.createElement('input');start.type='month';
   const nowD=new Date();start.value=nowD.getFullYear()+'-'+String(nowD.getMonth()+1).padStart(2,'0');
   const mkField=(label,el)=>{const l=document.createElement('label');l.className='hr-field';const sp=document.createElement('span');sp.textContent=label;l.append(sp,el);box.append(l);return el;};
-  mkField('الموظف',sel);mkField('مبلغ السلفة',amount);mkField('عدد الأقساط (شهور)',inst);mkField('أول شهر خصم',start);
+  const cash=document.createElement('select');cash.style.cssText='width:100%;min-height:44px;font:inherit';
+  const cashList=(function(){const out=[['1110','الصندوق (نقدية)'],['1120','البنك الرئيسي']];try{(db.banks||[]).forEach(function(b){if(b&&b.code)out.push([b.code,b.name||b.code]);});}catch(e){}try{(db.wallets||[]).forEach(function(w){if(w&&w.code)out.push([w.code,w.name||w.code]);});}catch(e){}return out;})();
+  cashList.forEach(function(c){const o=document.createElement('option');o.value=c[0];o.textContent=c[1];cash.append(o);});
+  mkField('الموظف',sel);mkField('مبلغ السلفة',amount);mkField('عدد الأقساط (شهور)',inst);mkField('أول شهر خصم',start);mkField('حساب الصرف (الخزنة أو البنك)',cash);
   const warn=$('p','','hr-meta');warn.hidden=true;warn.style.color='#b91c1c';
   const add=document.createElement('button');add.type='button';add.textContent='إضافة السلفة';
   add.style.cssText='margin-top:10px;padding:9px 18px;border:0;background:#1d3557;color:#fff;border-radius:8px;font:inherit;cursor:pointer';
@@ -8829,7 +8838,7 @@ window.hsLoans=function(host){
    tableBox.replaceChildren();
    if(!list.length){tableBox.append($('p','مفيش سلف مسجلة.','hr-meta'));return;}
    const t=document.createElement('table');t.className='hr-next-table';
-   const h=document.createElement('tr');['الموظف','المبلغ','الأقساط','القسط الشهري','أول شهر','المتبقي',''].forEach(c=>h.append($('th',c)));t.append(h);
+   const h=document.createElement('tr');['الموظف','المبلغ','الأقساط','القسط الشهري','أول شهر','المتبقي','الصرف',''].forEach(c=>h.append($('th',c)));t.append(h);
    let tA=0,tR=0;
    for(const L of list){
     const n=Math.max(1,Number(L.installments)||1),amt=Number(L.amount||0),per=amt/n;
@@ -8837,9 +8846,25 @@ window.hsLoans=function(host){
     const rem=Math.max(0,amt-per*k);tA+=amt;tR+=rem;
     const tr=document.createElement('tr');
     [L.name||'—',money(amt),String(n),money(per),L.start||'—',money(rem)].forEach(c=>tr.append($('td',c)));
+    const tdp=document.createElement('td');
+    if(postedTag('صرف سلفة '+L.id)){tdp.textContent='مرحّل';tdp.style.color='#166534';tdp.style.fontWeight='700';}
+    else{const b2=document.createElement('button');b2.type='button';b2.textContent='تسجيل الصرف';
+     b2.style.cssText='border:0;background:#1d3557;color:#fff;border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer';
+     b2.onclick=function(){ensureAcct('1160','سلف الموظفين','A');const ok=postJ([mkJ('1160',cash.value,Number(L.amount||0),'صرف سلفة '+L.id+' '+(L.name||''))]);if(ok){warn.hidden=true;}else{warn.textContent='ما اترحّلش قيد الصرف — راجع حالة الحفظ وحاول تاني.';warn.hidden=false;}render();};
+     tdp.append(b2);}
+    tr.append(tdp);
     const td=document.createElement('td');const del=document.createElement('button');del.type='button';del.textContent='حذف';
     del.style.cssText='border:0;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer';
-    del.onclick=function(){push(load().filter(function(x){return x.id!==L.id}));render();};
+    del.onclick=function(){
+     if(!confirm('حذف السلفة؟'))return;
+     if(postedTag('خصم أقساط سلف')&&!confirm('فيه اعتماد رواتب خصم أقساط سلف. الحذف مش هيعكس الخصم. تكمل؟'))return;
+     if(postedTag('صرف سلفة '+L.id)){
+      const orig=(db.jrn||[]).filter(function(x){return String(x.note||'').indexOf('صرف سلفة '+L.id)===0;})[0];
+      ensureAcct('1160','سلف الموظفين','A');
+      postJ([mkJ(orig?orig.cr:cash.value,'1160',Number(L.amount||0),'إلغاء سلفة '+L.id+' '+(L.name||''))]);
+     }
+     push(load().filter(function(x){return x.id!==L.id}));render();
+    };
     td.append(del);tr.append(td);t.append(tr);
    }
    const tr=document.createElement('tr');['الإجمالي','',money(tA),'',money(tR)].forEach(c=>tr.append($('td',c)));tr.append($('td',''));t.append(tr);
@@ -8854,8 +8879,12 @@ window.hsLoans=function(host){
    const e=emps.filter(x=>String(x.id)===String(id))[0]||{};
    const per=amt/n, base=Number(e.base_minor||0)/100;
    const list=load();
-   list.push({id:'ln'+Date.now()+Math.floor(Math.random()*1000),emp:String(id),name:e.name||'',amount:amt,installments:n,start:st});
+   const loan={id:'ln'+Date.now()+Math.floor(Math.random()*1000),emp:String(id),name:e.name||'',amount:amt,installments:n,start:st};
+   list.push(loan);
    push(list);
+   ensureAcct('1160','سلف الموظفين','A');
+   const posted=postJ([mkJ('1160',cash.value,amt,'صرف سلفة '+loan.id+' '+(loan.name||''))]);
+   if(!posted){warn.textContent='اتسجلت السلفة بس قيد الصرف ما اترحّلش — استخدم «تسجيل الصرف» في الجدول.';warn.hidden=false;}
    if(base>0&&per>base*0.25){warn.textContent='القسط ('+money(per)+') أكبر من 25% من الأساسي ('+money(base*0.25)+'). راجع السقف قبل الاعتماد.';warn.hidden=false;}
    amount.value='';render();
   };
