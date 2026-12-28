@@ -8095,6 +8095,8 @@ window.hsPayrollSheet=async function(host){
    }catch(e){}
    const daily=base/30;
    const absence=untypedDays*daily;
+   let nid='';
+   try{const pf=await api('emp-profile-get',{employee:e.id});if(pf&&pf.ok&&pf.body)nid=String(pf.body.national_id||pf.body.nationalId||'').trim();}catch(e){}
    let dh=8;try{const ws=(sched||[]).map(x=>(Number(x.ends_min)-Number(x.starts_min))/60).filter(h=>h>0);if(ws.length)dh=ws[0];}catch(e){}
    const hourly=base>0?base/30/dh:0;
     const lateAmt=Math.round(lateMoney*100)/100;
@@ -8102,7 +8104,7 @@ window.hsPayrollSheet=async function(host){
     const dayRate=Number(pen.overtimeRate||1.5), nightRate=Number(pen.nightOvertimeRate==null?(curC==='SAR'?dayRate:1.7):pen.nightOvertimeRate);
     const otAmt=Math.round(((otDayMin/60)*hourly*dayRate+(otNightMin/60)*hourly*nightRate)*100)/100;
     const capAmt=curC==='SAR'?Math.round((base/30*5)*100)/100:Math.round((base+all)*0.25*100)/100;
-    rows.push({id:e.id,name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,lateMin:lateMin,otMin:otMin,otNightMin:otNightMin,lateAmt:lateAmt,otAmt:otAmt,cap:capAmt,late:lateAmt,net:base+all});
+    rows.push({id:e.id,nationalId:nid,name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,lateMin:lateMin,otMin:otMin,otNightMin:otNightMin,lateAmt:lateAmt,otAmt:otAmt,cap:capAmt,late:lateAmt,net:base+all});
   }
   let loans=[];try{const raw=localStorage.getItem('hs_loans_v1');if(raw)loans=JSON.parse(raw)||[];}catch(e){}
   const monthKey=y+'-'+pad(m+1);
@@ -8146,8 +8148,9 @@ window.hsPayrollSheet=async function(host){
    const line=(k,v)=>'<tr><td>'+k+'</td><td style="text-align:left;font-variant-numeric:tabular-nums">'+v+'</td></tr>';
    let html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><title>سند راتب — '+r.name+'</title><style>@page{size:A4 portrait;margin:14mm}body{font-family:Cairo,Tahoma,Arial,sans-serif;color:#1f2937;margin:0}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1d3557;padding-bottom:8px}h2{text-align:center;margin:14px 0 6px}.m{color:#6b7280;font-size:11px}table{width:100%;border-collapse:collapse;margin-top:12px}td{border-bottom:1px solid #e5e7eb;padding:8px;font-size:13px}tfoot td{font-weight:800;background:#eef4fb;border-top:2px solid #1d3557}</style></head><body>';
    html+='<div class="hd"><div class="m">'+label+'</div>'+(LOGO?'<img src="'+LOGO+'" style="max-height:46px;max-width:170px">':'<b>'+company+'</b>')+'</div>';
-   html+='<h2>سند راتب — '+r.name+(r.code?' · '+r.code:'')+'</h2>';
+   html+='<h2>مسير راتب — '+r.name+(r.code?' · '+r.code:'')+'</h2>';
    html+='<p class="m">'+company+' · '+(r.dept||'—')+' · صدر في '+new Date().toLocaleDateString('ar-EG')+'</p>';
+   html+='<p class="m">الرقم القومي / الهوية: '+(r.nationalId?r.nationalId:'—')+'</p>';
    html+='<table><tbody>';
    html+=line('الراتب الأساسي',money(r.base));
    html+=line('البدلات',money(r.all));
@@ -8208,7 +8211,9 @@ window.hsPayrollSheet=async function(host){
     html+='<h2>مسير الرواتب — '+label+'</h2>';
     html+='<table><thead><tr><th>الموظف</th><th>القسم</th><th>الأساسي</th><th>البدلات</th><th>أيام بدون أجر</th><th>تأخير (دقيقة)</th><th>خصم التأخير</th><th>إضافي</th><th>خصم الغياب</th><th>قسط السلف</th><th>مرحّل</th><th>الصافي</th></tr></thead><tbody>';
     for(const r of rows)html+='<tr><td>'+r.name+'</td><td>'+(r.dept||'—')+'</td><td>'+money(r.base)+'</td><td>'+money(r.all)+'</td><td>'+r.days+'</td><td>'+(r.lateMin||0)+'</td><td>'+money(r.lateAmt||0)+'</td><td>'+money(r.otAmt||0)+'</td><td>'+money(r.deduct?r.absence:0)+'</td><td>'+money(r.loan)+'</td><td>'+money(r.carry||0)+'</td><td>'+money(r.base+r.all+Number(r.otAmt||0)-Math.min((r.deduct?r.absence:0)+Number(r.lateAmt||0)+r.loan,(r.cap>0?r.cap:1e12)))+'</td></tr>';
-    html+='</tbody><tfoot><tr><td>الإجمالي</td><td></td><td>'+money(tot.base)+'</td><td>'+money(tot.all)+'</td><td></td><td>'+money(rows.reduce(function(a,x){return a+(x.deduct?x.absence:0);},0))+'</td><td>'+money(tot.loan)+'</td><td>'+money(rows.reduce(function(a,x){return a+x.base+x.all-(x.deduct?x.absence:0)-x.loan;},0))+'</td></tr></tfoot></table>';
+    const sumF=function(f){return rows.reduce(function(a,x){return a+Number(f(x)||0);},0);};
+     const netRow=function(x){const a=x.deduct?x.absence:0;let ded=a+Number(x.lateAmt||0)+x.loan;if(x.cap>0&&ded>x.cap)ded=x.cap;return x.base+x.all+Number(x.otAmt||0)-ded;};
+     html+='</tbody><tfoot><tr><td>الإجمالي</td><td></td><td>'+money(tot.base)+'</td><td>'+money(tot.all)+'</td><td></td><td></td><td>'+money(sumF(function(x){return x.lateAmt;}))+'</td><td>'+money(sumF(function(x){return x.otAmt;}))+'</td><td>'+money(sumF(function(x){return x.deduct?x.absence:0;}))+'</td><td>'+money(tot.loan)+'</td><td>'+money(sumF(function(x){return x.carry||0;}))+'</td><td>'+money(rows.reduce(function(a,x){return a+netRow(x);},0))+'</td></tr></tfoot></table>';
     html+='<p class="m">مسير رواتب — مسودة للمراجعة، لم يُرحّل قيد ولا يُصرف منه شيء إلا بموافقة صاحب العمل.</p></body></html>';
     const f=document.createElement('iframe');f.style.position='fixed';f.style.right='-10000px';f.style.width='297mm';f.style.height='210mm';document.body.appendChild(f);
     const doc=f.contentWindow.document;doc.open();doc.write(html);doc.close();
@@ -9121,7 +9126,8 @@ window.hsPrintSalaryReceipt=function(record,inputs){
    +'<h3>بيانات الموظف</h3><table class="kv">'
    +'<tr><th>اسم الموظف</th><td>'+esc(rec.name)+'</td><th>الرقم الوظيفي</th><td>'+esc(rec.code||'')+'</td></tr>'
    +'<tr><th>المسمى الوظيفي</th><td>'+esc(get('jobTitle'))+'</td><th>القسم</th><td>'+esc(get('department'))+'</td></tr>'
-   +'<tr><th>الشهر المستحق</th><td>'+esc(mLabel)+'</td><th>طريقة الدفع</th><td>—</td></tr></table>'
+   +'<tr><th>الشهر المستحق</th><td>'+esc(mLabel)+'</td><th>طريقة الدفع</th><td>—</td></tr>'
+   +'<tr><th>الرقم القومي / الهوية</th><td colspan="3">'+esc(get('nationalId')||'—')+'</td></tr></table>'
    +'<h3>تفاصيل المستحقات</h3><table><tr><th>البيان</th><th>التفصيل</th><th>ملاحظات</th><th>المبلغ (ج.م)</th></tr>'
    +row('الراتب الأساسي','—','',money(base))
    +row('البدلات','—','',money(all))
