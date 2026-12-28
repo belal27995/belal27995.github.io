@@ -8390,6 +8390,14 @@ window.hsPayrollSheet=async function(host){
   const tile=(l,v)=>{const t=$('div','','hr-next-stat');t.append($('span',l),$('b',v));return t;};
   tiles.append(tile('إجمالي الأساسي',money(tot.base)+' ج.م'),tile('البدلات',money(tot.all)+' ج.م'),tile('خصم الغياب',money(0)+' ج.م'),tile('أقساط السلف',money(tot.loan)+' ج.م'),tile('صافي المستحق',money(rows.reduce(function(a,r){return a+hsSheetNet(r).net;},0))+' ج.م'));
   // ---- اعتماد وصرف الرواتب ----
+  const hsPayFlash=function(text){
+   try{
+    const b=document.createElement('div');b.id='hs-pay-flash';b.textContent=text;
+    b.style.cssText='margin:10px 0;padding:10px 12px;border:1px solid #86efac;background:#f0fdf4;color:#166534;border-radius:8px;font-weight:700';
+    const put=function(){const h=document.getElementById('hs-staff');if(!h)return false;if(!h.contains(b))h.prepend(b);return true;};
+    put();let n=0;const t=setInterval(function(){put();if(++n>24)clearInterval(t);},500);
+   }catch(e){}
+  };
   const hsPayPanel=function(){
    const box=$('div','','hr-next-metrics');box.style.marginTop='14px';
    const totNet=Math.round(rows.reduce(function(a,r){return a+hsSheetNet(r).net;},0)*100)/100;
@@ -8428,7 +8436,7 @@ window.hsPayrollSheet=async function(host){
      if(!ok){db.jrn=db.jrn.filter(function(x){return added.indexOf(x)<0;});st.textContent='ما اتحفظش — راجع حالة الحساب وحاول تاني.';return false;}
      st.textContent=label+' تم — '+items.length+' قيد.';
      try{window.__hsPayNote={month:hsSheetMonth,text:st.textContent};}catch(e){}
-     try{setTimeout(function(){try{repUI.show(prPage);void window.hsPayrollSheet(prOut);}catch(e){}},400);}catch(e){}
+     try{hsPayFlash(st.textContent);}catch(e){}
      return true;
     }catch(e){st.textContent='خطأ: '+e.message;return false;}
    };
