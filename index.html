@@ -8181,7 +8181,7 @@ window.hsPayrollSheet=async function(host){
   const tot=rows.reduce((a,r)=>({base:a.base+r.base,all:a.all+r.all,absence:a.absence+r.absence,loan:a.loan+r.loan,net:a.net+r.net}),{base:0,all:0,absence:0,loan:0,net:0});
   const tiles=$('div','','hr-next-metrics');
   const tile=(l,v)=>{const t=$('div','','hr-next-stat');t.append($('span',l),$('b',v));return t;};
-  tiles.append(tile('إجمالي الأساسي',money(tot.base)+' ج.م'),tile('البدلات',money(tot.all)+' ج.م'),tile('خصم الغياب',money(0)+' ج.م'),tile('أقساط السلف',money(tot.loan)+' ج.م'),tile('صافي المستحق',money(tot.base+tot.all-tot.loan)+' ج.م'));
+  tiles.append(tile('إجمالي الأساسي',money(tot.base)+' ج.م'),tile('البدلات',money(tot.all)+' ج.م'),tile('خصم الغياب',money(0)+' ج.م'),tile('أقساط السلف',money(tot.loan)+' ج.م'),tile('صافي المستحق',money(rows.reduce(function(a,r){return a+hsSheetNet(r).net;},0))+' ج.م'));
   // ---- اعتماد وصرف الرواتب ----
   const hsPayPanel=function(){
    const box=$('div','','hr-next-metrics');box.style.marginTop='14px';
