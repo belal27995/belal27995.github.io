@@ -8642,7 +8642,7 @@ window.hsLeaveMoney=function(host){
   sel.onchange=function(){
    calc();
   };
-  host.append(box,note,out);
+  host.append(box,out,note);
   host.append($('p','محسوبة على الشاشة، مفيش حفظ ولا ترحيل.','hr-meta'));
  }catch(e){host.replaceChildren($('p','تعذر تجهيز قيمة الإجازة.','hr-meta'));}
 };
