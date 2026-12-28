@@ -1,4 +1,44 @@
-<style id="hs-width-fix4">html body #main{width:auto!important;max-width:none!important}html body #hs-staff .hr-next-table-wrap{max-width:100%!important;overflow-x:auto!important}</style><style id="hs-width-fix3">#hs-staff article:has(.hr-next-table-wrap){max-width:none!important;width:auto!important}</style><style id="hs-width-fix2">#hs-staff article:has(.hr-next-table-wrap){max-width:none!important;width:auto!important}</style><style id="hs-width-fix">#hs-staff article:has(.hr-next-table-wrap){max-width:none!important}</style><!DOCTYPE html>
+<script id="hs-sheet-sync">
+ (function(){
+   try{
+      var wrap=function(){
+          var c=window.hsCloud;if(!c||typeof c.hrmV1Call!=='function'||c.__sheetSync)return false;
+          c.__sheetSync=true;var orig=c.hrmV1Call;
+          c.hrmV1Call=async function(a,b){
+               try{
+                     if(a==='settings-save'&&b&&b.kind==='payroll-sheet'&&(b.expected==null)){
+                            var v=0;try{var g=await orig.call(c,'settings-get',{kind:'payroll-sheet'});if(g&&g.ok)v=g.version||0;}catch(e){}
+                                   b=Object.assign({},b,{expected:v});
+                     }
+               }catch(e){}
+               return orig.call(c,a,b);
+          };
+          return true;
+      };
+      if(!wrap()){var t=setInterval(function(){if(wrap())clearInterval(t);},300);setTimeout(function(){clearInterval(t);},25000);}
+   }catch(e){}
+ })();
+</script><script id="hs-sheet-sync">
+ (function(){
+   try{
+      var wrap=function(){
+          var c=window.hsCloud;if(!c||typeof c.hrmV1Call!=='function'||c.__sheetSync)return false;
+          c.__sheetSync=true;var orig=c.hrmV1Call;
+          c.hrmV1Call=async function(a,b){
+               try{
+                     if(a==='settings-save'&&b&&b.kind==='payroll-sheet'&&(b.expected==null)){
+                            var v=0;try{var g=await orig.call(c,'settings-get',{kind:'payroll-sheet'});if(g&&g.ok)v=g.version||0;}catch(e){}
+                                   b=Object.assign({},b,{expected:v});
+                     }
+               }catch(e){}
+               return orig.call(c,a,b);
+          };
+          return true;
+      };
+      if(!wrap()){var t=setInterval(function(){if(wrap())clearInterval(t);},300);setTimeout(function(){clearInterval(t);},25000);}
+   }catch(e){}
+ })();
+ <<style id="hs-width-fix4">html body #main{width:auto!important;max-width:none!important}html body #hs-staff .hr-next-table-wrap{max-width:100%!important;overflow-x:auto!important}</style><style id="hs-width-fix3">#hs-staff article:has(.hr-next-table-wrap){max-width:none!important;width:auto!important}</style><style id="hs-width-fix2">#hs-staff article:has(.hr-next-table-wrap){max-width:none!important;width:auto!important}</style><style id="hs-width-fix">#hs-staff article:has(.hr-next-table-wrap){max-width:none!important}</style><!DOCTYPE html>
 <html lang="ar" dir="rtl" translate="no"><head><!-- hs-build-tag:r1 -->
 <script id="hs-build-check">
 (function(){
