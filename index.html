@@ -8177,7 +8177,6 @@ window.hsPayrollSheet=async function(host){
   const tiles=$('div','','hr-next-metrics');
   const tile=(l,v)=>{const t=$('div','','hr-next-stat');t.append($('span',l),$('b',v));return t;};
   tiles.append(tile('إجمالي الأساسي',money(tot.base)+' ج.م'),tile('البدلات',money(tot.all)+' ج.م'),tile('خصم الغياب',money(0)+' ج.م'),tile('أقساط السلف',money(tot.loan)+' ج.م'),tile('صافي المستحق',money(tot.base+tot.all-tot.loan)+' ج.م'));
-  try{host.append(hsPayPanel());}catch(e){}
   // ---- اعتماد وصرف الرواتب ----
   const hsPayPanel=function(){
    const box=$('div','','hr-next-metrics');box.style.marginTop='14px';
@@ -8241,6 +8240,7 @@ window.hsPayrollSheet=async function(host){
    box.append(title,p1,p2,lab,row,st);
    return box;
   };
+  try{host.append(hsPayPanel());}catch(e){}
   const wrap=$('div','','hr-next-table-wrap'), t=$('table','','hr-next-table');
   const h=$('tr');['الموظف','القسم','الأساسي','البدلات','أيام بدون نوع','تأخير (دقيقة)','خصم التأخير','إضافي','خصم','خصم الغياب','قسط السلف','مرحّل','الصافي','طباعة'].forEach(c=>h.append($('th',c)));t.append(h);
   const tAbs=tiles.children[2], tNet=tiles.children[4];
