@@ -8982,6 +8982,18 @@ window.hsArabicMoney=function(n){
   return txt+' فقط';
  }catch(e){return '';}
 };
+window.hsBranchName=function(v){
+ try{
+  const s=String(v||'').trim();
+  if(!s)return '';
+  let bs=[];
+  try{if(typeof data!=='undefined'&&data&&Array.isArray(data.branches))bs=data.branches;}catch(e){}
+  const m=bs.filter(function(b){return String(b.id)===s;})[0];
+  if(m&&m.name)return String(m.name);
+  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-/i.test(s))return '';
+  return s;
+ }catch(e){return '';}
+};
 window.hsPrintSalaryReceipt=function(record,inputs){
  try{
   const v=k=>{const el=inputs&&inputs[k];return el?String(el.value||'').trim():'';};
@@ -9011,7 +9023,7 @@ window.hsPrintSalaryReceipt=function(record,inputs){
    +'.sig{display:flex;gap:30px;margin-top:26px}.sig div{flex:1;text-align:center;font-size:10.5px}.sig .ln{border-top:1px solid #9ca3af;height:22px;margin-bottom:5px}'
    +'.ft{display:flex;justify-content:space-between;color:#9ca3af;font-size:9px;margin-top:14px;border-top:1px solid #e5e7eb;padding-top:6px}'
    +'</style></head><body>'
-   +'<div class="hd"><div><div class="brand" style="font-size:15px;color:#0b4f6c;font-weight:800;margin-bottom:2px">'+esc((function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.name)return String(db.settings.name);}catch(e){}return 'حساب وان';})())+'</div><div class="m">'+(rec.branch?esc(rec.branch)+'<br>':'')+'نظام حساب وان للمحاسبة والمخزون</div></div>'
+   +'<div class="hd"><div><div class="brand" style="font-size:15px;color:#0b4f6c;font-weight:800;margin-bottom:2px">'+esc((function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.name)return String(db.settings.name);}catch(e){}return 'حساب وان';})())+'</div><div class="m">'+(window.hsBranchName(rec.branch)?esc(window.hsBranchName(rec.branch))+'<br>':'')+'نظام حساب وان للمحاسبة والمخزون</div></div>'
    +'<div class="m" style="text-align:left">رقم السند: '+esc(no)+'<br>التاريخ: '+esc(now.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}))+'<br>الحالة: مسودة</div>'
    +'<div style="text-align:left">'+(LOGO?'<img src="'+LOGO+'" alt="" style="max-height:52px;max-width:190px;object-fit:contain">':'<div class="brand">حساب وان</div>')+'<div class="m">نظام حسابات ومخزون</div></div></div>'
    +'<h2>سند استلام راتب</h2><div class="sub">إقرار باستلام مستحقات شهر '+esc(mLabel)+'</div>'
@@ -9067,7 +9079,7 @@ window.hsPrintEmployeeFile=function(record,inputs){
   const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const CO=(function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.name)return String(db.settings.name);}catch(e){}return 'حساب وان';})();
-  const BR=String(rec.branch||'');
+  const BR=window.hsBranchName(rec.branch);
   const d=new Date();
   const stamp=d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
   const shEl=inputs&&inputs.shift;
