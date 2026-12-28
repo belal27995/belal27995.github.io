@@ -8075,30 +8075,8 @@ const prPage=repUI.page('مسير الرواتب');
 const prOut=$('div','','hr-next-report-out');
 prPage.body.append(prOut);
 try{repUI.card('مسير الرواتب','رواتب الشهر والخصومات والصافي',()=>{repUI.show(prPage);void window.hsPayrollSheet(prOut);});}catch(e){}
-window.hsPayrollSheet=async function(host){
- try{
-  host.replaceChildren($('p','بحسب الشهر الحالي. التأخير محسوب من البصمات بعد المهلة، والإضافي بعد نهاية الشيفت، والحد القانوني مطبَّق على كل صف. تقدر تعدّل أي رقم في خانات التأخير والإضافي.','hr-meta'));
-  try{let pn=host;for(let i2=0;i2<7&&pn;i2++){pn.style.maxWidth='none';pn.style.width='100%';pn=pn.parentElement;}}catch(e){}
-  let pen={graceMin:15,lateRate:0,overtimeRate:1.5};
-  try{const raw=localStorage.getItem('hs_penalties_v1');if(raw)pen=Object.assign(pen,JSON.parse(raw));}catch(e){}
-  try{const g=await api('settings-get',{kind:'penalties'});if(g&&g.ok&&g.body&&typeof g.body==='object')pen=Object.assign(pen,g.body);}catch(e){}
-  let shStart=600,shEnd=1080;
-  try{const sl=await api('shift-list');const arr=(sl&&(sl.shifts||sl.rows))||[];if(arr.length){if(Number.isFinite(arr[0].starts_min))shStart=arr[0].starts_min;if(Number.isFinite(arr[0].ends_min))shEnd=arr[0].ends_min;}}catch(e){}
-  const curC=(window.__hsCurrency||'EGP');
-  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
-  const monthStart=new Date(y,m,1), monthEnd=new Date(y,m+1,0);
-  const pad=n=>String(n).padStart(2,'0');
-  const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-  const daysIn=new Date(y,m+1,0).getDate();
-  const label=now.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
-  const hsSheetMonth=y+'-'+pad(m+1);
-  let savedSheet=null,hsSheetVer=0;
-  try{const rawO=localStorage.getItem('hs_payroll_sheet_v1');if(rawO){const o=JSON.parse(rawO);if(o&&o.month===hsSheetMonth)savedSheet=o;}}catch(e){}
-  try{const gs=await api('settings-get',{kind:'payroll-sheet'});if(gs&&gs.ok){hsSheetVer=gs.version||0;if(gs.body&&gs.body.month===hsSheetMonth)savedSheet=gs.body;}}catch(e){}
-  const money=v=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const emp=data.employees.filter(e=>e.state!=='ended');
-  const rows=[];
-  for(const e of emp){
+window.hsPayrollCalc=async function(e,ctx){
+  const pen=ctx.pen,monthStart=ctx.monthStart,monthEnd=ctx.monthEnd,fmt=ctx.fmt,curC=ctx.curC;
    const base=Number(e.base_minor||e.baseMinor||0)/100, all=Number(e.allowances_minor||e.allowancesMinor||0)/100;
    let untypedDays=0;
    try{
@@ -8139,7 +8117,34 @@ window.hsPayrollSheet=async function(host){
     const dayRate=Number(pen.overtimeRate||1.5), nightRate=Number(pen.nightOvertimeRate==null?(curC==='SAR'?dayRate:1.7):pen.nightOvertimeRate);
     const otAmt=Math.round(((otDayMin/60)*hourly*dayRate+(otNightMin/60)*hourly*nightRate)*100)/100;
     const capAmt=curC==='SAR'?Math.round((base/30*5)*100)/100:Math.round((base+all)*0.25*100)/100;
-    rows.push({id:e.id,nationalId:nid,name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,lateMin:lateMin,otMin:otMin,otNightMin:otNightMin,lateAmt:lateAmt,otAmt:otAmt,cap:capAmt,late:lateAmt,net:base+all});
+    return {id:e.id,nationalId:nid,name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,lateMin:lateMin,otMin:otMin,otNightMin:otNightMin,lateAmt:lateAmt,otAmt:otAmt,cap:capAmt,late:lateAmt,net:base+all};;
+};
+window.hsPayrollSheet=async function(host){
+ try{
+  host.replaceChildren($('p','بحسب الشهر الحالي. التأخير محسوب من البصمات بعد المهلة، والإضافي بعد نهاية الشيفت، والحد القانوني مطبَّق على كل صف. تقدر تعدّل أي رقم في خانات التأخير والإضافي.','hr-meta'));
+  try{let pn=host;for(let i2=0;i2<7&&pn;i2++){pn.style.maxWidth='none';pn.style.width='100%';pn=pn.parentElement;}}catch(e){}
+  let pen={graceMin:15,lateRate:0,overtimeRate:1.5};
+  try{const raw=localStorage.getItem('hs_penalties_v1');if(raw)pen=Object.assign(pen,JSON.parse(raw));}catch(e){}
+  try{const g=await api('settings-get',{kind:'penalties'});if(g&&g.ok&&g.body&&typeof g.body==='object')pen=Object.assign(pen,g.body);}catch(e){}
+  let shStart=600,shEnd=1080;
+  try{const sl=await api('shift-list');const arr=(sl&&(sl.shifts||sl.rows))||[];if(arr.length){if(Number.isFinite(arr[0].starts_min))shStart=arr[0].starts_min;if(Number.isFinite(arr[0].ends_min))shEnd=arr[0].ends_min;}}catch(e){}
+  const curC=(window.__hsCurrency||'EGP');
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  const monthStart=new Date(y,m,1), monthEnd=new Date(y,m+1,0);
+  const pad=n=>String(n).padStart(2,'0');
+  const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const daysIn=new Date(y,m+1,0).getDate();
+  const label=now.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
+  const hsSheetMonth=y+'-'+pad(m+1);
+  let savedSheet=null,hsSheetVer=0;
+  try{const rawO=localStorage.getItem('hs_payroll_sheet_v1');if(rawO){const o=JSON.parse(rawO);if(o&&o.month===hsSheetMonth)savedSheet=o;}}catch(e){}
+  try{const gs=await api('settings-get',{kind:'payroll-sheet'});if(gs&&gs.ok){hsSheetVer=gs.version||0;if(gs.body&&gs.body.month===hsSheetMonth)savedSheet=gs.body;}}catch(e){}
+  const money=v=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const emp=data.employees.filter(e=>e.state!=='ended');
+  const rows=[];
+  for(const e of emp){
+   let row=null;try{row=await window.hsPayrollCalc(e,{pen:pen,monthStart:monthStart,monthEnd:monthEnd,fmt:fmt,curC:curC});}catch(err){row=null;}
+   if(row)rows.push(row);
   }
   let loans=[];try{const raw=localStorage.getItem('hs_loans_v1');if(raw)loans=JSON.parse(raw)||[];}catch(e){}
   const monthKey=y+'-'+pad(m+1);
@@ -9136,21 +9141,35 @@ window.hsBranchName=function(v){
   return s;
  }catch(e){return '';}
 };
-window.hsPrintSalaryReceipt=function(record,inputs){
+window.hsPrintSalaryReceipt=async function(record,inputs){
  try{
   const v=k=>{const el=inputs&&inputs[k];return el?String(el.value||'').trim():'';};
   const rec=record||{};
   const get=k=>v(k)||(rec[k]==null?'':String(rec[k]));
   const num=k=>{const t=String(get(k)).replace(/[^0-9.]/g,'');return t?Number(t):0;};
   const snap=(function(){try{const raw=localStorage.getItem('hs_payroll_sheet_v1');if(!raw)return null;const o=JSON.parse(raw);const d=new Date();const mo=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(!o||o.month!==mo)return null;return (o.rows||[]).find(function(x){return String(x.id)===String(rec.id);})||null;}catch(e){return null;}})();
-  const base=snap?Number(snap.base||0):num('baseMinor'), all=snap?Number(snap.all||0):num('allowancesMinor'), gross=base+all;
-  const snapLate=snap?Number(snap.lateAmt||0):0, snapOt=snap?Number(snap.otAmt||0):0;
-  const snapAbsDays=snap?Number(snap.days||0):0;
-  const snapAbsApplied=snap?(snap.deduct?Number(snap.absence||0):0):0;
-  const snapLoan=snap?Number(snap.loan||0):0, snapCarry=snap?Number(snap.carry||0):0;
-  const snapNet=snap?Number(snap.net||0):gross;
+  let calc=null;
+  try{
+   if(rec&&rec.id&&typeof window.hsPayrollCalc==='function'){
+    const d2=new Date(),y2=d2.getFullYear(),m2=d2.getMonth();
+    const pad2=n=>String(n).padStart(2,'0');
+    const fmt2=dd=>dd.getFullYear()+'-'+pad2(dd.getMonth()+1)+'-'+pad2(dd.getDate());
+    let pen2={graceMin:15,lateRate:0,overtimeRate:1.5};
+    try{const rp=localStorage.getItem('hs_penalties_v1');if(rp)pen2=Object.assign(pen2,JSON.parse(rp));}catch(e){}
+    calc=await window.hsPayrollCalc({id:rec.id,name:rec.name,code:rec.code,department:get('department'),base_minor:Number(get('baseMinor')||0),allowances_minor:Number(get('allowancesMinor')||0)},{pen:pen2,monthStart:new Date(y2,m2,1),monthEnd:new Date(y2,m2+1,0),fmt:fmt2,curC:(window.__hsCurrency||'EGP')});
+   }
+  }catch(e){calc=null;}
+  const src=calc||snap;
+  const base=src?Number(src.base||0):num('baseMinor'), all=src?Number(src.all||0):num('allowancesMinor'), gross=base+all;
+  const snapLate=src?Number(src.lateAmt||0):0, snapOt=src?Number(src.otAmt||0):0;
+  const snapAbsDays=src?Number(src.days||0):0;
+  const snapAbsApplied=src?((snap&&snap.deduct)?Number(src.absence||0):0):0;
+  const snapLoan=src?Number(src.loan||0):0;
+  let ded0=snapAbsApplied+snapLate+snapLoan, snapCarry=0;
+  if(src&&Number(src.cap||0)>0&&ded0>Number(src.cap)){snapCarry=ded0-Number(src.cap);ded0=Number(src.cap);}
+  const snapNet=calc?(base+all+snapOt-ded0):(snap?Number(snap.net||0):gross);
   const sumLines=gross+snapOt-snapLate-snapAbsApplied-snapLoan;
-  if(snap&&Math.abs(sumLines-snapNet)>0.01){try{alert('تعذر إصدار السند: مجموع السطور '+money(sumLines)+' لا يساوي الصافي '+money(snapNet)+'. راجع مسير الرواتب أولاً.');}catch(e){}return;}
+  if(!calc&&snap&&Math.abs(sumLines-snapNet)>0.01){try{alert('تعذر إصدار السند: مجموع السطور '+money(sumLines)+' لا يساوي الصافي '+money(snapNet)+'. راجع مسير الرواتب أولاً.');}catch(e){}return;}
   const LOGO=(function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.logo)return db.settings.logo;}catch(e){}try{return window.hsQuoteFallbackLogo?window.hsQuoteFallbackLogo():'';}catch(e){return '';}})();
 
   const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -9186,8 +9205,8 @@ window.hsPrintSalaryReceipt=function(record,inputs){
    +row('الراتب الأساسي','—','',money(base))
    +row('البدلات','—','',money(all))
    +row('إجمالي المستحق','—','',money(gross))
-   +(snap?(row('إضافي','—','',money(snapOt))
-     +row('خصم التأخير','دقائق '+String(snap.lateMin||0),'مطبّق',money(snapLate))
+   +(src?(row('إضافي','—','',money(snapOt))
+     +row('خصم التأخير','دقائق '+String((src&&src.lateMin)||0),'مطبّق',money(snapLate))
      +row('خصم الغياب',String(snapAbsDays)+' يوم',(snapAbsDays>0&&snapAbsApplied===0?'غير مطبّق':'مطبّق'),money(snapAbsApplied))
      +row('قسط السلفة','—','',money(snapLoan))
      +row('إجمالي الخصومات','—','',money(snapLate+snapAbsApplied+snapLoan))
