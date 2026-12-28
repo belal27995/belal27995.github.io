@@ -9195,7 +9195,7 @@ window.hsFormExtraSave=async function(recordId,record,inputs){
   inputs.baseMinor=m('baseMinor','الراتب الأساسي','base_minor');inputs.allowancesMinor=m('allowancesMinor','البدلات الثابتة','allowances_minor');try{window.hsFormExtraFields(list,record,inputs);}catch(e){window.__xerr=String(e&&e.message||e);}
   let pending=null;const recordId=record?.id||crypto.randomUUID();
   submit(form,'حفظ الملف',async()=>{
-   const fields=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value.trim()]));
+   const BASE=['name','code','email','jobTitle','department','hiredOn','branch','state','baseMinor','allowancesMinor'];const fields={};BASE.forEach(function(k){if(inputs[k])fields[k]=String(inputs[k].value==null?'':inputs[k].value).trim();});
    fields.code=fields.code.toUpperCase();fields.email=fields.email.toLowerCase();fields.baseMinor=readMinor(fields.baseMinor);fields.allowancesMinor=readMinor(fields.allowancesMinor);
    if(!Number.isSafeInteger(fields.baseMinor)||!Number.isSafeInteger(fields.allowancesMinor)){status('راجع مبالغ الراتب والبدلات.');return;}
    try{delete fields.shift;delete fields.annualDays;}catch{}const fingerprint=JSON.stringify(fields);if(pending&&pending.fingerprint!==fingerprint){status('المحاولة السابقة ما اتأكدتش. أعدها بنفس البيانات أو افتح الملف من جديد.');return;}
