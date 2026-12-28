@@ -8091,10 +8091,13 @@ window.hsPayrollCalc=async function(e,ctx){
     }
    }catch(e){}
    let lateMin=0,otMin=0,otNightMin=0,lateMoney=0;
-   let sched=null;
-   try{const sc=await api('schedule',{employee:e.id});if(sc&&sc.ok&&Array.isArray(sc.rows)&&sc.rows.length)sched=sc.rows;}catch(e){}
+   let sched=null,readErr=[];
+   try{const sc=await api('schedule',{employee:e.id});
+    if(sc&&sc.ok&&Array.isArray(sc.rows)){if(sc.rows.length)sched=sc.rows;else readErr.push('default-shift');}
+    else readErr.push('schedule');
+   }catch(err){readErr.push('schedule');}
    const inNight=m=>{const nf=Number(pen.nightFrom==null?1140:pen.nightFrom),nt=Number(pen.nightTo==null?360:pen.nightTo);const mm=((m%1440)+1440)%1440;return nf>nt?(mm>=nf||mm<nt):(mm>=nf&&mm<nt);};
-   try{const att=await api('attendance-report',{employee:e.id});const rec=(att&&att.ok&&att.receipts)||[];
+   try{const att=await api('attendance-report',{employee:e.id});if(!(att&&att.ok&&Array.isArray(att.receipts)))readErr.push('attendance');const rec=(att&&att.ok&&att.receipts)||[];
     const TZ='Africa/Cairo';
     const dk=ts=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ts));}catch(err){return '';}};
     const mk=ts=>{try{const f=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ts));return Number(f.slice(0,2))*60+Number(f.slice(3,5));}catch(err){return -1;}};
@@ -8104,7 +8107,8 @@ window.hsPayrollCalc=async function(e,ctx){
     const fixedRate=Number(pen.lateRate||0);
     for(const k in dayMap){const c=dayMap[k];const w=winFor(k);const hrs=Math.max(1,(w.e-w.s)/60);const perMin=base/30/hrs/60;
      if(c.in!==null&&c.in>w.s){const l=c.in-w.s-Number(pen.graceMin||0);if(l>0){lateMin+=l;lateMoney+=l*(fixedRate>0?fixedRate:perMin);}}
-     if(c.in!==null&&c.out!==null&&c.out>w.e){otMin+=c.out-w.e;for(let m=w.e;m<c.out;m++){if(inNight(m))otNightMin++;}}}
+     const coverFrom=c.out!==null?(w.e+(c.in!==null&&c.in>w.s?Math.max(0,c.in-w.s-Number(pen.graceMin||0)):0)):null;
+     if(c.in!==null&&c.out!==null&&coverFrom!==null&&c.out>coverFrom){otMin+=c.out-coverFrom;for(let m=coverFrom;m<c.out;m++){if(inNight(m))otNightMin++;}}}
    }catch(e){}
    const daily=base/30;
    const absence=untypedDays*daily;
@@ -8117,7 +8121,7 @@ window.hsPayrollCalc=async function(e,ctx){
     const dayRate=Number(pen.overtimeRate||1.5), nightRate=Number(pen.nightOvertimeRate==null?(curC==='SAR'?dayRate:1.7):pen.nightOvertimeRate);
     const otAmt=Math.round(((otDayMin/60)*hourly*dayRate+(otNightMin/60)*hourly*nightRate)*100)/100;
     const capAmt=curC==='SAR'?Math.round((base/30*5)*100)/100:Math.round((base+all)*0.25*100)/100;
-    const out={id:e.id,nationalId:nid,name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,lateMin:lateMin,otMin:otMin,otNightMin:otNightMin,lateAmt:lateAmt,otAmt:otAmt,cap:capAmt,late:lateAmt,net:base+all};
+    const out={id:e.id,nationalId:nid,name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,lateMin:lateMin,otMin:otMin,otNightMin:otNightMin,readErr:readErr,incomplete:readErr.indexOf('schedule')>=0||readErr.indexOf('attendance')>=0,defaultShift:readErr.indexOf('default-shift')>=0,lateAmt:lateAmt,otAmt:otAmt,cap:capAmt,late:lateAmt,net:base+all};
     try{
      const rawOv=localStorage.getItem('hs_payroll_ovr_v1');
      if(rawOv){
@@ -8157,11 +8161,14 @@ window.hsPayrollSheet=async function(host){
   try{const gs=await api('settings-get',{kind:'payroll-sheet'});if(gs&&gs.ok){hsSheetVer=gs.version||0;if(gs.body&&gs.body.month===hsSheetMonth)savedSheet=gs.body;}}catch(e){}
   const money=v=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const emp=data.employees.filter(e=>e.state!=='ended');
-  const rows=[];
+  const rows=[],calcFail=[];
   for(const e of emp){
    let row=null;try{row=await window.hsPayrollCalc(e,{pen:pen,monthStart:monthStart,monthEnd:monthEnd,fmt:fmt,curC:curC});}catch(err){row=null;}
-   if(row)rows.push(row);
+   if(row)rows.push(row);else calcFail.push(String(e.name||e.code||e.id||''));
   }
+  const readBlock=calcFail.length>0||rows.some(function(r){return r.incomplete;});
+  const readNames=rows.filter(function(r){return r.incomplete;}).map(function(r){return r.name;}).concat(calcFail);
+  const defNames=rows.filter(function(r){return r.defaultShift;}).map(function(r){return r.name;});
   let loans=[];
   try{
    const lg=await api('settings-get',{kind:'loans'});
@@ -8228,6 +8235,7 @@ window.hsPayrollSheet=async function(host){
     return {id:jid,no:'JV-'+String(mx+1).padStart(4,'0'),date:new Date().toISOString().slice(0,10)+'T12:00:00',dr:dr,cr:cr,amount:Math.round(amount*100)/100,note:note};
    };
    btnA.onclick=function(){
+    if(readBlock){st.textContent='الاعتماد موقوف: قراءة الدوام أو البصمة فشلت.';return;}
     if(alreadyPosted('استحقاق رواتب '+label)){st.textContent='الاستحقاق معتمد بالفعل لهذا الشهر.';return;}
     ensureAcct('2160','رواتب مستحقة','L');ensureAcct('1160','سلف الموظفين','A');
     if(!confirm('اعتماد استحقاق رواتب '+label+' بمبلغ '+money(expTotal)+' ج.م؟'))return;
@@ -8236,6 +8244,7 @@ window.hsPayrollSheet=async function(host){
     if(post(items,'الاعتماد'))btnA.disabled=true;
    };
    btnP.onclick=function(){
+    if(readBlock){st.textContent='الصرف موقوف: قراءة الدوام أو البصمة فشلت.';return;}
     const cash=sel.value;
     if(alreadyPosted('صرف رواتب '+label)){st.textContent='الصرف مسجل بالفعل لهذا الشهر.';return;}
     if(!alreadyPosted('استحقاق رواتب '+label)){st.textContent='اعتمد الاستحقاق الأول، بعدين اصرف.';try{alert('اعتمد الاستحقاق الأول، بعدين اصرف.');}catch(e){}return;}
@@ -8248,10 +8257,13 @@ window.hsPayrollSheet=async function(host){
    const loanBlock=totLoan>0;
    if(HOLD){btnA.disabled=true;btnP.disabled=true;btnA.style.opacity='.5';btnP.style.opacity='.5';btnA.style.cursor='not-allowed';btnP.style.cursor='not-allowed';}
    if(loanBlock){btnA.disabled=true;btnP.disabled=true;btnA.style.opacity='.5';btnP.style.opacity='.5';btnA.style.cursor='not-allowed';btnP.style.cursor='not-allowed';}
+   if(readBlock){btnA.disabled=true;btnP.disabled=true;btnA.style.opacity='.5';btnP.style.opacity='.5';btnA.style.cursor='not-allowed';btnP.style.cursor='not-allowed';}
    row.append(btnA,btnP);
    box.append(title,p1,p2,lab,row,st);
    if(HOLD){const note=$('p','معاينة فقط — الاعتماد والصرف موقوفان لحد ما تتطابق الأرقام.','hr-meta');box.append(note);}
    if(loanBlock){const note2=$('p','الاعتماد موقوف: فيه أقساط سلف هذا الشهر بمبلغ '+money(totLoan)+' ج.م. لازم تتسجل السلفة كصرف (مدين 1160 سلف الموظفين / دائن الخزنة أو البنك) قبل خصم الأقساط، وإلا رصيد السلف هيبقى سالب.','hr-meta');note2.style.color='#b45309';box.append(note2);}
+   if(readBlock){const n3=$('p','الاعتماد موقوف: تعذر قراءة الدوام أو البصمة لـ '+readNames.join('، ')+'. مش بنحسب تأخير أو إضافي بصفر من غير قراءة سليمة — حمّل الورقة تاني قبل الاعتماد.','hr-meta');n3.style.color='#b91c1c';box.append(n3);}
+   if(defNames.length){const n4=$('p','الشفت الافتراضي للشركة مطبّق على: '+defNames.join('، ')+' — مفيش شفت شخصي مسجّل لهم.','hr-meta');n4.style.color='#b45309';box.append(n4);}
    return box;
   };
   try{host.append(hsPayPanel());}catch(e){}
