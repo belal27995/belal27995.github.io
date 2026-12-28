@@ -1,4 +1,4 @@
-<style id="hs-width-fix4">html body #main{width:auto!important;max-width:none!important}html body #hs-staff .hr-next-table-wrap{max-width:100%!important;overflow-x:auto!important}</style><style id="hs-width-fix3">#hs-staff article:has(.hr-next-table-wrap){max-width:none!important;width:auto!important}</style><style id="hs-width-fix2">#hs-staff article:has(.hr-next-table-wrap){max-width:none!important;width:auto!important}</style><style id="hs-width-fix">#hs-staff article:has(.hr-next-table-wrap){max-width:none!important}</style><!DOCTYPE html>
+<style id="hs-width-fix4">html body #main{width:auto!important;max-width:none!important}html body #hs-staff .hr-next-table-wrap{max-width:100%!important;overflow-x:auto!important}</style><style id="hs-print-cairo">@media print{#print,#print *{font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif!important}}</style><style id="hs-width-fix3">#hs-staff article:has(.hr-next-table-wrap){max-width:none!important;width:auto!important}</style><style id="hs-width-fix2">#hs-staff article:has(.hr-next-table-wrap){max-width:none!important;width:auto!important}</style><style id="hs-width-fix">#hs-staff article:has(.hr-next-table-wrap){max-width:none!important}</style><!DOCTYPE html>
 <html lang="ar" dir="rtl" translate="no"><head><!-- hs-build-tag:r1 -->
 <script id="hs-build-check">
 (function(){
@@ -8117,7 +8117,23 @@ window.hsPayrollCalc=async function(e,ctx){
     const dayRate=Number(pen.overtimeRate||1.5), nightRate=Number(pen.nightOvertimeRate==null?(curC==='SAR'?dayRate:1.7):pen.nightOvertimeRate);
     const otAmt=Math.round(((otDayMin/60)*hourly*dayRate+(otNightMin/60)*hourly*nightRate)*100)/100;
     const capAmt=curC==='SAR'?Math.round((base/30*5)*100)/100:Math.round((base+all)*0.25*100)/100;
-    return {id:e.id,nationalId:nid,name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,lateMin:lateMin,otMin:otMin,otNightMin:otNightMin,lateAmt:lateAmt,otAmt:otAmt,cap:capAmt,late:lateAmt,net:base+all};;
+    const out={id:e.id,nationalId:nid,name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,lateMin:lateMin,otMin:otMin,otNightMin:otNightMin,lateAmt:lateAmt,otAmt:otAmt,cap:capAmt,late:lateAmt,net:base+all};
+    try{
+     const rawOv=localStorage.getItem('hs_payroll_ovr_v1');
+     if(rawOv){
+      const o=JSON.parse(rawOv);
+      const mk2=monthStart.getFullYear()+'-'+String(monthStart.getMonth()+1).padStart(2,'0');
+      if(o&&o.month===mk2&&o.byEmp){
+       const ov=o.byEmp[String(e.id)];
+       if(ov){
+        if(ov.late){out.lateAmt=Number(ov.lateAmt)||0;out.manualLate=true;}
+        if(ov.ot){out.otAmt=Number(ov.otAmt)||0;out.manualOt=true;}
+        if(ov.deduct){out.deduct=true;out.manualDeduct=true;}
+       }
+      }
+     }
+    }catch(err){}
+    return out;;
 };
 window.hsPayrollSheet=async function(host){
  try{
@@ -9164,7 +9180,7 @@ window.hsPrintSalaryReceipt=async function(record,inputs){
   const base=src?Number(src.base||0):num('baseMinor'), all=src?Number(src.all||0):num('allowancesMinor'), gross=base+all;
   const snapLate=src?Number(src.lateAmt||0):0, snapOt=src?Number(src.otAmt||0):0;
   const snapAbsDays=src?Number(src.days||0):0;
-  const snapAbsApplied=src?((snap&&snap.deduct)?Number(src.absence||0):0):0;
+  const snapAbsApplied=src?(src.deduct?Number(src.absence||0):0):0;
   const snapLoan=src?Number(src.loan||0):0;
   let ded0=snapAbsApplied+snapLate+snapLoan, snapCarry=0;
   if(src&&Number(src.cap||0)>0&&ded0>Number(src.cap)){snapCarry=ded0-Number(src.cap);ded0=Number(src.cap);}
