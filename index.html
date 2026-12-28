@@ -8341,6 +8341,7 @@ window.hsPayrollCalc=async function(e,ctx){
 window.hsPayrollSheet=async function(host){
  try{
   host.replaceChildren($('p','بحسب الشهر الحالي. التأخير محسوب من البصمات بعد المهلة، والإضافي بعد نهاية الشيفت، والحد القانوني مطبَّق على كل صف. تقدر تعدّل أي رقم في خانات التأخير والإضافي.','hr-meta'));
+  const hsLoadNote=$('p','بنحسب الرواتب والبصمات… بنجهّز الاعتماد والصرف.','hr-meta');hsLoadNote.id='hs-pay-loading';host.append(hsLoadNote);
   try{let pn=host;for(let i2=0;i2<7&&pn;i2++){pn.style.maxWidth='none';pn.style.width='100%';pn=pn.parentElement;}}catch(e){}
   let pen={graceMin:15,lateRate:0,overtimeRate:1.5};
   try{const raw=localStorage.getItem('hs_penalties_v1');if(raw)pen=Object.assign(pen,JSON.parse(raw));}catch(e){}
@@ -8406,6 +8407,7 @@ window.hsPayrollSheet=async function(host){
    const btnP=document.createElement('button');btnP.type='button';btnP.textContent='صرف الرواتب';
    [btnA,btnP].forEach(function(b){b.style.cssText='padding:9px 14px;border:1px solid #1d3557;background:#1d3557;color:#fff;border-radius:8px;font:inherit;cursor:pointer';});
    const st=$('p','','hr-meta');st.id='hs-pay-status';
+   try{const _pn=window.__hsPayNote;if(_pn&&_pn.month===hsSheetMonth&&_pn.text)st.textContent=_pn.text;}catch(e){}
    const ensureAcct=function(code,name,type){
     try{
      const coa=window.BASCOA?window.BASCOA():[];
@@ -8425,6 +8427,8 @@ window.hsPayrollSheet=async function(host){
      let ok=true;try{ok=(save()!==false);}catch(e){ok=false;}
      if(!ok){db.jrn=db.jrn.filter(function(x){return added.indexOf(x)<0;});st.textContent='ما اتحفظش — راجع حالة الحساب وحاول تاني.';return false;}
      st.textContent=label+' تم — '+items.length+' قيد.';
+     try{window.__hsPayNote={month:hsSheetMonth,text:st.textContent};}catch(e){}
+     try{setTimeout(function(){try{repUI.show(prPage);void window.hsPayrollSheet(prOut);}catch(e){}},400);}catch(e){}
      return true;
     }catch(e){st.textContent='خطأ: '+e.message;return false;}
    };
@@ -8467,6 +8471,7 @@ window.hsPayrollSheet=async function(host){
    if(defNames.length){const n4=$('p','الشفت الافتراضي للشركة مطبّق على: '+defNames.join('، ')+' — مفيش شفت شخصي مسجّل لهم.','hr-meta');n4.style.color='#b45309';box.append(n4);}
    return box;
   };
+  try{const _ln=document.getElementById('hs-pay-loading');if(_ln)_ln.remove();}catch(e){}
   try{host.append(hsPayPanel());}catch(e){}
   const wrap=$('div','','hr-next-table-wrap'), t=$('table','','hr-next-table');
   const h=$('tr');['الموظف','القسم','الأساسي','البدلات','أيام بدون نوع','تأخير (دقيقة)','خصم التأخير','إضافي','خصم','خصم الغياب','قسط السلف','مرحّل','الصافي','طباعة'].forEach(c=>h.append($('th',c)));t.append(h);
