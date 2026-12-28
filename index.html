@@ -8455,6 +8455,7 @@ window.hsPenalties=function(host){
  try{
   const KEY='hs_penalties_v1';
   let cfg={graceMin:15,lateMode:'per_minute',lateRate:0,allowedAbsenceDays:1,unallowedAbsenceDays:1,overtimeRate:1.5,holidayOvertimeRate:2};
+  let penVer=0;
   try{const raw=localStorage.getItem(KEY);if(raw)cfg=Object.assign(cfg,JSON.parse(raw));}catch(e){}
   const cur=(window.__hsCurrency||'EGP');
   const lawLine=cur==='SAR'
@@ -8483,12 +8484,26 @@ window.hsPenalties=function(host){
    if(next.graceMin<0)next.graceMin=0;
    try{localStorage.setItem(KEY,JSON.stringify(next));}catch(e){}
    Object.assign(cfg,next);
-   save.textContent='تم الحفظ على هذا الجهاز';
-   setTimeout(function(){save.textContent='حفظ اللائحة';},1800);
+   save.textContent='جاري الحفظ…';
+   (async function(){
+    try{
+     const r=await api('settings-save',{kind:'penalties',expected:penVer,body:next});
+     if(r&&r.ok){penVer=r.version||penVer;save.textContent='تم الحفظ على السيرفر';}
+     else if(r&&r.http===409){save.textContent='فيه تعديل أحدث — افتح اللائحة تاني';}
+     else {save.textContent='اتحفظ على الجهاز بس — السيرفر ما ردّش';}
+    }catch(e){save.textContent='اتحفظ على الجهاز بس — مفيش اتصال';}
+    setTimeout(function(){save.textContent='حفظ اللائحة';},2200);
+   })();
   };
   host.append(box,law,warn,save);
-  const note=$('p','محفوظ على هذا الجهاز لحد ما إعدادات الشركة تنتقل للسيرفر.','hr-meta');
+  const note=$('p','محفوظة على سيرفر الشركة، ونسخة على الجهاز للعمل بدون اتصال.','hr-meta');
   host.append(note);
+  void (async()=>{
+   try{
+    const g=await api('settings-get',{kind:'penalties'});
+    if(g&&g.ok){penVer=g.version||0;if(g.body&&typeof g.body==='object'){Object.assign(cfg,g.body);box.querySelectorAll('input[data-k]').forEach(function(i){if(cfg[i.dataset.k]!=null)i.value=String(cfg[i.dataset.k]);});}}
+   }catch(e){}
+  })();
  }catch(e){}
 };
 try{window.hsPenalties(penaltiesCard);}catch(e){}
@@ -8504,6 +8519,23 @@ window.hsLoans=function(host){
   const KEY='hs_loans_v1';
   const load=()=>{try{const raw=localStorage.getItem(KEY);const v=raw?JSON.parse(raw):[];return Array.isArray(v)?v:[];}catch(e){return [];}};
   const save=v=>{try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}};
+  let loanVer=0;
+  const push=function(list){
+   save(list);
+   (async function(){
+    try{
+     const r=await api('settings-save',{kind:'loans',expected:loanVer,body:{list:list}});
+     if(r&&r.ok)loanVer=r.version||loanVer;
+     else if(r&&r.http===409){const g=await api('settings-get',{kind:'loans'});if(g&&g.ok){loanVer=g.version||0;const l=(g.body&&Array.isArray(g.body.list))?g.body.list:[];save(l);render();}}
+    }catch(e){}
+   })();
+  };
+  const sync=async function(){
+   try{
+    const g=await api('settings-get',{kind:'loans'});
+    if(g&&g.ok){loanVer=g.version||0;const l=(g.body&&Array.isArray(g.body.list))?g.body.list:[];if(l.length||!load().length){save(l);render();}}
+   }catch(e){}
+  };
   const cur=(window.__hsCurrency||'EGP');
   let emps=[];
   try{if(typeof data!=='undefined'&&data&&Array.isArray(data.employees))emps=data.employees.filter(e=>e.state!=='ended');}catch(e){}
@@ -8546,7 +8578,7 @@ window.hsLoans=function(host){
     [L.name||'—',money(amt),String(n),money(per),L.start||'—',money(rem)].forEach(c=>tr.append($('td',c)));
     const td=document.createElement('td');const del=document.createElement('button');del.type='button';del.textContent='حذف';
     del.style.cssText='border:0;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer';
-    del.onclick=function(){save(load().filter(x=>x.id!==L.id));render();};
+    del.onclick=function(){push(load().filter(function(x){return x.id!==L.id}));render();};
     td.append(del);tr.append(td);t.append(tr);
    }
    const tr=document.createElement('tr');['الإجمالي','',money(tA),'',money(tR)].forEach(c=>tr.append($('td',c)));tr.append($('td',''));t.append(tr);
@@ -8562,13 +8594,14 @@ window.hsLoans=function(host){
    const per=amt/n, base=Number(e.base_minor||0)/100;
    const list=load();
    list.push({id:'ln'+Date.now()+Math.floor(Math.random()*1000),emp:String(id),name:e.name||'',amount:amt,installments:n,start:st});
-   save(list);
+   push(list);
    if(base>0&&per>base*0.25){warn.textContent='القسط ('+money(per)+') أكبر من 25% من الأساسي ('+money(base*0.25)+'). راجع السقف قبل الاعتماد.';warn.hidden=false;}
    amount.value='';render();
   };
   host.append(box,warn,add,tableBox);
   render();
-  host.append($('p','محفوظة على هذا الجهاز لحد ما السلف تنتقل للسيرفر.','hr-meta'));
+  host.append($('p','محفوظة على سيرفر الشركة، ونسخة على الجهاز للعمل بدون اتصال.','hr-meta'));
+  void sync();
  }catch(e){host.replaceChildren($('p','تعذر تحميل السلف.','hr-meta'));}
 };
 if(loansCard){try{window.hsLoans(loansCard);}catch(e){}}
