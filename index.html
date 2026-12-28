@@ -1451,8 +1451,8 @@ function invoiceMarkup(s,paper){
   txRaw=(mixed?mixed.some(l=>l.vatTreatment.kind!=='none'):vm?vm.kind!=='none':sTX(s))&&(TX()||Number(s.vat||0)>0),
   tx=txRaw&&hsInvTaxOn(),hideTax=txRaw&&!tx,
   rv=tx?(vm?(vm.rateBps||0)/10000:vrS(s)):0,th=paper==="th",L=HSL;
- const NAV='#0b2a4a',BLU='#01ACE9',GREY='#eaf4fb';
- const STYLE='<style>.hsinv th{background:#0b2a4a!important;color:#fff!important;font-size:inherit!important;border-color:#d7e6f3!important}.hsinv td{font-size:inherit!important}.hsinv table.hsit th,.hsinv table.hsit td{text-align:center!important}</style>';
+ const NAV='#0b2a4a',BLU='#01ACE9',GREY='#eaf4fb',TINT='#dff1fc';
+ const STYLE='<style>.hsinv th{background:#dff1fc!important;color:#0b2a4a!important;font-size:inherit!important;border-color:#d7e6f3!important}.hsinv td{font-size:inherit!important}.hsinv table.hsit th,.hsinv table.hsit td{text-align:center!important}.hsinv{border:0!important;border-radius:0!important;box-shadow:none!important}</style>';
  const cur=s.currency??st.cur,paid=paidOf(s),total=+s.total||0,due=Math.round((total-paid)*100)/100;
  const gross=s.lines.reduce((a,l)=>a+(+l.qty||0)*(+l.price||0),0);
  const ldisc=s.lines.reduce((a,l)=>a+(+l.disc||0),0);
@@ -1486,7 +1486,7 @@ function invoiceMarkup(s,paper){
    pair(L('اسم العميل','Customer'),esc(s.cust||L('عميل نقدي','Cash customer'))),
    s.phone?pair(L('الهاتف','Phone'),esc(s.phone)):''].join('');
  const info=th?`<div>${colR}${colL}</div>`:`<div style="display:flex;gap:10px"><div style="flex:1;min-width:0">${colR}</div><div style="flex:1;min-width:0">${colL}</div></div>`;
- const tr=(label,val,extra,hi)=>`<tr><td style="${B}padding:${pad};background:${hi?NAV:GREY};color:${hi?'#fff':NAV};font-weight:700;font-size:${FS}px">${label}</td><td style="${B}padding:${pad};text-align:center;font-weight:700;font-size:${FS}px;${NW}" dir="ltr"${extra?'':' colspan="2"'}>${val}</td>${extra?`<td style="${B}padding:${pad};text-align:center;font-weight:700;color:#c00000;font-size:${FS}px;${NW}" dir="ltr">${extra}</td>`:''}</tr>`;
+ const tr=(label,val,extra,hi)=>`<tr><td style="${B}padding:${pad};background:${hi?TINT:GREY};color:${NAV};font-weight:700;font-size:${FS}px">${label}</td><td style="${B}padding:${pad};text-align:center;font-weight:700;font-size:${FS}px;${NW}" dir="ltr"${extra?'':' colspan="2"'}>${val}</td>${extra?`<td style="${B}padding:${pad};text-align:center;font-weight:700;color:#c00000;font-size:${FS}px;${NW}" dir="ltr">${extra}</td>`:''}</tr>`;
  const tot=[
   tr(L('اجمالي الفاتورة','Invoice total'),m(gross),m(ldisc),1),
   tr(L('خصم مسموح به','Allowed discount'),m(allow)),
@@ -1495,7 +1495,7 @@ function invoiceMarkup(s,paper){
   (+s.wh>0)?tr(L('خصم تحت حساب الضريبة','Withholding tax')+(s.whRate?' ('+s.whRate+'%)':''),'-'+m(s.wh)):'',
   tr(L('المبلغ المدفوع','Paid'),m(paid)),
   tr(L('المبلغ المتبقي','Remaining'),m(due))].join('');
- const html=`${STYLE}<div class="inv ${th?'th':'a4'} hsinv" dir="rtl" style="font-family:Cairo,Tahoma,sans-serif;color:#111;border:1px solid #cfe3f2;border-radius:12px;padding:${th?'6px':'14px'};background:#fff;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;width:100%;max-width:190mm;margin:0 auto;overflow:hidden">
+ const html=`${STYLE}<div class="inv ${th?'th':'a4'} hsinv" dir="rtl" style="font-family:Cairo,Tahoma,sans-serif;color:#111;border:0;border-radius:0;padding:${th?'6px':'14px'};background:#fff;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;width:100%;max-width:190mm;margin:0 auto;overflow:hidden">
 <div style="display:flex;align-items:flex-start;gap:6px">
  <div style="flex:1;min-width:0;text-align:right;line-height:1.5;font-size:${F}px">
   <b style="font-size:${th?10:15}px;color:${NAV}" translate="no">${esc(st.name||'')}</b>
@@ -1510,7 +1510,7 @@ ${vm&&tx?`<div style="text-align:center;font-size:${F}px;color:${BLU};font-weigh
 <div style="padding:${th?'3px 0':'7px 0'};border-bottom:1px dotted #9fc9e8">${info}</div>
 <table class="hsit" style="width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;margin-top:${th?'4':'8'}px;font-size:${FS}px">
  ${th?`<colgroup><col style="width:14%"><col style="width:28%"><col style="width:18%"><col style="width:12%"><col style="width:28%"></colgroup>`:`<colgroup><col style="width:11%"><col style="width:28%"><col style="width:8%"><col style="width:13%"><col style="width:8%"><col style="width:16%"><col style="width:16%"></colgroup>`}
- <tr>${(th?[L('كود','Code'),L('صنف','Item'),L('سعر','Price'),L('كمية','Qty'),L('اجمالي','Total')]:[L('الكود','Code'),L('اسم الصنف','Item'),L('الوحدة','Unit'),L('السعر','Price'),L('الكمية','Qty'),L('الاجمالي','Total'),L('الخصم','Disc.')]).map(h=>`<th style="${B}padding:${pad};background:${NAV};color:#fff;font-weight:700;font-size:${th?'7px':FS+'px'};${th?'white-space:nowrap;':'white-space:nowrap;'}">${h}</th>`).join('')}</tr>
+ <tr>${(th?[L('كود','Code'),L('صنف','Item'),L('سعر','Price'),L('كمية','Qty'),L('اجمالي','Total')]:[L('الكود','Code'),L('اسم الصنف','Item'),L('الوحدة','Unit'),L('السعر','Price'),L('الكمية','Qty'),L('الاجمالي','Total'),L('الخصم','Disc.')]).map(h=>`<th style="${B}padding:${pad};background:${TINT};color:${NAV};font-weight:700;font-size:${th?'7px':FS+'px'};${th?'white-space:nowrap;':'white-space:nowrap;'}">${h}</th>`).join('')}</tr>
  ${rows}
 </table>
 <div style="display:grid;grid-template-columns:${th?'minmax(0,1fr)':'minmax(0,1fr) minmax(0,46%)'};gap:6px;align-items:start;margin-top:${th?'4':'8'}px">
@@ -6488,9 +6488,9 @@ function archive(){
 }
 function printable(d){
  const st=db.settings,r=d.top||{},h=r.invoice||{},party=h.party||{name:st.name,cur:st.cur},cur=party.cur||st.cur,L=HSL;
- const NAV='#0b2a4a',BLU='#01ACE9',GREY='#eaf4fb',B='border:1px solid #d7e6f3';
- const STYLE='<style>.hsinv th{background:#0b2a4a!important;color:#fff!important;font-size:inherit!important;border-color:#d7e6f3!important}.hsinv td{font-size:inherit!important}.hsinv table.hsit th,.hsinv table.hsit td{text-align:center!important}</style>',pad='3px 7px',FS=11.5,F=11.5;
- const dir=document.documentElement.dir==='rtl'?'rtl':'ltr';
+ const NAV='#0b2a4a',BLU='#01ACE9',GREY='#eaf4fb',TINT='#dff1fc',B='border:1px solid #d7e6f3',NW='white-space:nowrap;';
+ const STYLE='<style>.hsinv th{background:#dff1fc!important;color:#0b2a4a!important;font-size:inherit!important;border-color:#d7e6f3!important}.hsinv td{font-size:inherit!important}.hsinv table.hsit th,.hsinv table.hsit td{text-align:center!important}.hsinv{border:0!important;border-radius:0!important;box-shadow:none!important}</style>';
+ const dir=document.documentElement.dir==='rtl'?'rtl':'ltr',F=11.5,FH=12.5,FS=11.5,pad='3px 7px';
  const iso=x=>String(x||'').slice(0,10);
  const pUnit=c=>{try{const p=db.products.find(x=>String(x.code)===String(c));return (p&&p.unit)||'';}catch(e){return '';}};
  const items=(d.rows||[]).map(x=>{const q=+x.qty||0,u=x.invoice&&x.invoice.unit!=null?+x.invoice.unit:(+x.cost||0),dc=x.invoice?(+x.invoice.discount||0):0,tx=x.invoice?(+x.invoice.tax||0):(+x.vat||0);
@@ -6500,10 +6500,30 @@ function printable(d){
  const paid=r.pay==='cash'?total:(+r.paid||0),due=cash(total-paid);
  const user=(function(){try{return (typeof aut==='function'&&aut().user)||''}catch(e){return ''}})();
  const payLbl=r.pay==='cash'?L('نقدي','Cash'):L('آجل','Credit');
- const cell=(v,extra)=>`<td style="${B};padding:${pad};${extra||''}">${v}</td>`;
- const rows=items.map(x=>`<tr>${cell(`<span dir="ltr">${esc(x.code)}</span>`,'text-align:center;white-space:nowrap;')}${cell(`<span translate="no" dir="auto">${esc(x.name)}</span>`)}${cell(esc(x.unit||''),'text-align:center;white-space:nowrap;')}${cell(m(x.price),'text-align:center')}${cell(String(x.qty),'text-align:center')}${cell(m(x.gross),'text-align:center')}${cell(m(x.disc),'text-align:center')}</tr>`).join('');
+ const cell=(v,extra)=>`<td style="${B}padding:${pad};${extra||''}">${v}</td>`;
+ const rows=items.map(x=>`<tr>
+  ${cell(`<span dir="ltr">${esc(x.code)}</span>`,'text-align:center;'+NW)}
+  ${cell(`<span translate="no" dir="auto">${esc(x.name)}</span>`)}
+  ${cell(esc(x.unit||''),'text-align:center;'+NW)}
+  ${cell(m(x.price),'text-align:center;'+NW)}
+  ${cell(String(x.qty),'text-align:center;'+NW)}
+  ${cell(m(x.gross),'text-align:center;'+NW)}
+  ${cell(m(x.disc),'text-align:center;'+NW)}</tr>`).join('');
  const pair=(k,v)=>`<div style="display:flex;gap:5px;line-height:1.9;font-size:${F}px"><b style="white-space:nowrap;color:${NAV}">${k}:</b><span>${v||''}</span></div>`;
- const tr=(label,val,extra)=>`<tr><td style="${B};padding:${pad};background:${NAV};color:#fff;font-weight:700;white-space:nowrap;font-size:${FS}px">${label}</td><td style="${B};padding:${pad};text-align:center;font-weight:700;font-size:${FS}px" dir="ltr"${extra?'':' colspan="2"'}>${val}</td>${extra?`<td style="${B};padding:${pad};text-align:center;font-weight:700;color:#c00000;font-size:${FS}px" dir="ltr">${extra}</td>`:''}</tr>`;
+ const colR=[
+   pair(L('رقم الفاتورة','Invoice no.'),esc(String(d.id||'').replace(/-/g,'').slice(0,12).toUpperCase())),
+   pair(L('تاريخ الفاتورة','Invoice date'),esc(iso(r.date||d.date))),
+   pair(L('طريقة الدفع','Payment method'),esc(payLbl)),
+   pair(L('اسم المستخدم','User'),esc(user)),
+   pair(L('ملاحظة','Note'),'')].join('');
+ const colL=[
+   pair(L('العملة','Currency'),esc(cur||'')),
+   pair(L('الصندوق','Cashbox'),''),
+   pair(L('المخزن','Warehouse'),''),
+   pair(L('اسم المورد','Supplier'),esc(r.sup||'')),
+   h.external?pair(L('رقم فاتورة المورد','Supplier invoice no.'),esc(h.external)):'',
+   h.externalDate?pair(L('تاريخ فاتورة المورد','Supplier invoice date'),esc(iso(h.externalDate))):''].join('');
+ const tr=(label,val,extra,hi)=>`<tr><td style="${B}padding:${pad};background:${hi?TINT:GREY};color:${NAV};font-weight:700;font-size:${FS}px">${label}</td><td style="${B}padding:${pad};text-align:center;font-weight:700;font-size:${FS}px;${NW}" dir="ltr"${extra?'':' colspan="2"'}>${val}</td>${extra?`<td style="${B}padding:${pad};text-align:center;font-weight:700;color:#c00000;font-size:${FS}px;${NW}" dir="ltr">${extra}</td>`:''}</tr>`;
  const tot=[
   tr(L('اجمالي الفاتورة','Invoice total'),m(gross),m(ldisc),1),
   tr(L('خصم مسموح به','Allowed discount'),m(0)),
@@ -6512,9 +6532,9 @@ function printable(d){
   wh>0?tr(L('خصم تحت حساب الضريبة','Withholding tax'),'-'+m(wh)):'',
   tr(L('المبلغ المدفوع','Paid'),m(paid)),
   tr(L('المبلغ المتبقي','Remaining'),m(due))].join('');
- const html=`${STYLE}<article class="hp-paper hp-pur hsinv" dir="${dir}" style="font-family:Cairo,Tahoma,sans-serif;color:#111;border:1px solid #cfe3f2;border-radius:12px;padding:14px;background:#fff;margin:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;width:100%;max-width:190mm;overflow:hidden">
-<div style="display:flex;align-items:flex-start;gap:8px">
- <div style="flex:1;min-width:0;text-align:right;line-height:1.6;font-size:${F}px">
+ const html=`${STYLE}<article class="inv a4 hp-paper hp-pur hsinv" dir="${dir}" style="font-family:Cairo,Tahoma,sans-serif;color:#111;border:0;border-radius:0;padding:14px;background:#fff;margin:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;width:100%;max-width:190mm;overflow:hidden">
+<div style="display:flex;align-items:flex-start;gap:6px">
+ <div style="flex:1;min-width:0;text-align:right;line-height:1.5;font-size:${F}px">
   <b style="font-size:15px;color:${NAV}" translate="no">${esc(st.name||'')}</b>
   ${st.activity?`<div>${esc(st.activity)}</div>`:''}
   ${st.addr?`<div>${esc(st.addr)}</div>`:''}
@@ -6522,38 +6542,24 @@ function printable(d){
  </div>
  <div class="ihd-logo" style="flex:0 0 120px;display:flex;justify-content:flex-end;align-items:flex-start"></div>
 </div>
-<div style="text-align:center;margin:9px 0"><span style="display:inline-block;border:1.5px solid ${NAV};border-radius:7px;color:${NAV};font-weight:700;padding:1px 26px;font-size:12.5px">${L('فاتورة مشتريات','Purchase invoice')}</span></div>
+<div style="text-align:center;margin:9px 0"><span style="display:inline-block;border:1.5px solid ${NAV};border-radius:7px;color:${NAV};font-weight:700;padding:1px 26px;font-size:${FH}px">${L('فاتورة مشتريات','Purchase invoice')}</span></div>
 <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px dotted #9fc9e8">
- <div style="flex:1;min-width:0">
-  ${pair(L('رقم الفاتورة','Invoice no.'),esc(String(d.id||'').replace(/-/g,'').slice(0,12).toUpperCase()))}
-  ${pair(L('تاريخ الفاتورة','Invoice date'),esc(iso(r.date||d.date)))}
-  ${pair(L('طريقة الدفع','Payment method'),esc(payLbl))}
-  ${pair(L('اسم المستخدم','User'),esc(user))}
-  ${pair(L('ملاحظة','Note'),'')}
- </div>
- <div style="flex:1;min-width:0">
-  ${pair(L('العملة','Currency'),esc(cur||''))}
-  ${pair(L('الصندوق','Cashbox'),'')}
-  ${pair(L('المخزن','Warehouse'),'')}
-  ${pair(L('اسم المورد','Supplier'),esc(r.sup||''))}
-  ${h.external?pair(L('رقم فاتورة المورد','Supplier invoice no.'),esc(h.external)):''}
-  ${h.externalDate?pair(L('تاريخ فاتورة المورد','Supplier invoice date'),esc(iso(h.externalDate))):''}
- </div>
+ <div style="flex:1;min-width:0">${colR}</div>
+ <div style="flex:1;min-width:0">${colL}</div>
 </div>
 <table class="hsit" style="width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;margin-top:8px;font-size:${FS}px">
  <colgroup><col style="width:11%"><col style="width:28%"><col style="width:8%"><col style="width:13%"><col style="width:8%"><col style="width:16%"><col style="width:16%"></colgroup>
- <tr>${[L('الكود','Code'),L('اسم الصنف','Item'),L('الوحدة','Unit'),L('السعر','Price'),L('الكمية','Qty'),L('الاجمالي','Total'),L('الخصم','Disc.')].map(x=>`<th style="${B};padding:${pad};background:${NAV};color:#fff;font-weight:700;white-space:nowrap">${x}</th>`).join('')}</tr>
+ <tr>${[L('الكود','Code'),L('اسم الصنف','Item'),L('الوحدة','Unit'),L('السعر','Price'),L('الكمية','Qty'),L('الاجمالي','Total'),L('الخصم','Disc.')].map(x=>`<th style="${B}padding:${pad};background:${TINT};color:${NAV};font-weight:700;font-size:${FS}px;${NW}">${x}</th>`).join('')}</tr>
  ${rows}
 </table>
-<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);gap:8px;align-items:start;margin-top:8px">
- <div style="justify-self:start;display:flex;white-space:nowrap;border:1px solid #d7e6f3;border-radius:6px;font-size:${FS}px;font-weight:700"><div style="padding:${pad};background:${GREY};color:${NAV};border-inline-end:1px solid #d7e6f3">${L('عدد اصناف الفاتوره','Item count')}</div><div style="padding:${pad};min-width:34px;text-align:center">${items.length}</div></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);gap:6px;align-items:start;margin-top:8px">
+ <div style="justify-self:start;display:flex;white-space:nowrap;border:1px solid #d7e6f3;border-radius:6px;font-size:${FS}px;font-weight:700"><div style="padding:${pad};background:${GREY};color:${NAV};border-inline-end:1px solid #d7e6f3">${L('عدد اصناف الفاتوره','Item count')}</div><div style="padding:${pad};min-width:30px;text-align:center">${items.length}</div></div>
  <table style="width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-size:${FS}px"><colgroup><col style="width:50%"><col style="width:30%"><col style="width:20%"></colgroup>${tot}</table>
 </div>
 <div style="margin-top:8px;padding:5px 8px;border:1px dashed #9fc9e8;border-radius:8px;font-size:${FS}px;font-weight:700;text-align:center">${L('فقط ','Only ')}${esc(hsTafqeet(total,cur))} ${L('لا غير','only')}</div>
 <div style="text-align:center;margin-top:10px">${bcSVG("PUR"+String(d.id||'').replace(/-/g,'').slice(0,12).toUpperCase(),30)}<div style="font-size:${FS}px;margin-top:2px">${L('شكراً لتعاملكم معنا','Thank you for your business')}</div></div>
-</div>
 </article>`;
- return html;
+ return window.hsDecorateInvoice?window.hsDecorateInvoice(html):html;
 }
 const hpArchiveCompact=matchMedia('(max-width:640px)');
 hpArchiveCompact.addEventListener('change',()=>{const cell=q('.hp-archive-detail>td');if(cell)cell.colSpan=hpArchiveCompact.matches?3:5});
