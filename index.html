@@ -8718,21 +8718,28 @@ const repOpen=async(key)=>{
   repOut.replaceChildren(repHeadPdf('ملخص الحضور'),repTable(repLast.head,shown));return;
  }
  if(key==='payroll'){
-  const res=await api('payroll-list');if(!live())return;
-  if(!res?.ok){const off=res?.error==='not_available'||res?.http===404;repOut.replaceChildren(repMsg(off?'مسودات الرواتب مش متاحة للحساب ده دلوقتي (الرواتب مقفولة للمراجعة، ومفيش صرف من البرنامج).':'ماقدرناش نحمّل مسودات الرواتب.'));return;}
-  const drafts=res.drafts||[];
-  const prows=[];for(const d of drafts){const body=d.body||{};prows.push([d.period,'الإجمالي',repMoney(body.totalMinor),'','']);for(const l of body.lines||[])prows.push([d.period,l.label,repMoney(l.amountMinor),String(l.attendanceDays),String(l.approvedLeaveDays)]);}
-  repLast={kind:'payroll',title:'تقرير الرواتب (مسودات)',head:['المسودة','البند','المبلغ','أيام حضور','أيام إجازة'],rows:prows,note:'مسودات للمراجعة فقط. مفيش صرف رواتب من البرنامج.'};
-  const out=[repHeadPdf('تقرير الرواتب (مسودات)')];
-  if(!drafts.length){out.push(repMsg('لسه مفيش مسودات رواتب محفوظة. الرواتب بتتحفظ كمسودة للمراجعة بس، ومفيش أي صرف من البرنامج.'));repOut.replaceChildren(...out);return;}
-  for(const d of drafts){const body=d.body||{},box=$('div','','hr-next-draft');box.append($('b','مسودة '+d.period),repMsg('الإجمالي: '+repMoney(body.totalMinor)+' · '+((body.lines||[]).length)+' بند'));
-   for(const l of body.lines||[])box.append(repMsg(l.label+': '+repMoney(l.amountMinor)+' · أيام حضور '+l.attendanceDays+' · أيام إجازة '+l.approvedLeaveDays));
-   out.push(box);}
-  out.push(repMsg('المسودات للمراجعة بس. مفيش صرف رواتب من البرنامج.'));
-  repOut.replaceChildren(...out);return;
+  let sheet=null;
+  try{const gs=await api('settings-get',{kind:'payroll-sheet'});if(gs&&gs.ok&&gs.body&&gs.body.month&&Array.isArray(gs.body.rows))sheet=gs.body;}catch(e){}
+  if(!live())return;
+  if(!sheet){try{const raw=localStorage.getItem('hs_payroll_sheet_v1');if(raw){const o=JSON.parse(raw);if(o&&o.month&&Array.isArray(o.rows))sheet=o;}}catch(e){}}
+  if(!sheet||!sheet.rows.length){repOut.replaceChildren(repMsg('لسه مفيش مسير رواتب محفوظ. افتح «مسير الرواتب» من قسم التقارير، وبعد ما يتحسب ويتحفظ هتلاقي أرقامه هنا.'));return;}
+  const pm=v=>Math.round((Number(v)||0)*100);
+  const head=['الموظف','الأساسي','البدلات','خصم الغياب','خصم التأخير','إضافي','قسط سلفة','الصافي'];
+  let tNet=0;
+  const rows=sheet.rows.map(function(r){
+   const base=Number(r.base||0),all=Number(r.all||0),abs=r.deduct?Number(r.absence||0):0,late=Number(r.lateAmt||0),ot=Number(r.otAmt||0),loan=Number(r.loan||0);
+   let net=Number(r.net);
+   if(!isFinite(net)){let ded=abs+late+loan;const cap=Number(r.cap||0);if(cap>0&&ded>cap)ded=cap;net=base+all+ot-ded;}
+   tNet+=net;
+   return [r.name,repMoney(pm(base)),repMoney(pm(all)),repMoney(pm(abs)),repMoney(pm(late)),repMoney(pm(ot)),repMoney(pm(loan)),repMoney(pm(net))];
+  });
+  const totalRow=['الإجمالي','','','','','','',repMoney(pm(tNet))];
+  const note='الشهر '+sheet.month+' · الأرقام من مسير الرواتب المحفوظ في البرنامج. التقرير للعرض بس، ومفيش صرف من هنا.';
+  repLast={kind:'payroll',title:'تقرير الرواتب',head:head,rows:rows.concat([totalRow]),note:note};
+  repOut.replaceChildren(repHeadPdf('تقرير الرواتب'),repTable(head,rows.concat([totalRow])),repMsg(note));return;
  }
 };
-for(const [k,t,s] of [['attendance','ملخص الحضور','تسجيلات الحضور والانصراف لكل موظف'],['employees','تقرير الموظفين','بيانات الموظفين والفروع والمرتب'],['payroll','تقرير الرواتب','مسودات الرواتب للمراجعة، بدون صرف'],['leave','تقرير الإجازات','الإجازات المسجلة لكل موظف']]){const b=btn('',()=>void repOpen(k),'hr-next-report hr-next-card');b.append($('b',t),$('span',s,'hr-next-report-sub'));repGrid.append(b);}
+for(const [k,t,s] of [['attendance','ملخص الحضور','تسجيلات الحضور والانصراف لكل موظف'],['employees','تقرير الموظفين','بيانات الموظفين والفروع والمرتب'],['payroll','تقرير الرواتب','مسير الرواتب المحفوظ للشهر، بدون صرف'],['leave','تقرير الإجازات','الإجازات المسجلة لكل موظف']]){const b=btn('',()=>void repOpen(k),'hr-next-report hr-next-card');b.append($('b',t),$('span',s,'hr-next-report-sub'));repGrid.append(b);}
 reports.append(h3('التقارير'),repGrid);
 
 
