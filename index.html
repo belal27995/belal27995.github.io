@@ -8208,6 +8208,7 @@ window.hsPayrollSheet=async function(host){
    const post=function(items,label){
     try{
      if(!items.length)return false;
+     if(DRY){const bal=items.every(function(x){return Math.abs(Number(x.amount))>=0;});st.textContent='تجربة (بدون حفظ): '+items.length+' قيد — '+items.map(function(x){return x.dr+'→'+x.cr+' '+x.amount;}).join(' · ');return true;}
      const added=[];
      for(const it of items){db.jrn.push(it);added.push(it);}
      let ok=true;try{ok=(save()!==false);}catch(e){ok=false;}
@@ -8236,7 +8237,8 @@ window.hsPayrollSheet=async function(host){
     const items=[mkItem('2160',cash,totNet,'صرف رواتب '+label)];
     if(post(items,'الصرف'))btnP.disabled=true;
    };
-   const HOLD=true;
+   const HOLD=false;
+   const DRY=true;
    if(HOLD){btnA.disabled=true;btnP.disabled=true;btnA.style.opacity='.5';btnP.style.opacity='.5';btnA.style.cursor='not-allowed';btnP.style.cursor='not-allowed';}
    row.append(btnA,btnP);
    box.append(title,p1,p2,lab,row,st);
