@@ -162,7 +162,7 @@ input:focus,select:focus{outline:none;border-color:var(--ac,#12355b);box-shadow:
 .act button:hover{border-color:#b9c6d8}
 .act button.on{border-color:var(--ac,#12355b);background:#eef4fb;box-shadow:0 0 0 3px rgba(18,53,91,.1);color:var(--ac,#12355b);font-weight:700}
 .act span{display:block;font-size:26px;margin-bottom:4px}
-@media print{body>*:not(#print){display:none!important}html,body{background:#fff!important}#print{display:block!important}}
+@media print{body>*:not(#print){display:none!important}html,body{background:#fff!important}#print{display:block!important}#print,#print *{font-family:'Cairo',Tahoma,Arial,sans-serif!important}}
 .inv{font-family:'Montserrat','Cairo',Tahoma,Arial;direction:rtl}.inv h2{margin:0 0 4px}.inv table td,.inv table th{font-size:13px;padding:5px}
 .inv th{background:none}
 .inv.a4{width:190mm;margin:auto}.inv.th{width:76mm;font-size:12px}
@@ -8173,7 +8173,7 @@ window.hsPayrollSheet=async function(host){
   printBtn.onclick=function(){
    try{
     const LOGO=(function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.logo)return db.settings.logo;}catch(e){}try{return window.hsQuoteFallbackLogo?window.hsQuoteFallbackLogo():'';}catch(e){return '';}})();
-    let html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مسير الرواتب — '+label+'</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Tahoma,Arial,sans-serif;color:#1f2937}h2{text-align:center;margin:8px 0}.m{color:#6b7280;font-size:11px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border-bottom:1px solid #e5e7eb;padding:7px;font-size:12px;text-align:right}th{background:#f3f6fa}tfoot td{font-weight:800;background:#eef4fb}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1d3557;padding-bottom:8px}</style></head><body>';
+    let html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><title>مسير الرواتب — '+label+'</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Cairo,Tahoma,Arial,sans-serif;color:#1f2937}h2{text-align:center;margin:8px 0}.m{color:#6b7280;font-size:11px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border-bottom:1px solid #e5e7eb;padding:7px;font-size:12px;text-align:right}th{background:#f3f6fa}tfoot td{font-weight:800;background:#eef4fb}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1d3557;padding-bottom:8px}</style></head><body>';
     html+='<div class="hd"><div class="m">'+label+' · '+rows.length+' موظف</div>'+(LOGO?'<img src="'+LOGO+'" style="max-height:46px;max-width:170px">':'<b>حساب وان</b>')+'</div>';
     html+='<h2>مسير الرواتب — '+label+'</h2>';
     html+='<table><thead><tr><th>الموظف</th><th>القسم</th><th>الأساسي</th><th>البدلات</th><th>أيام بدون أجر</th><th>تأخير (دقيقة)</th><th>خصم التأخير</th><th>إضافي</th><th>خصم الغياب</th><th>قسط السلف</th><th>مرحّل</th><th>الصافي</th></tr></thead><tbody>';
@@ -8182,7 +8182,9 @@ window.hsPayrollSheet=async function(host){
     html+='<p class="m">مسير رواتب — مسودة للمراجعة، لم يُرحّل قيد ولا يُصرف منه شيء إلا بموافقة صاحب العمل.</p></body></html>';
     const f=document.createElement('iframe');f.style.position='fixed';f.style.right='-10000px';f.style.width='297mm';f.style.height='210mm';document.body.appendChild(f);
     const doc=f.contentWindow.document;doc.open();doc.write(html);doc.close();
-    setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}setTimeout(function(){try{f.remove();}catch(e){}},60000);},400);
+    const go=function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}setTimeout(function(){try{f.remove();}catch(e){}},60000);};
+    const waitF=function(n){let ok=false;try{ok=!!(f.contentWindow.document.fonts&&f.contentWindow.document.fonts.check('12px Cairo'));}catch(e){return go();}if(ok)return go();if(n<=0)return go();setTimeout(function(){waitF(n-1);},150);};
+    setTimeout(function(){waitF(40);},250);
    }catch(e){}
   };
   host.append(tiles,wrap,hint,printBtn,$('p','الخصومات دي مسودة. الترحيل القيدي والصرف محتاجين موافقة صاحب العمل، ولسه مش مفعّلين.','hr-meta'));
