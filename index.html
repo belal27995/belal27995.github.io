@@ -8162,7 +8162,12 @@ window.hsPayrollSheet=async function(host){
    let row=null;try{row=await window.hsPayrollCalc(e,{pen:pen,monthStart:monthStart,monthEnd:monthEnd,fmt:fmt,curC:curC});}catch(err){row=null;}
    if(row)rows.push(row);
   }
-  let loans=[];try{const raw=localStorage.getItem('hs_loans_v1');if(raw)loans=JSON.parse(raw)||[];}catch(e){}
+  let loans=[];
+  try{
+   const lg=await api('settings-get',{kind:'loans'});
+   if(lg&&lg.ok){loans=(lg.body&&Array.isArray(lg.body.list))?lg.body.list:[];try{localStorage.setItem('hs_loans_v1',JSON.stringify(loans));}catch(e){}}
+   else{const raw=localStorage.getItem('hs_loans_v1');if(raw)loans=JSON.parse(raw)||[];}
+  }catch(e){try{const raw=localStorage.getItem('hs_loans_v1');if(raw)loans=JSON.parse(raw)||[];}catch(e2){}}
   const monthKey=y+'-'+pad(m+1);
   const mdiff=(a,b)=>{const A=String(a||'').split('-').map(Number),B=String(b||'').split('-').map(Number);return (B[0]-A[0])*12+(B[1]-A[1]);};
   const loanFor=id=>{let s=0;for(const L of loans){if(String(L.emp)!==String(id))continue;const n=Math.max(1,Number(L.installments)||1);const k=mdiff(L.start,monthKey);if(!(k>=0)||k>=n)continue;s+=Number(L.amount||0)/n;}return Math.round(s*100)/100;};
@@ -8240,10 +8245,13 @@ window.hsPayrollSheet=async function(host){
    };
    const HOLD=false;
    const DRY=false;
+   const loanBlock=totLoan>0;
    if(HOLD){btnA.disabled=true;btnP.disabled=true;btnA.style.opacity='.5';btnP.style.opacity='.5';btnA.style.cursor='not-allowed';btnP.style.cursor='not-allowed';}
+   if(loanBlock){btnA.disabled=true;btnP.disabled=true;btnA.style.opacity='.5';btnP.style.opacity='.5';btnA.style.cursor='not-allowed';btnP.style.cursor='not-allowed';}
    row.append(btnA,btnP);
    box.append(title,p1,p2,lab,row,st);
    if(HOLD){const note=$('p','معاينة فقط — الاعتماد والصرف موقوفان لحد ما تتطابق الأرقام.','hr-meta');box.append(note);}
+   if(loanBlock){const note2=$('p','الاعتماد موقوف: فيه أقساط سلف هذا الشهر بمبلغ '+money(totLoan)+' ج.م. لازم تتسجل السلفة كصرف (مدين 1160 سلف الموظفين / دائن الخزنة أو البنك) قبل خصم الأقساط، وإلا رصيد السلف هيبقى سالب.','hr-meta');note2.style.color='#b45309';box.append(note2);}
    return box;
   };
   try{host.append(hsPayPanel());}catch(e){}
