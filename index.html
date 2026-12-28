@@ -8562,9 +8562,13 @@ window.hsFormExtraFields=function(list,record,inputs){
   const annual=inputs.annualDays=field(list,'رصيد الإجازة السنوية (يوم)','annualDays','',{max:3,mode:'numeric'});
   try{
    const pb=document.createElement('button');pb.type='button';pb.textContent='طباعة الملف';
-   pb.style.cssText='margin:10px 0 0;padding:9px 16px;border:1px solid #1d3557;background:#fff;color:#1d3557;border-radius:8px;font:inherit;cursor:pointer';
+   pb.style.cssText='margin:10px 8px 0 0;padding:9px 16px;border:1px solid #1d3557;background:#fff;color:#1d3557;border-radius:8px;font:inherit;cursor:pointer';
    pb.onclick=function(){window.hsPrintEmployeeFile(record,inputs);};
    list.appendChild(pb);
+   const rb=document.createElement('button');rb.type='button';rb.textContent='سند استلام راتب';
+   rb.style.cssText='margin:10px 0 0;padding:9px 16px;border:1px solid #1d3557;background:#fff;color:#1d3557;border-radius:8px;font:inherit;cursor:pointer';
+   rb.onclick=function(){window.hsPrintSalaryReceipt(record,inputs);};
+   list.appendChild(rb);
   }catch{}
   const pf=[['contractStart','بداية العقد'],['contractEnd','نهاية العقد'],['nationalId','الرقم القومي / الهوية'],['birthDate','تاريخ الميلاد'],['phone','التليفون'],['nationality','الجنسية'],['bankAccount','الحساب البنكي']];
   for(const [k,l] of pf){inputs[k]=field(list,l,k,'',{});}
@@ -8629,6 +8633,86 @@ window.hsFormExtraFields=function(list,record,inputs){
  }catch{}
 };
 
+
+window.hsArabicMoney=function(n){
+ try{
+  n=Math.round(Number(n||0)*100)/100;
+  const riyal=Math.floor(n), piasters=Math.round((n-riyal)*100);
+  const ones=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'];
+  const tens=['','عشرة','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+  const teens=['عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+  const hun=['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
+  const u3=function(x){const h=Math.floor(x/100),r=x%100;let p=[];if(h)p.push(hun[h]);if(r){if(r<10)p.push(ones[r]);else if(r<20)p.push(teens[r-10]);else{const t=Math.floor(r/10),o=r%10;p.push(o?ones[o]+' و'+tens[t]:tens[t]);}}return p.join(' و');};
+  const parts=[];
+  const seg=function(v,one,two,many){if(!v)return;if(v===1)parts.push(one);else if(v===2)parts.push(two);else if(v<=10)parts.push(u3(v)+' '+many);else parts.push(u3(v)+' '+one);};
+  const mln=Math.floor(riyal/1000000), th=Math.floor((riyal%1000000)/1000), rest=riyal%1000;
+  seg(mln,'مليون','مليونان','ملايين');
+  seg(th,'ألف','ألفان','آلاف');
+  if(rest)parts.push(u3(rest));
+  let txt=parts.length?parts.join(' و'):'صفر';
+  txt+=' جنيهاً مصرياً';
+  if(piasters)txt+=' و'+u3(piasters)+' قرشاً';
+  return txt+' فقط';
+ }catch(e){return '';}
+};
+window.hsPrintSalaryReceipt=function(record,inputs){
+ try{
+  const v=k=>{const el=inputs&&inputs[k];return el?String(el.value||'').trim():'';};
+  const rec=record||{};
+  const get=k=>v(k)||(rec[k]==null?'':String(rec[k]));
+  const num=k=>{const t=String(get(k)).replace(/[^0-9.]/g,'');return t?Number(t):0;};
+  const base=num('baseMinor'), all=num('allowancesMinor'), gross=base+all;
+  const LOGO=(function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.logo)return db.settings.logo;}catch(e){}try{return window.hsQuoteFallbackLogo?window.hsQuoteFallbackLogo():'';}catch(e){return '';}})();
+
+  const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const now=new Date();
+  const mLabel=now.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
+  const no='SR-'+now.getFullYear()+'-'+String(rec.code||'').replace(/\D/g,'').slice(-4);
+  const row=(a,b,c,d)=>'<tr><td>'+esc(a)+'</td><td>'+esc(b||'—')+'</td><td>'+esc(c||'—')+'</td><td style="text-align:left;font-weight:700">'+esc(d)+'</td></tr>';
+  const html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>سند استلام راتب — '+esc(rec.name)+'</title>'
+   +'<style>@page{size:A4;margin:14mm}body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#1f2937;margin:0}'
+   +'.hd{display:flex;justify-content:space-between;border-bottom:3px solid #1d3557;padding-bottom:10px}'
+   +'.m{font-size:11px;color:#6b7280;line-height:1.8}.brand{font-size:22px;font-weight:800;color:#0b4f6c}'
+   +'h2{text-align:center;font-size:22px;margin:18px 0 4px}.sub{text-align:center;color:#6b7280;font-size:12px;margin-bottom:14px}'
+   +'h3{font-size:13px;margin:16px 0 6px;color:#0b4f6c;border-right:4px solid #1d3557;padding-right:8px}'
+   +'table{width:100%;border-collapse:collapse}th,td{font-size:12px;padding:7px 6px;border-bottom:1px solid #e5e7eb;text-align:right}'
+   +'th{background:#f3f6fa;color:#374151;font-weight:700}.kv th{width:30%;color:#6b7280;font-weight:600;background:none}'
+   +'.net{margin-top:14px;background:#eef4fb;border:1px solid #dbe7f5;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:800;color:#0b4f6c}'
+   +'.words{margin-top:8px;border:1px dashed #cbd5e1;border-radius:8px;padding:10px;font-size:12px;color:#374151}'
+   +'.sig{display:flex;gap:30px;margin-top:46px}.sig div{flex:1;text-align:center;font-size:12px}.sig .ln{border-top:1px solid #9ca3af;height:26px;margin-bottom:6px}'
+   +'.ft{display:flex;justify-content:space-between;color:#9ca3af;font-size:10px;margin-top:26px;border-top:1px solid #e5e7eb;padding-top:8px}'
+   +'</style></head><body>'
+   +'<div class="hd"><div class="m">رقم السند: '+esc(no)+'<br>التاريخ: '+esc(now.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}))+'<br>الحالة: مسودة</div>'
+   +'<div style="text-align:left">'+(LOGO?'<img src="'+LOGO+'" alt="" style="max-height:52px;max-width:190px;object-fit:contain">':'<div class="brand">حساب وان</div>')+'<div class="m">نظام حسابات ومخزون</div></div></div>'
+   +'<h2>سند استلام راتب</h2><div class="sub">إقرار باستلام مستحقات شهر '+esc(mLabel)+'</div>'
+   +'<h3>بيانات الموظف</h3><table class="kv">'
+   +'<tr><th>اسم الموظف</th><td>'+esc(rec.name)+'</td><th>الرقم الوظيفي</th><td>'+esc(rec.code||'')+'</td></tr>'
+   +'<tr><th>المسمى الوظيفي</th><td>'+esc(get('jobTitle'))+'</td><th>القسم</th><td>'+esc(get('department'))+'</td></tr>'
+   +'<tr><th>الشهر المستحق</th><td>'+esc(mLabel)+'</td><th>طريقة الدفع</th><td>—</td></tr></table>'
+   +'<h3>تفاصيل المستحقات</h3><table><tr><th>البيان</th><th>التفصيل</th><th>ملاحظات</th><th>المبلغ (ج.م)</th></tr>'
+   +row('الراتب الأساسي','—','',money(base))
+   +row('البدلات','—','',money(all))
+   +row('إجمالي المستحق','—','',money(gross))
+   +row('خصومات','—','لا توجد خصومات مسجلة','0.00')
+   +'</table>'
+   +'<div class="net"><span>صافي المستحق للصرف</span><span>'+money(gross)+' ج.م</span></div>'
+   +'<div class="words">فقط وقدره: '+esc(window.hsArabicMoney(gross))+'</div>'
+   +'<h3>إقرار الاستلام</h3><div style="font-size:12px;line-height:1.9">أقر أنا الموقع أدناه باستلام كامل المبلغ المذكور أعلاه عن شهر '+esc(mLabel)+'، ولا يحق لي المطالبة بأي مستحقات أخرى عن هذا الشهر.</div>'
+   +'<div class="sig"><div><div class="ln"></div>توقيع الموظف<br><b>'+esc(rec.name)+'</b></div>'
+   +'<div><div class="ln"></div>أمين الصندوق<br><b>&nbsp;</b></div>'
+   +'<div><div class="ln"></div>مدير الموارد البشرية<br><b>&nbsp;</b></div></div>'
+   +'<div class="ft"><span>سند استلام راتب — مسودة غير معتمدة</span><span>صادر من نظام حساب وان · hesabone.com</span></div>'
+   +'</body></html>';
+  const f=document.createElement('iframe');
+  f.style.position='fixed';f.style.right='-10000px';f.style.width='210mm';f.style.height='297mm';
+  document.body.appendChild(f);
+  const doc=f.contentWindow.document;doc.open();doc.write(html);doc.close();
+  setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}
+   setTimeout(function(){try{f.remove();}catch(e){}},60000);},400);
+ }catch(e){alert('تعذر تجهيز السند');}
+};
+
 window.hsPrintEmployeeFile=function(record,inputs){
  try{
   const v=k=>{const el=inputs&&inputs[k];return el?String(el.value||'').trim():'';};
@@ -8636,6 +8720,8 @@ window.hsPrintEmployeeFile=function(record,inputs){
   const get=k=>v(k)||(rec[k]==null?'':String(rec[k]));
   const num=k=>{const t=String(get(k)).replace(/[^0-9.]/g,'');return t?Number(t):0;};
   const cur=num('baseMinor'), all=num('allowancesMinor');
+  const LOGO=(function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.logo)return db.settings.logo;}catch(e){}try{return window.hsQuoteFallbackLogo?window.hsQuoteFallbackLogo():'';}catch(e){return '';}})();
+
   const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const row=(a,b)=>'<tr><th>'+esc(a)+'</th><td>'+esc(b||'—')+'</td></tr>';
@@ -8658,7 +8744,7 @@ window.hsPrintEmployeeFile=function(record,inputs){
    +'.ft{display:flex;justify-content:space-between;color:#9ca3af;font-size:10px;margin-top:26px;border-top:1px solid #e5e7eb;padding-top:8px}'
    +'</style></head><body>'
    +'<div class="hd"><div class="m">تاريخ الطباعة: '+esc(stamp)+'<br>بواسطة: مدير النظام</div>'
-   +'<div style="text-align:left"><div class="brand">حساب وان</div><div class="m">نظام حسابات ومخزون</div></div></div>'
+   +'<div style="text-align:left">'+(LOGO?'<img src="'+LOGO+'" alt="" style="max-height:52px;max-width:190px;object-fit:contain">':'<div class="brand">حساب وان</div>')+'<div class="m">نظام حسابات ومخزون</div></div></div>'
    +'<h2 class="t">ملف الموظف</h2><div class="sub">بيانات الموظف الكاملة — نسخة للطباعة والتوقيع</div>'
    +'<div class="who"><div><b>'+esc(rec.name)+'</b><br><span>'+esc(get('jobTitle'))+(get('department')?' · '+esc(get('department')):'')+'</span></div>'
    +'<div><span class="chip">'+esc(rec.code||'')+'</span><span class="chip">'+esc(rec.state==='active'?'على رأس العمل':(rec.state||''))+'</span></div></div>'
