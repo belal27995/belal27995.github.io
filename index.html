@@ -8233,6 +8233,7 @@ window.hsPayrollSheet=async function(host){
    btnP.onclick=function(){
     const cash=sel.value;
     if(alreadyPosted('صرف رواتب '+label)){st.textContent='الصرف مسجل بالفعل لهذا الشهر.';return;}
+    if(!alreadyPosted('استحقاق رواتب '+label)){st.textContent='اعتمد الاستحقاق الأول، بعدين اصرف.';try{alert('اعتمد الاستحقاق الأول، بعدين اصرف.');}catch(e){}return;}
     if(!confirm('صرف رواتب '+label+' بمبلغ '+money(totNet)+' ج.م من الحساب '+cash+'؟'))return;
     const items=[mkItem('2160',cash,totNet,'صرف رواتب '+label)];
     if(post(items,'الصرف'))btnP.disabled=true;
