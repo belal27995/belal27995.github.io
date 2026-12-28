@@ -9150,6 +9150,7 @@ window.hsPrintSalaryReceipt=function(record,inputs){
   const snapLoan=snap?Number(snap.loan||0):0, snapCarry=snap?Number(snap.carry||0):0;
   const snapNet=snap?Number(snap.net||0):gross;
   const sumLines=gross+snapOt-snapLate-snapAbsApplied-snapLoan;
+  if(snap&&Math.abs(sumLines-snapNet)>0.01){try{alert('تعذر إصدار السند: مجموع السطور '+money(sumLines)+' لا يساوي الصافي '+money(snapNet)+'. راجع مسير الرواتب أولاً.');}catch(e){}return;}
   const LOGO=(function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.logo)return db.settings.logo;}catch(e){}try{return window.hsQuoteFallbackLogo?window.hsQuoteFallbackLogo():'';}catch(e){return '';}})();
 
   const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -9190,8 +9191,7 @@ window.hsPrintSalaryReceipt=function(record,inputs){
      +row('خصم الغياب',String(snapAbsDays)+' يوم',(snapAbsDays>0&&snapAbsApplied===0?'غير مطبّق':'مطبّق'),money(snapAbsApplied))
      +row('قسط السلفة','—','',money(snapLoan))
      +row('إجمالي الخصومات','—','',money(snapLate+snapAbsApplied+snapLoan))
-     +(snapCarry>0?row('مُرحّل للشهر القادم','—','',money(snapCarry)):'')
-     +row('تحقق: مجموع السطور',(Math.abs(sumLines-snapNet)<0.01?'مطابق':'فرق '+money(sumLines-snapNet)),'',money(sumLines)))
+     +(snapCarry>0?row('مُرحّل للشهر القادم','—','',money(snapCarry)):''))
     :row('خصومات','—','لا توجد خصومات مسجلة','0.00'))
    +'</table>'
    +'<div class="net"><span>صافي المستحق للصرف</span><span>'+money(snapNet)+' ج.م</span></div>'
