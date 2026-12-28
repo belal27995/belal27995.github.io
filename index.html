@@ -8238,7 +8238,7 @@ window.hsPayrollSheet=async function(host){
     if(post(items,'الصرف'))btnP.disabled=true;
    };
    const HOLD=false;
-   const DRY=true;
+   const DRY=false;
    if(HOLD){btnA.disabled=true;btnP.disabled=true;btnA.style.opacity='.5';btnP.style.opacity='.5';btnA.style.cursor='not-allowed';btnP.style.cursor='not-allowed';}
    row.append(btnA,btnP);
    box.append(title,p1,p2,lab,row,st);
