@@ -8572,6 +8572,82 @@ window.hsLoans=function(host){
  }catch(e){host.replaceChildren($('p','تعذر تحميل السلف.','hr-meta'));}
 };
 if(loansCard){try{window.hsLoans(loansCard);}catch(e){}}
+let lmCard=null;
+try{
+ const lmPage=hoursUI.page('قيمة الإجازة');
+ hoursUI.card('قيمة الإجازة','رصيد الإجازات وقيمته لحد تاريخ التسوية',()=>hoursUI.show(lmPage));
+ lmCard=$('section','','hr-card');
+ lmPage.body.append(lmCard);
+}catch(e){}
+window.hsLeaveMoney=function(host){
+ try{
+  const cur=(window.__hsCurrency||'EGP');
+  let emps=[];
+  try{if(typeof data!=='undefined'&&data&&Array.isArray(data.employees))emps=data.employees.filter(e=>e.state!=='ended');}catch(e){}
+  const money=v=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const pad=n=>String(n).padStart(2,'0');
+  const today=new Date();
+  const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  host.replaceChildren();
+  host.append($('p','قيمة رصيد الإجازة لحد تاريخ التسوية. الحساب مسودة، مش بيرحّل قيد ولا بيصرف حاجة.','hr-meta'));
+  const law=cur==='SAR'
+   ?'نظام العمل السعودي (المادة التاسعة بعد المائة): إجازة سنوية لا تقل عن 21 يوماً، وتزيد إلى 30 يوماً لمن أمضى خمس سنوات خدمة متصلة، بأجر يُدفع مقدماً. النظام يمنع بدلاً نقدياً عن الإجازة أثناء الخدمة، فالقيمة هنا تخص التسوية.'
+   :'قانون العمل المصري 14 لسنة 2025 (م 124): 15 يوماً في السنة الأولى، 21 يوماً من السنة الثانية، 30 يوماً بعد عشر سنوات خدمة أو تجاوز سن الخمسين. وإذا قلت الخدمة عن سنة تُحسب الإجازة بنسبة المدة بشرط 6 أشهر خدمة. و(م 125): إذا انتهت علاقة العمل قبل استنفاد الرصيد يستحق العامل الأجر المقابل للرصيد.';
+  const lawP=$('p',law,'hr-meta');lawP.style.cssText='background:#eef4fb;border:1px solid #dbe7f5;border-radius:8px;padding:8px 10px;margin:8px 0';
+  host.append(lawP);
+  const box=$('div','','hr-next-hours-body');
+  const sel=document.createElement('select');sel.style.cssText='width:100%;min-height:44px;font:inherit';
+  const o0=document.createElement('option');o0.value='';o0.textContent='اختار موظف';sel.append(o0);
+  for(const e of emps){const o=document.createElement('option');o.value=String(e.id);o.textContent=e.name+(e.code?' · '+e.code:'');sel.append(o);}
+  const hire=document.createElement('input');hire.type='date';
+  const settle=document.createElement('input');settle.type='date';settle.value=iso(today);
+  const ent=document.createElement('input');ent.type='number';ent.min='0';ent.max='60';ent.step='1';ent.value=cur==='SAR'?'21':'21';
+  const taken=document.createElement('input');taken.type='number';taken.min='0';taken.step='1';taken.value='0';
+  const mkField=(label,el)=>{const l=document.createElement('label');l.className='hr-field';const sp=document.createElement('span');sp.textContent=label;l.append(sp,el);box.append(l);return el;};
+  mkField('الموظف',sel);mkField('تاريخ التعيين',hire);mkField('تاريخ التسوية',settle);
+  mkField('استحقاق السنة (أيام)',ent);mkField('إجازة مأخوذة في السنة الحالية (أيام)',taken);
+  const out=$('div','','hr-next-report-out');
+  const note=$('p','','hr-meta');note.style.cssText='background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin:8px 0';
+  const calc=()=>{
+   out.replaceChildren();note.textContent='';
+   const e=emps.filter(x=>String(x.id)===String(sel.value))[0];
+   if(!e||!hire.value||!settle.value)return;
+   const base=Number(e.base_minor||e.baseMinor||0)/100;
+   const h=new Date(hire.value), s=new Date(settle.value);
+   if(isNaN(h)||isNaN(s)||s<h){out.append($('p','تاريخ التسوية لازم يكون بعد تاريخ التعيين.','hr-meta'));return;}
+   const months=Math.max(0,(s.getFullYear()-h.getFullYear())*12+(s.getMonth()-h.getMonth())+(s.getDate()>=h.getDate()?0:-1));
+   const anniv=new Date(h.getFullYear()+Math.floor(months/12),h.getMonth(),h.getDate());
+   const cycleMonths=Math.min(12,Math.max(0,(s.getFullYear()-anniv.getFullYear())*12+(s.getMonth()-anniv.getMonth())+(s.getDate()>=anniv.getDate()?0:-1)));
+   const entDays=Number(ent.value||0);
+   let accrued;
+   if(months<12){
+    if(months<6){accrued=0;note.textContent='الخدمة أقل من 6 أشهر: القانون المصري لا يستحق إجازة قبل إتمام 6 أشهر. القيمة صفر لحد ما تكمل المدة.';}
+    else accrued=entDays*months/12;
+   }else accrued=entDays*cycleMonths/12;
+   const tk=Math.max(0,Number(taken.value||0));
+   const bal=Math.max(0,accrued-tk);
+   const daily=base/30;
+   const val=bal*daily;
+   const tiles=$('div','','hr-next-metrics');
+   const tile=(l,v)=>{const t=$('div','','hr-next-stat');t.append($('span',l),$('b',v));return t;};
+   tiles.append(tile('الرصيد المستحق',bal.toFixed(2)+' يوم'),tile('قيمة اليوم',money(daily)+' ج.م'),tile('قيمة الرصيد',money(val)+' ج.م'));
+   out.append(tiles);
+   const tb=document.createElement('table');tb.className='hr-next-table';
+   const rows=[['مدة الخدمة عند التسوية',months+' شهر'],['المستحق في السنة الحالية',accrued.toFixed(2)+' يوم'],['إجازة مأخوذة',tk+' يوم'],['الرصيد',bal.toFixed(2)+' يوم'],['الأساسي',money(base)+' ج.م'],['أساس اليوم (الأساسي ÷ 30)',money(daily)+' ج.م'],['قيمة الرصيد',money(val)+' ج.م']];
+   for(const r of rows){const tr=document.createElement('tr');r.forEach(c=>tr.append($('td',c)));tb.append(tr);}
+   out.append(tb);
+   if(!note.textContent)note.textContent='طريقة الحساب: استحقاق السنة × شهور الخدمة في دورة الإجازة ÷ 12، ثم ناقص المأخوذ، والقيمة = الرصيد × (الأساسي ÷ 30). النسبة والتقسيم على 30 سياسة شركة، والقانون مذكور لاستحقاق الإجازة والأجر ومقابل الرصيد عند التسوية.';
+  };
+  [sel,hire,settle,ent,taken].forEach(el=>{el.addEventListener('change',calc);el.addEventListener('input',calc);});
+  sel.onchange=function(){
+   calc();
+  };
+  host.append(box,note,out);
+  host.append($('p','محسوبة على الشاشة، مفيش حفظ ولا ترحيل.','hr-meta'));
+ }catch(e){host.replaceChildren($('p','تعذر تجهيز قيمة الإجازة.','hr-meta'));}
+};
+if(lmCard){try{window.hsLeaveMoney(lmCard);}catch(e){}}
+
 
 
 let hoursLoaded=false;
