@@ -8603,7 +8603,7 @@ window.hsFormExtraFields=function(list,record,inputs){
       const note=document.createElement('p');note.className='hr-meta';note.setAttribute('data-annual-note','1');
       note.textContent='مستخدم: '+used+' يوم · متبقي: '+(rem==null?'—':rem+' يوم')+' · '+untyped+' يوم بدون نوع (غير محسوب)';
       const holder=annual.closest('label')||annual;
-      if(holder.parentElement)holder.parentElement.insertBefore(note,holder.nextSibling);
+      setTimeout(function(){document.querySelectorAll('[data-annual-note]').forEach(function(x){x.remove();});if(holder.parentElement)holder.parentElement.insertBefore(note,holder.nextSibling);},60);
      }catch{}
      try{
       const pr=await hc('emp-profile-get',{employee:record.id});
