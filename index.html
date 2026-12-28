@@ -8109,7 +8109,7 @@ window.hsPayrollCalc=async function(e,ctx){
      if(c.in!==null&&c.in>w.s){const l=c.in-w.s-Number(pen.graceMin||0);if(l>0){lateMin+=l;lateMoney+=l*(fixedRate>0?fixedRate:perMin);}}
      const coverFrom=c.out!==null?(w.e+(c.in!==null&&c.in>w.s?Math.max(0,c.in-w.s-Number(pen.graceMin||0)):0)):null;
      if(c.in!==null&&c.out!==null&&coverFrom!==null&&c.out>coverFrom){otMin+=c.out-coverFrom;for(let m=coverFrom;m<c.out;m++){if(inNight(m))otNightMin++;}}}
-   }catch(e){}
+   }catch(e){readErr.push('attendance');}
    const daily=base/30;
    const absence=untypedDays*daily;
    let nid='';
