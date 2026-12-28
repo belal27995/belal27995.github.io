@@ -8633,7 +8633,9 @@ window.hsPrintEmployeeFile=function(record,inputs){
  try{
   const v=k=>{const el=inputs&&inputs[k];return el?String(el.value||'').trim():'';};
   const rec=record||{};
-  const cur=(rec.baseMinor||0)/100, all=(rec.allowancesMinor||0)/100;
+  const get=k=>v(k)||(rec[k]==null?'':String(rec[k]));
+  const num=k=>{const t=String(get(k)).replace(/[^0-9.]/g,'');return t?Number(t):0;};
+  const cur=num('baseMinor')/100, all=num('allowancesMinor')/100;
   const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const row=(a,b)=>'<tr><th>'+esc(a)+'</th><td>'+esc(b||'—')+'</td></tr>';
@@ -8658,13 +8660,13 @@ window.hsPrintEmployeeFile=function(record,inputs){
    +'<div class="hd"><div class="m">تاريخ الطباعة: '+esc(stamp)+'<br>بواسطة: مدير النظام</div>'
    +'<div style="text-align:left"><div class="brand">حساب وان</div><div class="m">نظام حسابات ومخزون</div></div></div>'
    +'<h2 class="t">ملف الموظف</h2><div class="sub">بيانات الموظف الكاملة — نسخة للطباعة والتوقيع</div>'
-   +'<div class="who"><div><b>'+esc(rec.name)+'</b><br><span>'+esc(rec.jobTitle||'')+(rec.department?' · '+esc(rec.department):'')+'</span></div>'
+   +'<div class="who"><div><b>'+esc(rec.name)+'</b><br><span>'+esc(get('jobTitle'))+(get('department')?' · '+esc(get('department')):'')+'</span></div>'
    +'<div><span class="chip">'+esc(rec.code||'')+'</span><span class="chip">'+esc(rec.state==='active'?'على رأس العمل':(rec.state||''))+'</span></div></div>'
    +'<h3>البيانات الشخصية</h3><table>'
    +row('الاسم بالكامل',rec.name)+row('الرقم القومي / الهوية',v('nationalId'))+row('تاريخ الميلاد',v('birthDate'))+row('الجنسية',v('nationality'))
-   +row('رقم الموبايل',v('phone')||rec.phone)+row('الحساب البنكي',v('bankAccount'))
+   +row('رقم الموبايل',get('phone'))+row('الحساب البنكي',v('bankAccount'))
    +'</table><h3>بيانات الوظيفة</h3><table>'
-   +row('المسمى الوظيفي',rec.jobTitle)+row('القسم',rec.department)+row('تاريخ التعيين',rec.hiredOn)+row('البريد الإلكتروني',rec.email)
+   +row('المسمى الوظيفي',get('jobTitle'))+row('القسم',get('department'))+row('تاريخ التعيين',get('hiredOn'))+row('البريد الإلكتروني',get('email'))
    +'</table><h3>العقد</h3><table>'
    +row('بداية العقد',v('contractStart'))+row('نهاية العقد',v('contractEnd'))
    +'</table><h3>الراتب والصرف</h3><table>'
