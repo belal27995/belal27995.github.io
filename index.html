@@ -1489,7 +1489,7 @@ function invoiceMarkup(s,paper){
   tr(L('اجمالي الفاتورة','Invoice total'),m(gross),m(ldisc)),
   tr(L('خصم مسموح به','Allowed discount'),m(allow)),
   tr(L('الاجمالى بعد الخصم','Total after discount'),m(after)),
-  tx?tr(L('ضريبة القيمة المضافة','VAT')+(mixed?'':' ('+(Math.round(rv*10000)/100)+'%)'),m(s.vat)):'',
+  (tx&&(+s.vat||0)>0)?tr(L('ضريبة القيمة المضافة','VAT')+(mixed?'':' ('+(Math.round(rv*10000)/100)+'%)'),m(s.vat)):'',
   (+s.wh>0)?tr(L('خصم تحت حساب الضريبة','Withholding tax')+(s.whRate?' ('+s.whRate+'%)':''),'-'+m(s.wh)):'',
   tr(L('المبلغ المدفوع','Paid'),m(paid)),
   tr(L('المبلغ المتبقي','Remaining'),m(due))].join('');
@@ -1512,9 +1512,9 @@ ${vm&&tx?`<div style="text-align:center;font-size:${F}px;color:${BLU};font-weigh
  <tr>${(th?[L('كود','Code'),L('صنف','Item'),L('وحدة','Unit'),L('سعر','Price'),L('كمية','Qty'),L('اجمالي','Total'),L('خصم','Disc.')]:[L('الكود','Code'),L('اسم الصنف','Item'),L('الوحدة','Unit'),L('السعر','Price'),L('الكمية','Qty'),L('الاجمالي','Total'),L('الخصم','Disc.')]).map(h=>`<th style="${B}padding:${pad};background:${GREY};color:${NAV};font-weight:700;font-size:${th?'7px':FS+'px'};${th?'white-space:nowrap;':'white-space:nowrap;'}">${h}</th>`).join('')}</tr>
  ${rows}
 </table>
-<div style="display:flex;flex-direction:${th?'column':'row'};justify-content:space-between;align-items:${th?'stretch':'flex-start'};gap:6px;margin-top:${th?'4':'8'}px">
- <div style="display:flex;flex:0 0 auto;align-self:${th?'flex-start':'auto'};white-space:nowrap;border:1px solid ${NAV};font-size:${FS}px;font-weight:700"><div style="padding:${pad};background:${GREY};color:${NAV};border-inline-end:1px solid ${NAV}">${L('عدد اصناف الفاتوره','Item count')}</div><div style="padding:${pad};min-width:30px;text-align:center">${s.lines.length}</div></div>
- <table style="width:${th?'100%':'46%'};border-collapse:collapse;table-layout:fixed;font-size:${FS}px"><colgroup><col style="width:${th?'56':'50'}%"><col style="width:${th?'26':'30'}%"><col style="width:${th?'18':'20'}%"></colgroup>${tot}</table>
+<div style="display:grid;grid-template-columns:${th?'minmax(0,1fr)':'minmax(0,1fr) minmax(0,46%)'};gap:6px;align-items:start;margin-top:${th?'4':'8'}px">
+ <div style="justify-self:start;display:flex;white-space:nowrap;border:1px solid ${NAV};font-size:${FS}px;font-weight:700"><div style="padding:${pad};background:${GREY};color:${NAV};border-inline-end:1px solid ${NAV}">${L('عدد اصناف الفاتوره','Item count')}</div><div style="padding:${pad};min-width:30px;text-align:center">${s.lines.length}</div></div>
+ <table style="width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-size:${FS}px"><colgroup><col style="width:${th?'56':'50'}%"><col style="width:${th?'26':'30'}%"><col style="width:${th?'18':'20'}%"></colgroup>${tot}</table>
 </div>
 <div style="margin-top:${th?'4':'8'}px;padding:${th?'2px 5px':'5px 8px'};border:1px dashed ${NAV};font-size:${FS}px;font-weight:700;text-align:center">${L('فقط ','Only ')}${esc(hsTafqeet(total,cur))} ${L('لا غير','only')}</div>
 <div style="display:flex;justify-content:space-between;gap:10px;margin-top:${th?'14':'70'}px;font-size:${FS}px;font-weight:700;color:${NAV};white-space:nowrap">
@@ -6540,14 +6540,14 @@ function printable(d){
   ${h.externalDate?pair(L('تاريخ فاتورة المورد','Supplier invoice date'),esc(iso(h.externalDate))):''}
  </div>
 </div>
-<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px;font-size:${FS}px">
+<table style="width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;margin-top:8px;font-size:${FS}px">
  <colgroup><col style="width:11%"><col style="width:28%"><col style="width:8%"><col style="width:13%"><col style="width:8%"><col style="width:16%"><col style="width:16%"></colgroup>
  <tr>${[L('الكود','Code'),L('اسم الصنف','Item'),L('الوحدة','Unit'),L('السعر','Price'),L('الكمية','Qty'),L('الاجمالي','Total'),L('الخصم','Disc.')].map(x=>`<th style="${B};padding:${pad};background:${GREY};color:${NAV};font-weight:700;white-space:nowrap">${x}</th>`).join('')}</tr>
  ${rows}
 </table>
-<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:8px">
- <div style="display:flex;flex:0 0 auto;white-space:nowrap;border:1px solid ${NAV};font-size:${FS}px;font-weight:700"><div style="padding:${pad};background:${GREY};color:${NAV};border-inline-end:1px solid ${NAV}">${L('عدد اصناف الفاتوره','Item count')}</div><div style="padding:${pad};min-width:34px;text-align:center">${items.length}</div></div>
- <table style="width:46%;border-collapse:collapse;table-layout:fixed;font-size:${FS}px"><colgroup><col style="width:50%"><col style="width:30%"><col style="width:20%"></colgroup>${tot}</table>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);gap:8px;align-items:start;margin-top:8px">
+ <div style="justify-self:start;display:flex;white-space:nowrap;border:1px solid ${NAV};font-size:${FS}px;font-weight:700"><div style="padding:${pad};background:${GREY};color:${NAV};border-inline-end:1px solid ${NAV}">${L('عدد اصناف الفاتوره','Item count')}</div><div style="padding:${pad};min-width:34px;text-align:center">${items.length}</div></div>
+ <table style="width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-size:${FS}px"><colgroup><col style="width:50%"><col style="width:30%"><col style="width:20%"></colgroup>${tot}</table>
 </div>
 <div style="margin-top:8px;padding:5px 8px;border:1px dashed ${NAV};font-size:${FS}px;font-weight:700;text-align:center">${L('فقط ','Only ')}${esc(hsTafqeet(total,cur))} ${L('لا غير','only')}</div>
 <div style="display:flex;justify-content:space-between;gap:16px;margin-top:70px;font-size:${FS}px;font-weight:700;color:${NAV}">
