@@ -8080,7 +8080,7 @@ window.hsPayrollSheet=async function(host){
   const tot=rows.reduce((a,r)=>({base:a.base+r.base,all:a.all+r.all,absence:a.absence+r.absence,net:a.net+r.net}),{base:0,all:0,absence:0,net:0});
   const tiles=$('div','','hr-next-metrics');
   const tile=(l,v)=>{const t=$('div','','hr-next-stat');t.append($('span',l),$('b',v));return t;};
-  tiles.append(tile('إجمالي الأساسي',money(tot.base)+' ج.م'),tile('البدلات',money(tot.all)+' ج.م'),tile('خصم الغياب',money(tot.absence)+' ج.م'),tile('صافي المستحق',money(tot.net)+' ج.م'));
+  tiles.append(tile('إجمالي الأساسي',money(tot.base)+' ج.م'),tile('البدلات',money(tot.all)+' ج.م'),tile('خصم الغياب',money(0)+' ج.م'),tile('صافي المستحق',money(tot.base+tot.all)+' ج.م'));
   const wrap=$('div','','hr-next-table-wrap'), t=$('table','','hr-next-table');
   const h=$('tr');['الموظف','القسم','الأساسي','البدلات','أيام بدون نوع','خصم','خصم الغياب','الصافي'].forEach(c=>h.append($('th',c)));t.append(h);
   const tAbs=tiles.children[2], tNet=tiles.children[3];
