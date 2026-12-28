@@ -8777,6 +8777,7 @@ try{
  loansCard=$('section','','hr-card');
  loansPage.body.append(loansCard);
 }catch(e){}
+window.hsSaveBooks=function(){try{return save();}catch(e){return false;}};
 window.hsLoans=function(host){
  try{
   const KEY='hs_loans_v1';
@@ -8801,9 +8802,9 @@ window.hsLoans=function(host){
   };
   const cur=(window.__hsCurrency||'EGP');
   const postedTag=function(tag){try{return (db.jrn||[]).some(function(x){return String(x.note||'').indexOf(tag)===0;});}catch(e){return false;}};
-  const ensureAcct=function(code,name,type){try{const coa=window.BASCOA?window.BASCOA():[];if(coa.some(function(a){return String(a[0])===code;}))return true;db.coax=db.coax||[];db.coax.push({code:code,name:name,type:type});try{save();}catch(e){}return true;}catch(e){return false;}};
+  const ensureAcct=function(code,name,type){try{const coa=window.BASCOA?window.BASCOA():[];if(coa.some(function(a){return String(a[0])===code;}))return true;db.coax=db.coax||[];db.coax.push({code:code,name:name,type:type});try{window.hsSaveBooks();}catch(e){}return true;}catch(e){return false;}};
   const mkJ=function(dr,cr,amount,note){const mx=Math.max(0,...(db.jrn||[]).map(function(x){return parseInt(String(x.no||'').replace(/\D/g,''))||0;}));let jid=Date.now();while((db.jrn||[]).some(function(x){return String(x.id)===String(jid);}))jid++;return {id:jid,no:'JV-'+String(mx+1).padStart(4,'0'),date:new Date().toISOString().slice(0,10)+'T12:00:00',dr:dr,cr:cr,amount:Math.round(amount*100)/100,note:note};};
-  const postJ=function(items){try{if(!items.length)return false;const added=[];for(const it of items){db.jrn.push(it);added.push(it);}let ok=true;try{ok=(save()!==false);}catch(e){ok=false;}if(!ok){db.jrn=db.jrn.filter(function(x){return added.indexOf(x)<0;});return false;}return true;}catch(e){return false;}};
+  const postJ=function(items){try{if(!items.length)return false;const added=[];for(const it of items){db.jrn.push(it);added.push(it);}let ok=true;try{ok=(window.hsSaveBooks()!==false);}catch(e){ok=false;}if(!ok){db.jrn=db.jrn.filter(function(x){return added.indexOf(x)<0;});return false;}return true;}catch(e){return false;}};
   let emps=[];
   try{if(typeof data!=='undefined'&&data&&Array.isArray(data.employees))emps=data.employees.filter(e=>e.state!=='ended');}catch(e){}
   host.replaceChildren();
