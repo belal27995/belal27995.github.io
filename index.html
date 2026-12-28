@@ -8341,6 +8341,17 @@ window.hsPayrollCalc=async function(e,ctx){
 window.hsPayrollSheet=async function(host){
  try{
   host.replaceChildren($('p','بحسب الشهر الحالي. التأخير محسوب من البصمات بعد المهلة، والإضافي بعد نهاية الشيفت، والحد القانوني مطبَّق على كل صف. تقدر تعدّل أي رقم في خانات التأخير والإضافي.','hr-meta'));
+  try{if(!document.getElementById('hs-pay-css')){const st0=document.createElement('style');st0.id='hs-pay-css';st0.textContent='@media(max-width:560px){'+
+     '#hs-staff .hr-next-report-out p{font-size:12.5px!important;line-height:1.65!important;margin:6px 0!important}'+
+     '#hs-staff .hr-next-metrics{gap:8px!important;margin-top:10px!important}'+
+     '#hs-staff .hr-next-stat{padding:10px!important}'+
+     '#hs-staff .hr-next-stat b{font-size:15px!important}'+
+     '#hs-staff .hr-next-table-wrap{overflow-x:auto!important;max-width:100%!important}'+
+     '#hs-staff .hr-next-table{min-width:660px!important}'+
+     '#hs-staff .hr-next-table th,#hs-staff .hr-next-table td{white-space:nowrap!important;font-size:12px!important;padding:6px!important}'+
+     '#hs-staff .hr-next-report-out label{display:flex!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important;font-size:13px!important}'+
+     '#hs-staff .hr-next-report-out select{flex:1 1 100%!important;width:100%!important;max-width:100%!important}'+
+     '}';document.head.append(st0);}}catch(e){}
   const hsLoadNote=$('p','بنحسب الرواتب والبصمات… بنجهّز الاعتماد والصرف.','hr-meta');hsLoadNote.id='hs-pay-loading';host.append(hsLoadNote);
   try{let pn=host;for(let i2=0;i2<7&&pn;i2++){pn.style.maxWidth='none';pn.style.width='100%';pn=pn.parentElement;}}catch(e){}
   let pen={graceMin:15,lateRate:0,overtimeRate:1.5};
@@ -8420,12 +8431,12 @@ window.hsPayrollSheet=async function(host){
    const p1=$('p','المستحق للصرف: '+money(totNet)+' ج.م · عدد الموظفين: '+rows.length,'hr-meta');
    const p2=$('p','الاستحقاق: مدين 5220 رواتب وأجور / دائن 2160 رواتب مستحقة بمبلغ '+money(expTotal)+' ج.م'+(totLoan>0?'، وسلف الموظفين: مدين 2160 / دائن 1160 بمبلغ '+money(totLoan)+' ج.م':''),'hr-meta');
    const sel=document.createElement('select');cashList.forEach(function(c){const o=document.createElement('option');o.value=c[0];o.textContent=c[1];sel.appendChild(o);});
-   sel.style.cssText='padding:8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit';
+   sel.style.cssText='padding:8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;flex:1 1 150px;min-width:0;max-width:100%';
    const lab=$('label','حساب الصرف: ');lab.appendChild(sel);lab.style.cssText='display:flex;gap:8px;align-items:center;margin:8px 0;font-size:14px';
-   const row=$('div');row.style.cssText='display:flex;gap:10px;flex-wrap:wrap';
+   const row=$('div');row.style.cssText='display:flex;gap:10px;flex-wrap:wrap;margin-top:10px';
    const btnA=document.createElement('button');btnA.type='button';btnA.textContent='اعتماد الاستحقاق';
    const btnP=document.createElement('button');btnP.type='button';btnP.textContent='صرف الرواتب';
-   [btnA,btnP].forEach(function(b){b.style.cssText='padding:9px 14px;border:1px solid #1d3557;background:#1d3557;color:#fff;border-radius:8px;font:inherit;cursor:pointer';});
+   [btnA,btnP].forEach(function(b){b.style.cssText='padding:10px 14px;border:1px solid #1d3557;background:#1d3557;color:#fff;border-radius:8px;font:inherit;cursor:pointer;flex:1 1 140px;white-space:nowrap';});
    const st=$('p','','hr-meta');st.id='hs-pay-status';
    try{const _pn=window.__hsPayNote;if(_pn&&_pn.month===hsSheetMonth&&_pn.text)st.textContent=_pn.text;}catch(e){}
    const ensureAcct=function(code,name,type){
@@ -8654,9 +8665,9 @@ const repPdf=async()=>{
   const sub=document.createElement('div');sub.style.cssText='text-align:center;font-size:10.5px;color:#6b7280;margin:0 0 8px';
   sub.textContent=repLast.note||'بيانات الموظفين والفروع والمرتب — نسخة للطباعة';
   sheet.append(hd,h1,sub);
-  const table=$('table');table.style.cssText='width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;line-height:1.6';const cg=document.createElement('colgroup');const n=repLast.head.length,lastW=n>2?18:100/n,otherW=(100-lastW)/(n-1);for(let ci=0;ci<n;ci++){const col=document.createElement('col');col.style.width=(ci===n-1?lastW:otherW)+'%';cg.append(col);}table.append(cg);
+  const table=$('table');table.style.cssText='width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;line-height:1.6';const cg=document.createElement('colgroup');const n=repLast.head.length,nameW=n>2?24:100/n,otherW=(100-nameW)/(n-1);for(let ci=0;ci<n;ci++){const col=document.createElement('col');col.style.width=(ci===0?nameW:otherW)+'%';cg.append(col);}table.append(cg);
   const thead=document.createElement('thead'),tbody=document.createElement('tbody'),hr=$('tr');
-  for(const c of repLast.head){const th=$('td',c);th.style.cssText='border:1px solid #cfd9e4;padding:9px 7px;text-align:start;background:#ebf3fb;font-weight:700;line-height:1.5;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere';hr.append(th);}
+  for(const c of repLast.head){const th=$('td',c);th.style.cssText='border:1px solid #cfd9e4;padding:7px 5px;text-align:start;background:#ebf3fb;font-weight:700;line-height:1.4;vertical-align:middle;white-space:nowrap;font-size:11px';hr.append(th);}
   thead.append(hr);table.append(thead,tbody);sheet.append(table);
   const foot=document.createElement('div');foot.style.cssText='display:flex;justify-content:space-between;color:#9ca3af;font-size:9px;margin-top:12px;border-top:1px solid #e5e7eb;padding-top:6px';const ftL=document.createElement('span');ftL.textContent=(repLast.title||'تقرير')+' — نسخة للطباعة';const ftR=document.createElement('span');foot.append(ftL,ftR);sheet.append(foot);
   holder=document.createElement('div');
@@ -8723,7 +8734,7 @@ const repOpen=async(key)=>{
   if(!live())return;
   if(!sheet){try{const raw=localStorage.getItem('hs_payroll_sheet_v1');if(raw){const o=JSON.parse(raw);if(o&&o.month&&Array.isArray(o.rows))sheet=o;}}catch(e){}}
   if(!sheet||!sheet.rows.length){repOut.replaceChildren(repMsg('لسه مفيش مسير رواتب محفوظ. افتح «مسير الرواتب» من قسم التقارير، وبعد ما يتحسب ويتحفظ هتلاقي أرقامه هنا.'));return;}
-  const pm=v=>Math.round((Number(v)||0)*100);
+  const pnum=v=>new Intl.NumberFormat('ar-EG-u-nu-latn',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v)||0);
   const head=['الموظف','الأساسي','البدلات','خصم الغياب','خصم التأخير','إضافي','قسط سلفة','الصافي'];
   const tot={base:0,all:0,abs:0,late:0,ot:0,loan:0,net:0};
   const rows=sheet.rows.map(function(r){
@@ -8731,12 +8742,12 @@ const repOpen=async(key)=>{
    let net=Number(r.net);
    if(!isFinite(net)){let ded=abs+late+loan;const cap=Number(r.cap||0);if(cap>0&&ded>cap)ded=cap;net=base+all+ot-ded;}
    tot.base+=base;tot.all+=all;tot.abs+=abs;tot.late+=late;tot.ot+=ot;tot.loan+=loan;tot.net+=net;
-   return [r.name,repMoney(pm(base)),repMoney(pm(all)),repMoney(pm(abs)),repMoney(pm(late)),repMoney(pm(ot)),repMoney(pm(loan)),repMoney(pm(net))];
+   return [r.name,pnum(base),pnum(all),pnum(abs),pnum(late),pnum(ot),pnum(loan),pnum(net)];
   });
-  const totalRow=['الإجمالي',repMoney(pm(tot.base)),repMoney(pm(tot.all)),repMoney(pm(tot.abs)),repMoney(pm(tot.late)),repMoney(pm(tot.ot)),repMoney(pm(tot.loan)),repMoney(pm(tot.net))];
+  const totalRow=['الإجمالي',pnum(tot.base),pnum(tot.all),pnum(tot.abs),pnum(tot.late),pnum(tot.ot),pnum(tot.loan),pnum(tot.net)];
   let when='';
   try{if(sheet.savedAt){const d=new Date(sheet.savedAt);if(!isNaN(d))when=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short'}).format(d);}}catch(e){}
-  const headerLine='أرقام مسير الرواتب زي ما اتحفظت'+(when?' بتاريخ '+when:'')+' · الشهر '+sheet.month+'. مفيش إعادة حساب هنا، ولو عدّلت الدوام احفظ المسير تاني.';
+  const headerLine='أرقام مسير الرواتب زي ما اتحفظت'+(when?' بتاريخ '+when:'')+' · الشهر '+sheet.month+' · المبالغ بعملة '+((cfg&&cfg.currency)||'EGP')+'. مفيش إعادة حساب هنا، ولو عدّلت الدوام احفظ المسير تاني.';
   const note='التقرير للعرض بس، ومفيش صرف من هنا.';
   repLast={kind:'payroll',title:'تقرير الرواتب',head:head,rows:rows.concat([totalRow]),note:headerLine+' '+note};
   repOut.replaceChildren(repHeadPdf('تقرير الرواتب'),repMsg(headerLine),repTable(head,rows.concat([totalRow])),repMsg(note));return;
