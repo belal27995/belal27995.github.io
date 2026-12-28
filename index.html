@@ -8114,7 +8114,7 @@ window.hsPayrollSheet=async function(host){
   const tile=(l,v)=>{const t=$('div','','hr-next-stat');t.append($('span',l),$('b',v));return t;};
   tiles.append(tile('إجمالي الأساسي',money(tot.base)+' ج.م'),tile('البدلات',money(tot.all)+' ج.م'),tile('خصم الغياب',money(0)+' ج.م'),tile('أقساط السلف',money(tot.loan)+' ج.م'),tile('صافي المستحق',money(tot.base+tot.all-tot.loan)+' ج.م'));
   const wrap=$('div','','hr-next-table-wrap'), t=$('table','','hr-next-table');
-  const h=$('tr');['الموظف','القسم','الأساسي','البدلات','أيام بدون نوع','تأخير (دقيقة)','خصم التأخير','إضافي','خصم','خصم الغياب','قسط السلف','مرحّل','الصافي'].forEach(c=>h.append($('th',c)));t.append(h);
+  const h=$('tr');['الموظف','القسم','الأساسي','البدلات','أيام بدون نوع','تأخير (دقيقة)','خصم التأخير','إضافي','خصم','خصم الغياب','قسط السلف','مرحّل','الصافي','طباعة'].forEach(c=>h.append($('th',c)));t.append(h);
   const tAbs=tiles.children[2], tNet=tiles.children[4];
   let tfAbs=null,tfNet=null,tfLate=null,tfOt=null,tfCarry=null;
   const recompute=function(){
@@ -8139,6 +8139,32 @@ window.hsPayrollSheet=async function(host){
    if(tfCarry)tfCarry.textContent=money(carry);
    if(tfNet)tfNet.textContent=money(net);
   };
+  const printSlip=function(r){
+   const LOGO=(function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.logo)return db.settings.logo;}catch(e){}try{return window.hsQuoteFallbackLogo?window.hsQuoteFallbackLogo():'';}catch(e){return '';}})();
+   const company=(function(){try{return (db&&db.settings&&db.settings.name)||'';}catch(e){return '';}})();
+   const a=r.deduct?r.absence:0;const L=Number(r.lateAmt||0),O=Number(r.otAmt||0);let ded=a+L+r.loan;let cf=0;if(r.cap>0&&ded>r.cap){cf=ded-r.cap;ded=r.cap;}const net=r.base+r.all+O-ded;
+   const line=(k,v)=>'<tr><td>'+k+'</td><td style="text-align:left;font-variant-numeric:tabular-nums">'+v+'</td></tr>';
+   let html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><title>سند راتب — '+r.name+'</title><style>@page{size:A4 portrait;margin:14mm}body{font-family:Cairo,Tahoma,Arial,sans-serif;color:#1f2937;margin:0}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1d3557;padding-bottom:8px}h2{text-align:center;margin:14px 0 6px}.m{color:#6b7280;font-size:11px}table{width:100%;border-collapse:collapse;margin-top:12px}td{border-bottom:1px solid #e5e7eb;padding:8px;font-size:13px}tfoot td{font-weight:800;background:#eef4fb;border-top:2px solid #1d3557}</style></head><body>';
+   html+='<div class="hd"><div class="m">'+label+'</div>'+(LOGO?'<img src="'+LOGO+'" style="max-height:46px;max-width:170px">':'<b>'+company+'</b>')+'</div>';
+   html+='<h2>سند راتب — '+r.name+(r.code?' · '+r.code:'')+'</h2>';
+   html+='<p class="m">'+company+' · '+(r.dept||'—')+' · صدر في '+new Date().toLocaleDateString('ar-EG')+'</p>';
+   html+='<table><tbody>';
+   html+=line('الراتب الأساسي',money(r.base));
+   html+=line('البدلات',money(r.all));
+   html+=line('أيام بدون أجر',String(r.days));
+   html+=line('خصم الغياب',money(a));
+   html+=line('تأخير (دقيقة)',String(r.lateMin||0));
+   html+=line('خصم التأخير',money(L));
+   html+=line('إضافي',money(O));
+   html+=line('قسط السلفة',money(r.loan));
+   html+='</tbody><tfoot>'+line('الصافي','<b>'+money(net)+'</b>')+(cf>0?line('مُرحّل للشهر القادم',money(cf)):'')+'</tfoot></table>';
+   html+='<p class="m">مسودة للمراجعة — لم يُرحّل قيد ولا يُصرف منها شيء إلا بموافقة صاحب العمل.</p></body></html>';
+   const f=document.createElement('iframe');f.style.position='fixed';f.style.right='-10000px';f.style.width='210mm';f.style.height='297mm';document.body.appendChild(f);
+   const d=f.contentWindow.document;d.open();d.write(html);d.close();
+   const go=function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}setTimeout(function(){try{f.remove();}catch(e){}},60000);};
+   const waitF=function(n){let ok=false;try{ok=!!(f.contentWindow.document.fonts&&f.contentWindow.document.fonts.check('12px Cairo'));}catch(e){return go();}if(ok)return go();if(n<=0)return go();setTimeout(function(){waitF(n-1);},150);};
+   setTimeout(function(){waitF(40);},250);
+  };
   for(const r of rows){
    r.deduct=false;
    const tr=$('tr');
@@ -8154,7 +8180,11 @@ window.hsPayrollSheet=async function(host){
    const cAbs=$('td',money(0)),cLoan=$('td',money(r.loan)),cCarry=$('td','—'),cNet=$('td',money(r.base+r.all));
    r.cAbs=cAbs;r.cCarry=cCarry;r.cNet=cNet;
    [r.name+(r.code?' · '+r.code:''),r.dept||'—',money(r.base),money(r.all),String(r.days)].forEach(c=>tr.append($('td',c)));
-   tr.append(cLateMin,cLate,cOt,tdCk,cAbs,cLoan,cCarry,cNet);
+   const slipBtn=document.createElement('button');slipBtn.type='button';slipBtn.textContent='طباعة';
+   slipBtn.style.cssText='padding:6px 12px;border:1px solid #1d3557;background:#fff;color:#1d3557;border-radius:8px;font:inherit;cursor:pointer';
+   slipBtn.onclick=function(){try{printSlip(r);}catch(e){}};
+   const tdSlip=$('td','');tdSlip.appendChild(slipBtn);
+   tr.append(cLateMin,cLate,cOt,tdCk,cAbs,cLoan,cCarry,cNet,tdSlip);
    ck.onchange=function(){r.deduct=ck.checked;recompute();};
    lateIn.oninput=function(){const v=Number(lateIn.value||0);r.lateAmt=isFinite(v)?Math.max(0,v):0;recompute();};
    otIn.oninput=function(){const v=Number(otIn.value||0);r.otAmt=isFinite(v)?Math.max(0,v):0;recompute();};
