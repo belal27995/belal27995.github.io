@@ -8959,19 +8959,20 @@ window.hsPrintSalaryReceipt=function(record,inputs){
   const no='SR-'+now.getFullYear()+'-'+String(rec.code||'').replace(/\D/g,'').slice(-4);
   const row=(a,b,c,d)=>'<tr><td>'+esc(a)+'</td><td>'+esc(b||'—')+'</td><td>'+esc(c||'—')+'</td><td style="text-align:left;font-weight:700">'+esc(d)+'</td></tr>';
   const html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>سند استلام راتب — '+esc(rec.name)+'</title>'
-   +'<style>@page{size:A4;margin:14mm}body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#1f2937;margin:0}'
-   +'.hd{display:flex;justify-content:space-between;border-bottom:3px solid #1d3557;padding-bottom:10px}'
-   +'.m{font-size:11px;color:#6b7280;line-height:1.8}.brand{font-size:22px;font-weight:800;color:#0b4f6c}'
-   +'h2{text-align:center;font-size:22px;margin:18px 0 4px}.sub{text-align:center;color:#6b7280;font-size:12px;margin-bottom:14px}'
-   +'h3{font-size:13px;margin:16px 0 6px;color:#0b4f6c;border-right:4px solid #1d3557;padding-right:8px}'
-   +'table{width:100%;border-collapse:collapse}th,td{font-size:12px;padding:7px 6px;border-bottom:1px solid #e5e7eb;text-align:right}'
+   +'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"><style>@page{size:A4;margin:12mm}body{font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1f2937;margin:0;font-size:11px}'
+   +'.hd{display:flex;justify-content:space-between;border-bottom:2px solid #1d3557;padding-bottom:7px}'
+   +'.m{font-size:9.5px;color:#6b7280;line-height:1.6}.brand{font-size:15px;font-weight:800;color:#0b4f6c}'
+   +'h2{text-align:center;font-size:19px;margin:10px 0 2px}.sub{text-align:center;color:#6b7280;font-size:10.5px;margin-bottom:9px}'
+   +'h3{font-size:11.5px;margin:9px 0 3px;color:#0b4f6c;border-right:3px solid #1d3557;padding-right:6px}'
+   +'table{width:100%;border-collapse:collapse}th,td{font-size:10.5px;padding:4px 6px;border-bottom:1px solid #eef1f5;text-align:right}'
    +'th{background:#f3f6fa;color:#374151;font-weight:700}.kv th{width:30%;color:#6b7280;font-weight:600;background:none}'
-   +'.net{margin-top:14px;background:#eef4fb;border:1px solid #dbe7f5;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:800;color:#0b4f6c}'
-   +'.words{margin-top:8px;border:1px dashed #cbd5e1;border-radius:8px;padding:10px;font-size:12px;color:#374151}'
-   +'.sig{display:flex;gap:30px;margin-top:46px}.sig div{flex:1;text-align:center;font-size:12px}.sig .ln{border-top:1px solid #9ca3af;height:26px;margin-bottom:6px}'
-   +'.ft{display:flex;justify-content:space-between;color:#9ca3af;font-size:10px;margin-top:26px;border-top:1px solid #e5e7eb;padding-top:8px}'
+   +'.net{margin-top:9px;background:#eef4fb;border:1px solid #dbe7f5;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800;color:#0b4f6c}'
+   +'.words{margin-top:6px;border:1px dashed #cbd5e1;border-radius:8px;padding:7px 9px;font-size:10.5px;color:#374151}'
+   +'.sig{display:flex;gap:30px;margin-top:26px}.sig div{flex:1;text-align:center;font-size:10.5px}.sig .ln{border-top:1px solid #9ca3af;height:22px;margin-bottom:5px}'
+   +'.ft{display:flex;justify-content:space-between;color:#9ca3af;font-size:9px;margin-top:14px;border-top:1px solid #e5e7eb;padding-top:6px}'
    +'</style></head><body>'
-   +'<div class="hd"><div class="m">رقم السند: '+esc(no)+'<br>التاريخ: '+esc(now.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}))+'<br>الحالة: مسودة</div>'
+   +'<div class="hd"><div><div class="brand" style="font-size:15px;color:#0b4f6c;font-weight:800;margin-bottom:2px">'+esc((function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.name)return String(db.settings.name);}catch(e){}return 'حساب وان';})())+'</div><div class="m">'+(rec.branch?esc(rec.branch)+'<br>':'')+'نظام حساب وان للمحاسبة والمخزون</div></div>'
+   +'<div class="m" style="text-align:left">رقم السند: '+esc(no)+'<br>التاريخ: '+esc(now.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}))+'<br>الحالة: مسودة</div>'
    +'<div style="text-align:left">'+(LOGO?'<img src="'+LOGO+'" alt="" style="max-height:52px;max-width:190px;object-fit:contain">':'<div class="brand">حساب وان</div>')+'<div class="m">نظام حسابات ومخزون</div></div></div>'
    +'<h2>سند استلام راتب</h2><div class="sub">إقرار باستلام مستحقات شهر '+esc(mLabel)+'</div>'
    +'<h3>بيانات الموظف</h3><table class="kv">'
@@ -8996,8 +8997,13 @@ window.hsPrintSalaryReceipt=function(record,inputs){
   f.style.position='fixed';f.style.right='-10000px';f.style.width='210mm';f.style.height='297mm';
   document.body.appendChild(f);
   const doc=f.contentWindow.document;doc.open();doc.write(html);doc.close();
-  setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}
-   setTimeout(function(){try{f.remove();}catch(e){}},60000);},400);
+  let printed=false;
+  const go=function(){if(printed)return;printed=true;try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}
+   setTimeout(function(){try{f.remove();}catch(e){}},60000);};
+  try{
+   const fr=f.contentWindow.document.fonts&&f.contentWindow.document.fonts.ready;
+   if(fr&&fr.then){fr.then(function(){setTimeout(go,120);});setTimeout(go,1600);}else setTimeout(go,400);
+  }catch(e){setTimeout(go,400);}
  }catch(e){alert('تعذر تجهيز السند');}
 };
 
@@ -9012,42 +9018,47 @@ window.hsPrintEmployeeFile=function(record,inputs){
 
   const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const row=(a,b)=>'<tr><th>'+esc(a)+'</th><td>'+esc(b||'—')+'</td></tr>';
+  const CO=(function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.name)return String(db.settings.name);}catch(e){}return 'حساب وان';})();
+  const BR=String(rec.branch||'');
   const d=new Date();
   const stamp=d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+  const shEl=inputs&&inputs.shift;
+  const shiftTxt=(shEl&&shEl.options&&shEl.selectedIndex>=0)?String(shEl.options[shEl.selectedIndex].textContent||'').trim():'';
+  let loanBal=0;
+  try{const raw=localStorage.getItem('hs_loans_v1');const ls=raw?JSON.parse(raw):[];const md=(a,b)=>{const A=String(a||'').split('-').map(Number),B=String(b||'').split('-').map(Number);return (B[0]-A[0])*12+(B[1]-A[1]);};const mk=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');for(const L of (Array.isArray(ls)?ls:[])){if(String(L.emp)!==String(rec.id))continue;const n=Math.max(1,Number(L.installments)||1),amt=Number(L.amount||0),per=amt/n;const k=Math.max(0,Math.min(n,md(L.start,mk)));loanBal+=Math.max(0,amt-per*k);}}catch(e){}
+  const stateTxt=rec.state==='active'?'على رأس العمل':rec.state==='leave'?'إجازة':rec.state==='ended'?'انتهت الخدمة':(rec.state||'');
+  const pair=(l,x)=>'<div class="p"><span class="l">'+esc(l)+'</span><span class="v">'+esc(x||'—')+'</span></div>';
+  const wide=(l,x)=>'<div class="p wide"><span class="l">'+esc(l)+'</span><span class="v">'+esc(x||'—')+'</span></div>';
+  const sec=(t,items,extra)=>{let h='<h3>'+esc(t)+'</h3><div class="grid">';for(const it of items)h+=pair(it[0],it[1]);h+=(extra||'')+'</div>';return h;};
   const html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>ملف الموظف — '+esc(rec.name)+'</title>'
-   +'<style>@page{size:A4;margin:14mm}body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#1f2937;margin:0}'
-   +'.hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1d3557;padding-bottom:10px}'
-   +'.hd h1{font-size:20px;margin:0 0 4px}.hd .m{font-size:11px;color:#6b7280;line-height:1.7}'
-   +'.brand{font-size:22px;font-weight:800;color:#0b4f6c;letter-spacing:-.5px}'
-   +'h2.t{text-align:center;font-size:22px;margin:18px 0 4px}.sub{text-align:center;color:#6b7280;font-size:12px;margin-bottom:16px}'
-   +'.who{background:#eef4fb;border:1px solid #dbe7f5;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}'
-   +'.who b{font-size:19px}.who span{font-size:12px;color:#4b5563}'
-   +'.chip{display:inline-block;border:1px solid #93c5fd;color:#1d4ed8;border-radius:999px;padding:2px 10px;font-size:11px;margin-left:6px}'
-   +'h3{font-size:13px;margin:18px 0 6px;color:#0b4f6c;border-right:4px solid #1d3557;padding-right:8px}'
-   +'table{width:100%;border-collapse:collapse}th,td{font-size:12px;padding:7px 6px;border-bottom:1px solid #e5e7eb;text-align:right}'
-   +'th{color:#6b7280;font-weight:600;width:42%}td{font-weight:700}'
-   +'.sig{display:flex;gap:40px;margin-top:42px}.sig div{flex:1;text-align:center;font-size:12px}'
-   +'.sig .ln{border-top:1px solid #9ca3af;margin-bottom:6px;height:26px}'
-   +'.ft{display:flex;justify-content:space-between;color:#9ca3af;font-size:10px;margin-top:26px;border-top:1px solid #e5e7eb;padding-top:8px}'
+   +'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"><style>@page{size:A4;margin:12mm}'
+   +'*{box-sizing:border-box}body{font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1f2937;margin:0;font-size:11px}'
+   +'.hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1d3557;padding-bottom:7px}'
+   +'.co{font-size:15px;font-weight:800;color:#0b4f6c;margin:0 0 2px}.m{font-size:9.5px;color:#6b7280;line-height:1.6}'
+   +'.cob{display:flex;gap:10px;align-items:center}.brand{font-size:15px;font-weight:800;color:#0b4f6c}'
+   +'h1{text-align:center;font-size:19px;margin:10px 0 2px}.sub{text-align:center;color:#6b7280;font-size:10.5px;margin-bottom:9px}'
+   +'.who{background:#f4f8fc;border:1px solid #dbe7f5;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}'
+   +'.who b{font-size:16px}.who .s{font-size:10px;color:#4b5563}'
+   +'.chip{display:inline-block;border:1px solid #93c5fd;color:#1d4ed8;border-radius:999px;padding:1px 9px;font-size:9.5px;margin-right:5px;background:#fff}'
+   +'h3{font-size:11.5px;margin:9px 0 3px;color:#0b4f6c;border-right:3px solid #1d3557;padding-right:6px}'
+   +'.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}'
+   +'.p{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eef1f5;padding:4px 0}'
+   +'.p .l{color:#6b7280;font-size:10px}.p .v{font-weight:700;font-size:10.5px;text-align:left}.p.wide{grid-column:1/-1}'
+   +'.sig{display:flex;gap:40px;margin-top:24px}.sig div{flex:1;text-align:center;font-size:10.5px}'
+   +'.sig .ln{border-top:1px solid #9ca3af;margin-bottom:5px;height:22px}'
+   +'.ft{display:flex;justify-content:space-between;color:#9ca3af;font-size:9px;margin-top:16px;border-top:1px solid #e5e7eb;padding-top:6px}'
    +'</style></head><body>'
-   +'<div class="hd"><div class="m">تاريخ الطباعة: '+esc(stamp)+'<br>بواسطة: مدير النظام</div>'
-   +'<div style="text-align:left">'+(LOGO?'<img src="'+LOGO+'" alt="" style="max-height:52px;max-width:190px;object-fit:contain">':'<div class="brand">حساب وان</div>')+'<div class="m">نظام حسابات ومخزون</div></div></div>'
-   +'<h2 class="t">ملف الموظف</h2><div class="sub">بيانات الموظف الكاملة — نسخة للطباعة والتوقيع</div>'
-   +'<div class="who"><div><b>'+esc(rec.name)+'</b><br><span>'+esc(get('jobTitle'))+(get('department')?' · '+esc(get('department')):'')+'</span></div>'
-   +'<div><span class="chip">'+esc(rec.code||'')+'</span><span class="chip">'+esc(rec.state==='active'?'على رأس العمل':(rec.state||''))+'</span></div></div>'
-   +'<h3>البيانات الشخصية</h3><table>'
-   +row('الاسم بالكامل',rec.name)+row('الرقم القومي / الهوية',v('nationalId'))+row('تاريخ الميلاد',v('birthDate'))+row('الجنسية',v('nationality'))
-   +row('رقم الموبايل',get('phone'))+row('الحساب البنكي',v('bankAccount'))
-   +'</table><h3>بيانات الوظيفة</h3><table>'
-   +row('المسمى الوظيفي',get('jobTitle'))+row('القسم',get('department'))+row('تاريخ التعيين',get('hiredOn'))+row('البريد الإلكتروني',get('email'))
-   +'</table><h3>العقد</h3><table>'
-   +row('بداية العقد',v('contractStart'))+row('نهاية العقد',v('contractEnd'))
-   +'</table><h3>الراتب والصرف</h3><table>'
-   +row('الراتب الأساسي',money(cur)+' ج.م')+row('البدلات',money(all)+' ج.م')+row('الإجمالي',money(cur+all)+' ج.م')
-   +'</table><h3>الدوام والإجازات</h3><table>'
-   +row('رصيد الإجازة السنوية',v('annualDays')?v('annualDays')+' يوم':'—')
-   +'</table>'
+   +'<div class="hd"><div class="cob">'+(LOGO?'<img src="'+LOGO+'" alt="" style="max-height:44px;max-width:150px;object-fit:contain">':'<div class="brand">حساب وان</div>')
+   +'<div><div class="co">'+esc(CO)+'</div><div class="m">'+(BR?esc(BR)+'<br>':'')+'نظام حساب وان للمحاسبة والمخزون</div></div></div>'
+   +'<div class="m" style="text-align:left">تاريخ الطباعة: '+esc(stamp)+'<br>بواسطة: مدير النظام<br>صفحة 1 من 1</div></div>'
+   +'<h1>ملف الموظف</h1><div class="sub">بيانات الموظف الكاملة — نسخة للطباعة والتوقيع</div>'
+   +'<div class="who"><div><b>'+esc(rec.name)+'</b><div class="s">'+esc(get('jobTitle')||'—')+(get('department')?' · '+esc(get('department')):'')+(BR?' · '+esc(BR):'')+'</div></div>'
+   +'<div><span class="chip">'+esc(rec.code||'')+'</span>'+(stateTxt?'<span class="chip">'+esc(stateTxt)+'</span>':'')+'</div></div>'
+   +sec('البيانات الشخصية',[['الاسم الرباعي',rec.name],['الرقم القومي / الهوية',v('nationalId')],['تاريخ الميلاد',v('birthDate')],['الجنسية',v('nationality')],['الحالة الاجتماعية',''],['رقم الموبايل',get('phone')]],wide('العنوان',''))
+   +sec('بيانات الوظيفة',[['المسمى الوظيفي',get('jobTitle')],['القسم',get('department')],['الفرع',BR],['تاريخ التعيين',get('hiredOn')],['نوع العقد',''],['المدير المباشر','']])
+   +sec('العقد',[['بداية العقد',v('contractStart')],['نهاية العقد',v('contractEnd')],['فترة التجربة',''],['مدة الإشعار','']])
+   +sec('الراتب والصرف',[['الراتب الأساسي',money(cur)+' ج.م'],['البدلات',money(all)+' ج.م'],['إجمالي الراتب',money(cur+all)+' ج.م'],['طريقة الصرف',''],['البريد الإلكتروني',get('email')]],wide('الحساب البنكي',v('bankAccount')))
+   +sec('الدوام والإجازات',[['الشفت',shiftTxt||'—'],['أيام العمل',''],['رصيد الإجازة السنوية',v('annualDays')?v('annualDays')+' يوم':'—'],['إجازات مستنزلة',''],['رصيد السلف',loanBal>0?money(loanBal)+' ج.م':'—'],['البصمة','']])
    +'<div class="sig"><div><div class="ln"></div>توقيع الموظف<br><b>'+esc(rec.name)+'</b></div>'
    +'<div><div class="ln"></div>مدير الموارد البشرية<br><b>&nbsp;</b></div></div>'
    +'<div class="ft"><span>ملف الموظف — نسخة للطباعة</span><span>صادر من نظام حساب وان · hesabone.com</span></div>'
@@ -9056,8 +9067,13 @@ window.hsPrintEmployeeFile=function(record,inputs){
   f.style.position='fixed';f.style.right='-10000px';f.style.width='210mm';f.style.height='297mm';
   document.body.appendChild(f);
   const doc=f.contentWindow.document;doc.open();doc.write(html);doc.close();
-  setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}
-   setTimeout(function(){try{f.remove();}catch(e){}},60000);},400);
+  let printed=false;
+  const go=function(){if(printed)return;printed=true;try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}
+   setTimeout(function(){try{f.remove();}catch(e){}},60000);};
+  try{
+   const fr=f.contentWindow.document.fonts&&f.contentWindow.document.fonts.ready;
+   if(fr&&fr.then){fr.then(function(){setTimeout(go,120);});setTimeout(go,1600);}else setTimeout(go,400);
+  }catch(e){setTimeout(go,400);}
  }catch(e){alert('تعذر تجهيز الطباعة');}
 };
 
