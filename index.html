@@ -8560,6 +8560,9 @@ window.hsFormExtraFields=function(list,record,inputs){
  try{
   const shift=inputs.shift=field(list,'الشفت','shift','',{choices:[['','بدون شفت']]});
   const annual=inputs.annualDays=field(list,'رصيد الإجازة السنوية (يوم)','annualDays','',{max:3,mode:'numeric'});
+  const pf=[['contractStart','بداية العقد'],['contractEnd','نهاية العقد'],['nationalId','الرقم القومي / الهوية'],['birthDate','تاريخ الميلاد'],['phone','التليفون'],['nationality','الجنسية'],['bankAccount','الحساب البنكي']];
+  for(const [k,l] of pf){inputs[k]=field(list,l,k,'',{});}
+  window.__hsFormState.profileVersion=0;
   window.__hsFormState={annualVersion:0,annualLoaded:false};
   void (async()=>{
    try{
@@ -8576,6 +8579,13 @@ window.hsFormExtraFields=function(list,record,inputs){
     if(record&&record.id){
      const a=await api('emp-annual-get',{employee:record.id});
      if(a&&a.ok){window.__hsFormState.annualVersion=a.version||0;if(a.annual_days!=null)annual.value=String(a.annual_days);}
+     try{
+      const pr=await api('emp-profile-get',{employee:record.id});
+      if(pr&&pr.ok&&pr.profile){window.__hsFormState.profileVersion=pr.profile.version||0;
+       for(const [k] of pf){const v=pr.profile[k==='contractStart'?'contract_start':k==='contractEnd'?'contract_end':k==='nationalId'?'national_id':k==='birthDate'?'birth_date':k==='bankAccount'?'bank_account':k];
+        if(v!=null&&inputs[k])inputs[k].value=String(v);}
+      }
+     }catch{}
      try{
       const lv=await api('leave',{employee:record.id});
       const rows=(lv&&lv.ok&&lv.rows)||[];
@@ -8616,6 +8626,11 @@ window.hsFormExtraSave=async function(recordId,record,inputs){
     if(r&&r.ok)st.annualVersion=r.version||st.annualVersion;
    }
   }
+  try{
+   const pfv={contractStart:(inputs.contractStart&&inputs.contractStart.value||'').trim(),contractEnd:(inputs.contractEnd&&inputs.contractEnd.value||'').trim(),nationalId:(inputs.nationalId&&inputs.nationalId.value||'').trim(),birthDate:(inputs.birthDate&&inputs.birthDate.value||'').trim(),phone:(inputs.phone&&inputs.phone.value||'').trim(),nationality:(inputs.nationality&&inputs.nationality.value||'').trim(),bankAccount:(inputs.bankAccount&&inputs.bankAccount.value||'').trim()};
+   const pr=await api('emp-profile-save',{employee:recordId,expected:st.profileVersion||0,fields:pfv});
+   if(pr&&pr.ok)st.profileVersion=pr.version||st.profileVersion;
+  }catch{}
   const sid=(inputs.shift&&inputs.shift.value)||'';
   if(sid){
    const shifts=await api('shift-list');
