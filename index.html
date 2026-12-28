@@ -8989,6 +8989,7 @@ window.hsPrintSalaryReceipt=function(record,inputs){
 
   const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const words=(function(){try{if(typeof window.hsArabicMoney==='function'){const w=window.hsArabicMoney(gross);return w?String(w):'';}}catch(e){}return '';})();
   const now=new Date();
   const mLabel=now.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
   const no='SR-'+now.getFullYear()+'-'+String(rec.code||'').replace(/\D/g,'').slice(-4);
@@ -9021,7 +9022,7 @@ window.hsPrintSalaryReceipt=function(record,inputs){
    +row('خصومات','—','لا توجد خصومات مسجلة','0.00')
    +'</table>'
    +'<div class="net"><span>صافي المستحق للصرف</span><span>'+money(gross)+' ج.م</span></div>'
-   +'<div class="words">فقط وقدره: '+esc(window.hsArabicMoney(gross))+'</div>'
+   +(words?('<div class="words">فقط وقدره: '+esc(words)+'</div>'):'')
    +'<h3>إقرار الاستلام</h3><div style="font-size:12px;line-height:1.9">أقر أنا الموقع أدناه باستلام كامل المبلغ المذكور أعلاه عن شهر '+esc(mLabel)+'، ولا يحق لي المطالبة بأي مستحقات أخرى عن هذا الشهر.</div>'
    +'<div class="sig"><div><div class="ln"></div>توقيع الموظف<br><b>'+esc(rec.name)+'</b></div>'
    +'<div><div class="ln"></div>أمين الصندوق<br><b>&nbsp;</b></div>'
@@ -9036,9 +9037,17 @@ window.hsPrintSalaryReceipt=function(record,inputs){
   const go=function(){if(printed)return;printed=true;try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}
    setTimeout(function(){try{f.remove();}catch(e){}},60000);};
   try{
-   const fr=f.contentWindow.document.fonts&&f.contentWindow.document.fonts.ready;
-   if(fr&&fr.then){fr.then(function(){setTimeout(go,120);});setTimeout(go,1600);}else setTimeout(go,400);
-  }catch(e){setTimeout(go,400);}
+   const fd=f.contentWindow.document;
+   let waited=0;
+   const tick=function(){
+    if(printed)return;
+    let ok=false;
+    try{ok=!!(fd.fonts&&fd.fonts.check&&fd.fonts.check('12px Cairo'));}catch(e){}
+    if(ok||waited>=2600){setTimeout(go,80);return;}
+    waited+=120;setTimeout(tick,120);
+   };
+   setTimeout(tick,120);
+  }catch(e){setTimeout(go,500);}
  }catch(e){alert('تعذر تجهيز السند');}
 };
 
@@ -9110,9 +9119,17 @@ window.hsPrintEmployeeFile=function(record,inputs){
   const go=function(){if(printed)return;printed=true;try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}
    setTimeout(function(){try{f.remove();}catch(e){}},60000);};
   try{
-   const fr=f.contentWindow.document.fonts&&f.contentWindow.document.fonts.ready;
-   if(fr&&fr.then){fr.then(function(){setTimeout(go,120);});setTimeout(go,1600);}else setTimeout(go,400);
-  }catch(e){setTimeout(go,400);}
+   const fd=f.contentWindow.document;
+   let waited=0;
+   const tick=function(){
+    if(printed)return;
+    let ok=false;
+    try{ok=!!(fd.fonts&&fd.fonts.check&&fd.fonts.check('12px Cairo'));}catch(e){}
+    if(ok||waited>=2600){setTimeout(go,80);return;}
+    waited+=120;setTimeout(tick,120);
+   };
+   setTimeout(tick,120);
+  }catch(e){setTimeout(go,500);}
  }catch(e){alert('تعذر تجهيز الطباعة');}
 };
 
