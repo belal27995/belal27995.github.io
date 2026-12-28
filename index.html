@@ -1724,7 +1724,7 @@ async function doSetup(){const n=$("#ls_n").value.trim(),u=$("#ls_u").value.trim
 const salt=String(Math.random()).slice(2);localStorage.setItem(AK,JSON.stringify({type:selT,shop:n,user:u,salt,hash:await hs(p,salt)}));db.settings.name=n;db.settings.type=selT;save();sessionStorage.setItem("bas_in","1");enter()}
 async function doLogin(){const A=JSON.parse(localStorage.getItem(AK));if($("#li_u").value.trim()==A.user&&await hs($("#li_p").value,A.salt)==A.hash){sessionStorage.setItem("bas_in","1");enter()}else $("#lerr").textContent="بيانات الدخول غير صحيحة"}
 function enter(){const A=JSON.parse(localStorage.getItem(AK));$("#login").className="hide";theme(A.type);const m=(location.hash||"").match(/^#app\/([a-z]+)/);go(m&&tabs[m[1]]?m[1]:"dash")}
-function logout(){sessionStorage.removeItem("bas_in");showLogin()}
+function logout(){sessionStorage.removeItem("bas_in");try{window.hsHrCacheClear&&window.hsHrCacheClear()}catch(e){}showLogin()}
 document.addEventListener("DOMContentLoaded",()=>{if(localStorage.getItem(AK)&&sessionStorage.getItem("bas_in"))enter();else if(!window.HS_DEMO&&localStorage.getItem("hs_cloud_tok")&&localStorage.getItem("hs_cloud_on")=="1"){try{window.__force=1;try{if(window.__ae)window.__ae()}finally{window.__force=0}var l9=document.getElementById("land");if(l9&&sessionStorage.getItem("bas_in"))l9.style.display="none"}catch(e){}}else if(document.getElementById("login").className!=="hide")showLogin();},{once:true});
 </script><script>
 /* ===== المحاسبة: دفتر قيد مزدوج مشتق من المستندات + إعداد التقارير ===== */
@@ -5751,7 +5751,10 @@ const dirAccess=()=>connected()&&!gated&&!lockReason()&&navigator.onLine&&!!wind
 let pendingDirectory=null;
 
 let hrChecked=null,hrAllowed=null,hrPending=null,hrRetry=null,hrRetryAt=0;
-window.hsCloud.hrmV1May=()=>dirAccess()&&hrAllowed===gh(K.tok);
+const hrOkKey=()=>'hs_hr_ok:'+String(tokSub()??'')+':'+String(window.__hsCust?.id??'')+':'+String(window.__hsCust?.plan??'');
+const hrOkCached=()=>{try{return LS.getItem(hrOkKey())==='1'}catch(e){return false}};
+window.hsHrCacheClear=()=>{try{Object.keys(localStorage).filter(k=>k.indexOf('hs_hr_ok:')===0).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}catch(e){}};
+window.hsCloud.hrmV1May=()=>dirAccess()&&(hrAllowed===gh(K.tok)||hrOkCached());
 window.hsCloud.hrmV1Call=async(a,b)=>{
  if(!window.hsCloud.hrmV1May()||!['capability','company-setup','directory','employee-save','attendance-mode','attendance-report','schedule','schedule-save','leave','leave-save','invite','disable','payroll-list','payroll-draft','branch-delete','shift-list','shift-save','shift-delete','holiday-list','holiday-save','holiday-delete','work-settings','work-save','emp-annual-get','emp-annual-save','leave-kind-list','leave-kind-save','emp-profile-get','emp-profile-save','settings-get','settings-save'].includes(a))return null;
  const token=gh(K.tok),r=await call('/api/employees/v1/'+a,b?{method:'POST',body:b}:{});
@@ -5762,8 +5765,8 @@ window.hsCloud.hrmV1Warm=async()=>{
  const token=gh(K.tok);if(!token||hrChecked===token||hrPending===token||(hrRetry===token&&Date.now()<hrRetryAt))return;
  hrPending=token;
  try{const r=await call('/api/employees/v1/capability');if(token!==gh(K.tok)||!dirAccess())return;
-  if(r?.ok){hrChecked=token;hrAllowed=token;window.nav?.();window.hsEmployeePaneReconcile?.();window.hsFromHash?.();}
-  else{hrRetry=token;hrRetryAt=Date.now()+15000;window.hsEmployeePaneReconcile?.();}
+  if(r?.ok){hrChecked=token;hrAllowed=token;try{LS.setItem(hrOkKey(),'1')}catch(e){}window.nav?.();window.hsEmployeePaneReconcile?.();window.hsFromHash?.();}
+  else{hrRetry=token;hrRetryAt=Date.now()+15000;hrAllowed=null;try{LS.removeItem(hrOkKey())}catch(e){}window.nav?.();window.hsEmployeePaneReconcile?.();}
  }finally{if(hrPending===token)hrPending=null;}
 };
 
@@ -9486,5 +9489,3 @@ const dash=R.dash;R.dash=function(){dash.apply(this,arguments);reset();const hos
 })();
 
 </script>
-
-<!-- hs-upload-test -->
