@@ -8599,6 +8599,7 @@ window.hsFormExtraFields=function(list,record,inputs){
        if(r.kind&&String(r.kind).trim())used+=dd;else untyped+=dd;
       }
       const rem=bal==null?null:Math.max(0,bal-used);
+      document.querySelectorAll('[data-annual-note]').forEach(function(x){x.remove();});
       const note=document.createElement('p');note.className='hr-meta';note.setAttribute('data-annual-note','1');
       note.textContent='مستخدم: '+used+' يوم · متبقي: '+(rem==null?'—':rem+' يوم')+' · '+untyped+' يوم بدون نوع (غير محسوب)';
       const holder=annual.closest('label')||annual;
