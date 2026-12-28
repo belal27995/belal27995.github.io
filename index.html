@@ -8393,34 +8393,41 @@ const repPdf=async()=>{
  let holder=null;
  try{
   await repLibLoad();
+  try{await Promise.race([Promise.allSettled([document.fonts.load('400 13px Cairo','تقرير'),document.fonts.load('700 13px Cairo','تقرير'),document.fonts.load('800 19px Cairo','تقرير')]),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
   const W=794,margin=8,iw=194,pageH=281;
   const px=W/iw,limit=Math.floor(pageH*px)-26;
   const sheet=document.createElement('div');
   sheet.setAttribute('dir','rtl');
-  sheet.style.cssText='width:'+W+'px;background:#fff;padding:18px;box-sizing:border-box;font:13px Tahoma,Arial,sans-serif;color:#142a3e';
-  const logo=repLogo();
-  if(logo){const im=document.createElement('img');im.src=logo;im.style.cssText='display:block;margin:0 auto 6px;height:46px;width:auto;max-width:60%;object-fit:contain';sheet.append(im);}
-  const h2=$('h2',repShop());h2.style.cssText='margin:0 0 4px;font-size:18px;text-align:center';
-  const h3=$('h3',repLast.title);h3.style.cssText='margin:0 0 6px;font-size:15px;font-weight:700;text-align:center';
-  const stamp=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short'}).format(new Date());
-  const meta=document.createElement('p');
-  meta.style.cssText='margin:0 0 8px;font-size:12px;text-align:center;color:#3c5068';
+  sheet.style.cssText='width:'+W+'px;background:#fff;padding:18px;box-sizing:border-box;font:13px Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#142a3e';
   const iso=(txt,ltr)=>{const b=document.createElement('bdi');b.textContent=txt;b.style.unicodeBidi='isolate';if(ltr)b.style.direction='ltr';b.style.display='inline-block';return b;};
-  meta.append(document.createTextNode('كود الشركة '),iso((cfg&&cfg.companyCode)||'—',true),document.createTextNode(' · العملة '),iso((cfg&&cfg.currency)||'EGP',true),document.createTextNode(' · '),iso(stamp));
-  sheet.append(h2,h3,meta);
-  if(repLast.note){const n=$('p',repLast.note);n.style.cssText='margin:0 0 8px;font-size:12px;text-align:center;color:#3c5068';sheet.append(n);}
+  const stamp=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short'}).format(new Date());
+  const logo=repLogo();
+  const hd=document.createElement('div');
+  hd.style.cssText='display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1d3557;padding-bottom:7px;margin-bottom:8px';
+  const cob=document.createElement('div');cob.style.cssText='display:flex;gap:10px;align-items:center';
+  if(logo){const im=document.createElement('img');im.src=logo;im.style.cssText='max-height:44px;max-width:150px;object-fit:contain';cob.append(im);}
+  const con=document.createElement('div');con.textContent=repShop();con.style.cssText='font-size:15px;font-weight:800;color:#0b4f6c;margin:0 0 2px';
+  const cosub=document.createElement('div');cosub.textContent='نظام حساب وان للمحاسبة والمخزون';cosub.style.cssText='font-size:9.5px;color:#6b7280;line-height:1.6';
+  const coname=document.createElement('div');coname.append(con,cosub);cob.append(coname);
+  const hmeta=document.createElement('div');hmeta.style.cssText='text-align:left;font-size:9.5px;color:#6b7280;line-height:1.6';
+  hmeta.append(document.createTextNode('تاريخ الطباعة: '),iso(stamp),document.createElement('br'),document.createTextNode('كود الشركة '),iso((cfg&&cfg.companyCode)||'—',true),document.createTextNode(' · العملة '),iso((cfg&&cfg.currency)||'EGP',true),document.createElement('br'),document.createTextNode('بواسطة: مدير النظام'));
+  hd.append(cob,hmeta);
+  const h1=document.createElement('h1');h1.textContent=repLast.title||'';h1.style.cssText='text-align:center;font-size:19px;font-weight:800;color:#0b4f6c;margin:8px 0 2px';
+  const sub=document.createElement('div');sub.style.cssText='text-align:center;font-size:10.5px;color:#6b7280;margin:0 0 8px';
+  sub.textContent=repLast.note||'بيانات الموظفين والفروع والمرتب — نسخة للطباعة';
+  sheet.append(hd,h1,sub);
   const table=$('table');table.style.cssText='width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;line-height:1.6';const cg=document.createElement('colgroup');const n=repLast.head.length,lastW=n>2?18:100/n,otherW=(100-lastW)/(n-1);for(let ci=0;ci<n;ci++){const col=document.createElement('col');col.style.width=(ci===n-1?lastW:otherW)+'%';cg.append(col);}table.append(cg);
   const thead=document.createElement('thead'),tbody=document.createElement('tbody'),hr=$('tr');
   for(const c of repLast.head){const th=$('td',c);th.style.cssText='border:1px solid #cfd9e4;padding:9px 7px;text-align:start;background:#ebf3fb;font-weight:700;line-height:1.5;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere';hr.append(th);}
   thead.append(hr);table.append(thead,tbody);sheet.append(table);
-  const foot=$('p');foot.style.cssText='margin:6px 0 0;font-size:11px;text-align:center;color:#3c5068';sheet.append(foot);
+  const foot=document.createElement('div');foot.style.cssText='display:flex;justify-content:space-between;color:#9ca3af;font-size:9px;margin-top:12px;border-top:1px solid #e5e7eb;padding-top:6px';const ftL=document.createElement('span');ftL.textContent=(repLast.title||'تقرير')+' — نسخة للطباعة';const ftR=document.createElement('span');foot.append(ftL,ftR);sheet.append(foot);
   holder=document.createElement('div');
   holder.style.cssText='position:fixed;top:0;left:-12000px;width:'+W+'px;background:#fff;pointer-events:none';
   holder.setAttribute('aria-hidden','true');holder.append(sheet);document.body.append(holder);
   const pdf=new window.jspdf.jsPDF({orientation:'p',unit:'mm',format:'a4',compress:true});
   let page=1,i=0;
   do{
-   tbody.replaceChildren();foot.textContent='صفحة '+page;
+   tbody.replaceChildren();ftR.textContent='صادر من نظام حساب وان · hesabone.com · صفحة '+page;
    while(i<repLast.rows.length){const tr=$('tr');for(const c of repLast.rows[i]){const td=$('td',String(c));td.style.cssText='border:1px solid #cfd9e4;padding:9px 7px;text-align:start;line-height:1.6;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere';tr.append(td);}tbody.append(tr);
     if(sheet.getBoundingClientRect().height>limit){tr.remove();if(!tbody.rows.length)throw Error('row');break;}
     i++;}
