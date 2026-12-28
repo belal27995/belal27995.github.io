@@ -8075,37 +8075,42 @@ window.hsPayrollSheet=async function(host){
    }catch(e){}
    const daily=base/30;
    const absence=untypedDays*daily;
-   rows.push({name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,late:0,net:base+all-absence});
+   rows.push({id:e.id,name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,late:0,net:base+all});
   }
-  const tot=rows.reduce((a,r)=>({base:a.base+r.base,all:a.all+r.all,absence:a.absence+r.absence,net:a.net+r.net}),{base:0,all:0,absence:0,net:0});
+  let loans=[];try{const raw=localStorage.getItem('hs_loans_v1');if(raw)loans=JSON.parse(raw)||[];}catch(e){}
+  const monthKey=y+'-'+pad(m+1);
+  const mdiff=(a,b)=>{const A=String(a||'').split('-').map(Number),B=String(b||'').split('-').map(Number);return (B[0]-A[0])*12+(B[1]-A[1]);};
+  const loanFor=id=>{let s=0;for(const L of loans){if(String(L.emp)!==String(id))continue;const n=Math.max(1,Number(L.installments)||1);const k=mdiff(L.start,monthKey);if(!(k>=0)||k>=n)continue;s+=Number(L.amount||0)/n;}return Math.round(s*100)/100;};
+  for(const r of rows)r.loan=loanFor(r.id);
+  const tot=rows.reduce((a,r)=>({base:a.base+r.base,all:a.all+r.all,absence:a.absence+r.absence,loan:a.loan+r.loan,net:a.net+r.net}),{base:0,all:0,absence:0,loan:0,net:0});
   const tiles=$('div','','hr-next-metrics');
   const tile=(l,v)=>{const t=$('div','','hr-next-stat');t.append($('span',l),$('b',v));return t;};
-  tiles.append(tile('إجمالي الأساسي',money(tot.base)+' ج.م'),tile('البدلات',money(tot.all)+' ج.م'),tile('خصم الغياب',money(0)+' ج.م'),tile('صافي المستحق',money(tot.base+tot.all)+' ج.م'));
+  tiles.append(tile('إجمالي الأساسي',money(tot.base)+' ج.م'),tile('البدلات',money(tot.all)+' ج.م'),tile('خصم الغياب',money(0)+' ج.م'),tile('أقساط السلف',money(tot.loan)+' ج.م'),tile('صافي المستحق',money(tot.base+tot.all-tot.loan)+' ج.م'));
   const wrap=$('div','','hr-next-table-wrap'), t=$('table','','hr-next-table');
-  const h=$('tr');['الموظف','القسم','الأساسي','البدلات','أيام بدون نوع','خصم','خصم الغياب','الصافي'].forEach(c=>h.append($('th',c)));t.append(h);
-  const tAbs=tiles.children[2], tNet=tiles.children[3];
+  const h=$('tr');['الموظف','القسم','الأساسي','البدلات','أيام بدون نوع','خصم','خصم الغياب','قسط السلف','الصافي'].forEach(c=>h.append($('th',c)));t.append(h);
+  const tAbs=tiles.children[2], tNet=tiles.children[4];
   let tfAbs=null,tfNet=null;
   for(const r of rows){
    r.deduct=false;
    const tr=$('tr');
    const ck=document.createElement('input');ck.type='checkbox';ck.checked=false;
    const tdCk=$('td','');tdCk.appendChild(ck);
-   const cAbs=$('td',money(0)),cNet=$('td',money(r.base+r.all));
+   const cAbs=$('td',money(0)),cLoan=$('td',money(r.loan)),cNet=$('td',money(r.base+r.all-r.loan));
    [r.name+(r.code?' · '+r.code:''),r.dept||'—',money(r.base),money(r.all),String(r.days)].forEach(c=>tr.append($('td',c)));
-   tr.append(tdCk,cAbs,cNet);
+   tr.append(tdCk,cAbs,cLoan,cNet);
    ck.onchange=function(){
     r.deduct=ck.checked;
     const abs=r.deduct?r.absence:0;
-    cAbs.textContent=money(abs);cNet.textContent=money(r.base+r.all-abs);
-    const T=rows.reduce((a,x)=>({abs:a.abs+(x.deduct?x.absence:0),net:a.net+(x.base+x.all-(x.deduct?x.absence:0))}),{abs:0,net:0});
+    cAbs.textContent=money(abs);cNet.textContent=money(r.base+r.all-abs-r.loan);
+    const T=rows.reduce((a,x)=>({abs:a.abs+(x.deduct?x.absence:0),net:a.net+(x.base+x.all-(x.deduct?x.absence:0)-x.loan)}),{abs:0,net:0});
     tAbs.querySelector('b').textContent=money(T.abs)+' ج.م';tNet.querySelector('b').textContent=money(T.net)+' ج.م';
     if(tfAbs)tfAbs.textContent=money(T.abs); if(tfNet)tfNet.textContent=money(T.net);
    };
    t.append(tr);
   }
-  const tr=$('tr');tfAbs=$('td',money(0));tfNet=$('td',money(tot.base+tot.all));
+  const tr=$('tr');tfAbs=$('td',money(0));tfNet=$('td',money(tot.base+tot.all-tot.loan));
   ['الإجمالي','',money(tot.base),money(tot.all),''].forEach(c=>tr.append($('td',c)));
-  tr.append($('td',''),tfAbs,tfNet);t.append(tr);
+  tr.append($('td',''),tfAbs,$('td',money(tot.loan)),tfNet);t.append(tr);
   wrap.append(t);
   const hint=$('p','أيام «بدون نوع» مش بتتخصم تلقائياً. علّم «خصم» على اللي عايز تخصمه (الراتب ÷ 30 لليوم).','hr-meta');
   const printBtn=document.createElement('button');printBtn.type='button';printBtn.textContent='طباعة المسير';
@@ -8116,9 +8121,9 @@ window.hsPayrollSheet=async function(host){
     let html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مسير الرواتب — '+label+'</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Tahoma,Arial,sans-serif;color:#1f2937}h2{text-align:center;margin:8px 0}.m{color:#6b7280;font-size:11px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border-bottom:1px solid #e5e7eb;padding:7px;font-size:12px;text-align:right}th{background:#f3f6fa}tfoot td{font-weight:800;background:#eef4fb}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1d3557;padding-bottom:8px}</style></head><body>';
     html+='<div class="hd"><div class="m">'+label+' · '+rows.length+' موظف</div>'+(LOGO?'<img src="'+LOGO+'" style="max-height:46px;max-width:170px">':'<b>حساب وان</b>')+'</div>';
     html+='<h2>مسير الرواتب — '+label+'</h2>';
-    html+='<table><thead><tr><th>الموظف</th><th>القسم</th><th>الأساسي</th><th>البدلات</th><th>أيام بدون أجر</th><th>خصم الغياب</th><th>الصافي</th></tr></thead><tbody>';
-    for(const r of rows)html+='<tr><td>'+r.name+'</td><td>'+(r.dept||'—')+'</td><td>'+money(r.base)+'</td><td>'+money(r.all)+'</td><td>'+r.days+'</td><td>'+money(r.absence)+'</td><td>'+money(r.net)+'</td></tr>';
-    html+='</tbody><tfoot><tr><td>الإجمالي</td><td></td><td>'+money(tot.base)+'</td><td>'+money(tot.all)+'</td><td></td><td>'+money(tot.absence)+'</td><td>'+money(tot.net)+'</td></tr></tfoot></table>';
+    html+='<table><thead><tr><th>الموظف</th><th>القسم</th><th>الأساسي</th><th>البدلات</th><th>أيام بدون أجر</th><th>خصم الغياب</th><th>قسط السلف</th><th>الصافي</th></tr></thead><tbody>';
+    for(const r of rows)html+='<tr><td>'+r.name+'</td><td>'+(r.dept||'—')+'</td><td>'+money(r.base)+'</td><td>'+money(r.all)+'</td><td>'+r.days+'</td><td>'+money(r.deduct?r.absence:0)+'</td><td>'+money(r.loan)+'</td><td>'+money(r.base+r.all-(r.deduct?r.absence:0)-r.loan)+'</td></tr>';
+    html+='</tbody><tfoot><tr><td>الإجمالي</td><td></td><td>'+money(tot.base)+'</td><td>'+money(tot.all)+'</td><td></td><td>'+money(rows.reduce(function(a,x){return a+(x.deduct?x.absence:0);},0))+'</td><td>'+money(tot.loan)+'</td><td>'+money(rows.reduce(function(a,x){return a+x.base+x.all-(x.deduct?x.absence:0)-x.loan;},0))+'</td></tr></tfoot></table>';
     html+='<p class="m">مسير رواتب — مسودة للمراجعة، لم يُرحّل قيد ولا يُصرف منه شيء إلا بموافقة صاحب العمل.</p></body></html>';
     const f=document.createElement('iframe');f.style.position='fixed';f.style.right='-10000px';f.style.width='297mm';f.style.height='210mm';document.body.appendChild(f);
     const doc=f.contentWindow.document;doc.open();doc.write(html);doc.close();
@@ -8487,6 +8492,87 @@ window.hsPenalties=function(host){
  }catch(e){}
 };
 try{window.hsPenalties(penaltiesCard);}catch(e){}
+let loansCard=null;
+try{
+ const loansPage=hoursUI.page('السلف');
+ hoursUI.card('السلف','سلف الموظفين وأقساطها الشهرية',()=>hoursUI.show(loansPage));
+ loansCard=$('section','','hr-card');
+ loansPage.body.append(loansCard);
+}catch(e){}
+window.hsLoans=function(host){
+ try{
+  const KEY='hs_loans_v1';
+  const load=()=>{try{const raw=localStorage.getItem(KEY);const v=raw?JSON.parse(raw):[];return Array.isArray(v)?v:[];}catch(e){return [];}};
+  const save=v=>{try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}};
+  const cur=(window.__hsCurrency||'EGP');
+  let emps=[];
+  try{if(typeof data!=='undefined'&&data&&Array.isArray(data.employees))emps=data.employees.filter(e=>e.state!=='ended');}catch(e){}
+  host.replaceChildren();
+  host.append($('p','سلف الموظفين وأقساطها. القسط بيتخصم في مسير الرواتب كمسودة، ومفيش صرف نقدي أو ترحيل قيدي من هنا.','hr-meta'));
+  const law=cur==='SAR'
+   ?'نظام العمل السعودي (م 70) بيحدد سقف غرامات الجزاءات، ومفيش نص بيحدد نسبة قسط السلفة. السقف المستخدم هنا سياسة شركة: إجمالي الخصم الشهري لا يزيد عن 25% من الأجر.'
+   :'قانون العمل المصري 14 لسنة 2025 (م 114): إجمالي ما يُستقطع من الأجر لا يزيد عن 25% من الأجر الشهري، والسلفة والجزاءات بيتحسبوا مع بعض داخل السقف ده.';
+  const lawP=$('p',law,'hr-meta');lawP.style.cssText='background:#eef4fb;border:1px solid #dbe7f5;border-radius:8px;padding:8px 10px;margin:8px 0';
+  host.append(lawP);
+  const box=$('div','','hr-next-hours-body');
+  const sel=document.createElement('select');sel.style.cssText='width:100%;min-height:44px;font:inherit';
+  const o0=document.createElement('option');o0.value='';o0.textContent='اختار موظف';sel.append(o0);
+  for(const e of emps){const o=document.createElement('option');o.value=String(e.id);o.textContent=e.name+(e.code?' · '+e.code:'');sel.append(o);}
+  const amount=document.createElement('input');amount.type='number';amount.min='1';amount.step='50';amount.placeholder='مبلغ السلفة';
+  const inst=document.createElement('input');inst.type='number';inst.min='1';inst.max='60';inst.step='1';inst.value='6';
+  const start=document.createElement('input');start.type='month';
+  const nowD=new Date();start.value=nowD.getFullYear()+'-'+String(nowD.getMonth()+1).padStart(2,'0');
+  const mkField=(label,el)=>{const l=document.createElement('label');l.className='hr-field';const sp=document.createElement('span');sp.textContent=label;l.append(sp,el);box.append(l);return el;};
+  mkField('الموظف',sel);mkField('مبلغ السلفة',amount);mkField('عدد الأقساط (شهور)',inst);mkField('أول شهر خصم',start);
+  const warn=$('p','','hr-meta');warn.hidden=true;warn.style.color='#b91c1c';
+  const add=document.createElement('button');add.type='button';add.textContent='إضافة السلفة';
+  add.style.cssText='margin-top:10px;padding:9px 18px;border:0;background:#1d3557;color:#fff;border-radius:8px;font:inherit;cursor:pointer';
+  const tableBox=$('div','','hr-next-report-out');
+  const money=v=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const mdiff=(a,b)=>{const A=String(a||'').split('-').map(Number),B=String(b||'').split('-').map(Number);return (B[0]-A[0])*12+(B[1]-A[1]);};
+  const render=()=>{
+   const list=load();
+   const monthKey=nowD.getFullYear()+'-'+String(nowD.getMonth()+1).padStart(2,'0');
+   tableBox.replaceChildren();
+   if(!list.length){tableBox.append($('p','مفيش سلف مسجلة.','hr-meta'));return;}
+   const t=document.createElement('table');t.className='hr-next-table';
+   const h=document.createElement('tr');['الموظف','المبلغ','الأقساط','القسط الشهري','أول شهر','المتبقي',''].forEach(c=>h.append($('th',c)));t.append(h);
+   let tA=0,tR=0;
+   for(const L of list){
+    const n=Math.max(1,Number(L.installments)||1),amt=Number(L.amount||0),per=amt/n;
+    const k=Math.max(0,Math.min(n,mdiff(L.start,monthKey)));
+    const rem=Math.max(0,amt-per*k);tA+=amt;tR+=rem;
+    const tr=document.createElement('tr');
+    [L.name||'—',money(amt),String(n),money(per),L.start||'—',money(rem)].forEach(c=>tr.append($('td',c)));
+    const td=document.createElement('td');const del=document.createElement('button');del.type='button';del.textContent='حذف';
+    del.style.cssText='border:0;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer';
+    del.onclick=function(){save(load().filter(x=>x.id!==L.id));render();};
+    td.append(del);tr.append(td);t.append(tr);
+   }
+   const tr=document.createElement('tr');['الإجمالي','',money(tA),'',money(tR)].forEach(c=>tr.append($('td',c)));tr.append($('td',''));t.append(tr);
+   tableBox.append(t);
+  };
+  add.onclick=function(){
+   const id=sel.value,amt=Number(amount.value||0),n=Math.max(1,Number(inst.value||1)),st=String(start.value||'');
+   warn.hidden=true;
+   if(!id){warn.textContent='اختار موظف.';warn.hidden=false;return;}
+   if(!(amt>0)){warn.textContent='اكتب مبلغ السلفة.';warn.hidden=false;return;}
+   if(!/^\d{4}-\d{2}$/.test(st)){warn.textContent='اختار أول شهر خصم.';warn.hidden=false;return;}
+   const e=emps.filter(x=>String(x.id)===String(id))[0]||{};
+   const per=amt/n, base=Number(e.base_minor||0)/100;
+   const list=load();
+   list.push({id:'ln'+Date.now()+Math.floor(Math.random()*1000),emp:String(id),name:e.name||'',amount:amt,installments:n,start:st});
+   save(list);
+   if(base>0&&per>base*0.25){warn.textContent='القسط ('+money(per)+') أكبر من 25% من الأساسي ('+money(base*0.25)+'). راجع السقف قبل الاعتماد.';warn.hidden=false;}
+   amount.value='';render();
+  };
+  host.append(box,warn,add,tableBox);
+  render();
+  host.append($('p','محفوظة على هذا الجهاز لحد ما السلف تنتقل للسيرفر.','hr-meta'));
+ }catch(e){host.replaceChildren($('p','تعذر تحميل السلف.','hr-meta'));}
+};
+if(loansCard){try{window.hsLoans(loansCard);}catch(e){}}
+
 
 let hoursLoaded=false;
 const hoursState={work:{work_days:[0,1,2,3,4],default_shift:'',version:0},shifts:[],holidays:[]};
