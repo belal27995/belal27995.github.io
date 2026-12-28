@@ -8673,6 +8673,10 @@ window.hsLeaveMoney=function(host){
   };
   [sel,hire,settle,ent,taken].forEach(el=>{el.addEventListener('change',calc);el.addEventListener('input',calc);});
   sel.onchange=function(){
+   try{
+    const e=emps.filter(function(x){return String(x.id)===String(sel.value)})[0];
+    if(e){const hd=String(e.hired_on||e.hiredOn||'').slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(hd))hire.value=hd;}
+   }catch(e){}
    calc();
   };
   host.append(box,out,note);
@@ -8891,7 +8895,7 @@ window.hsFormExtraFields=function(list,record,inputs){
  try{
   const shift=inputs.shift=field(list,'الشفت','shift','',{choices:[['','بدون شفت']]});
   const annual=inputs.annualDays=field(list,'رصيد الإجازة السنوية (يوم)','annualDays','',{max:3,mode:'numeric'});
-  const pf=[['contractStart','بداية العقد',''],['contractEnd','نهاية العقد',''],['nationalId','الرقم القومي / الهوية',''],['birthDate','تاريخ الميلاد','date'],['phone','التليفون',''],['nationality','الجنسية',''],['bankAccount','الحساب البنكي',''],['address','العنوان',''],['maritalStatus','الحالة الاجتماعية','marital'],['contractType','نوع العقد','contract'],['probationEnd','نهاية فترة التجربة','date'],['noticePeriod','مدة الإشعار',''],['directManager','المدير المباشر',''],['paymentMethod','طريقة الصرف','pay']];
+  const pf=[['contractStart','بداية العقد','date'],['contractEnd','نهاية العقد','date'],['nationalId','الرقم القومي / الهوية',''],['birthDate','تاريخ الميلاد','date'],['phone','التليفون',''],['nationality','الجنسية',''],['bankAccount','الحساب البنكي',''],['address','العنوان',''],['maritalStatus','الحالة الاجتماعية','marital'],['contractType','نوع العقد','contract'],['probationEnd','نهاية فترة التجربة','date'],['noticePeriod','مدة الإشعار',''],['directManager','المدير المباشر',''],['paymentMethod','طريقة الصرف','pay']];
   const OPTS={marital:[['','—'],['single','أعزب'],['married','متزوج'],['divorced','مطلق'],['widowed','أرمل']],contract:[['','—'],['permanent','دائم'],['fixed','محدد المدة'],['temporary','مؤقت'],['part','جزئي']],pay:[['','—'],['cash','نقدي'],['bank','تحويل بنكي'],['cheque','شيك'],['wallet','محفظة إلكترونية']]};
   for(const [k,l,t] of pf){inputs[k]=OPTS[t]?field(list,l,k,'',{choices:OPTS[t]}):field(list,l,k,'',t==='date'?{type:'date'}:{});}
   window.__hsFormState={annualVersion:0,annualLoaded:false,profileVersion:0};
