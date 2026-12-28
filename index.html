@@ -8064,6 +8064,10 @@ window.hsPayrollSheet=async function(host){
   const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   const daysIn=new Date(y,m+1,0).getDate();
   const label=now.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
+  const hsSheetMonth=y+'-'+pad(m+1);
+  let savedSheet=null;
+  try{const rawO=localStorage.getItem('hs_payroll_sheet_v1');if(rawO){const o=JSON.parse(rawO);if(o&&o.month===hsSheetMonth)savedSheet=o;}}catch(e){}
+  try{const gs=await api('settings-get',{kind:'payroll-sheet'});if(gs&&gs.ok&&gs.body&&gs.body.month===hsSheetMonth)savedSheet=gs.body;}catch(e){}
   const money=v=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const emp=data.employees.filter(e=>e.state!=='ended');
   const rows=[];
@@ -8115,6 +8119,10 @@ window.hsPayrollSheet=async function(host){
   const mdiff=(a,b)=>{const A=String(a||'').split('-').map(Number),B=String(b||'').split('-').map(Number);return (B[0]-A[0])*12+(B[1]-A[1]);};
   const loanFor=id=>{let s=0;for(const L of loans){if(String(L.emp)!==String(id))continue;const n=Math.max(1,Number(L.installments)||1);const k=mdiff(L.start,monthKey);if(!(k>=0)||k>=n)continue;s+=Number(L.amount||0)/n;}return Math.round(s*100)/100;};
   for(const r of rows)r.loan=loanFor(r.id);
+  if(savedSheet&&savedSheet.month===hsSheetMonth){const byId={};(savedSheet.rows||[]).forEach(function(x){byId[String(x.id)]=x;});rows.forEach(function(r){const o=byId[String(r.id)];if(!o)return;if(o.lateAmt!=null)r.lateAmt=Number(o.lateAmt)||0;if(o.otAmt!=null)r.otAmt=Number(o.otAmt)||0;if(o.deduct!=null)r.deduct=!!o.deduct;});}
+  const hsSheetNet=function(x){const a=x.deduct?x.absence:0;let ded=a+Number(x.lateAmt||0)+x.loan;let cf=0;if(x.cap>0&&ded>x.cap){cf=ded-x.cap;ded=x.cap;}return {net:x.base+x.all+Number(x.otAmt||0)-ded,carry:cf};};
+  const hsSaveSheet=function(){try{const payload={month:hsSheetMonth,savedAt:new Date().toISOString(),rows:rows.map(function(x){const n=hsSheetNet(x);return {id:x.id,name:x.name,code:x.code,dept:x.dept,nationalId:x.nationalId,base:x.base,all:x.all,days:x.days,lateMin:x.lateMin,lateAmt:Number(x.lateAmt||0),otMin:x.otMin,otAmt:Number(x.otAmt||0),absence:x.absence,loan:x.loan,cap:x.cap,deduct:!!x.deduct,carry:n.carry,net:n.net};})};localStorage.setItem('hs_payroll_sheet_v1',JSON.stringify(payload));if(!hsSaveSheet._t){hsSaveSheet._t=setTimeout(function(){hsSaveSheet._t=null;try{api('settings-save',{kind:'payroll-sheet',body:payload});}catch(e){}},900);}}catch(e){}};
+  hsSaveSheet();
   const tot=rows.reduce((a,r)=>({base:a.base+r.base,all:a.all+r.all,absence:a.absence+r.absence,loan:a.loan+r.loan,net:a.net+r.net}),{base:0,all:0,absence:0,loan:0,net:0});
   const tiles=$('div','','hr-next-metrics');
   const tile=(l,v)=>{const t=$('div','','hr-next-stat');t.append($('span',l),$('b',v));return t;};
@@ -8144,6 +8152,7 @@ window.hsPayrollSheet=async function(host){
    if(tfOt)tfOt.textContent=money(ot);
    if(tfCarry)tfCarry.textContent=money(carry);
    if(tfNet)tfNet.textContent=money(net);
+   try{hsSaveSheet();}catch(e){}
   };
   const printSlip=function(r){
    const LOGO=(function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.logo)return db.settings.logo;}catch(e){}try{return window.hsQuoteFallbackLogo?window.hsQuoteFallbackLogo():'';}catch(e){return '';}})();
@@ -9100,7 +9109,8 @@ window.hsPrintSalaryReceipt=function(record,inputs){
   const rec=record||{};
   const get=k=>v(k)||(rec[k]==null?'':String(rec[k]));
   const num=k=>{const t=String(get(k)).replace(/[^0-9.]/g,'');return t?Number(t):0;};
-  const base=num('baseMinor'), all=num('allowancesMinor'), gross=base+all;
+  const snap=(function(){try{const raw=localStorage.getItem('hs_payroll_sheet_v1');if(!raw)return null;const o=JSON.parse(raw);const d=new Date();const mo=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(!o||o.month!==mo)return null;return (o.rows||[]).find(function(x){return String(x.id)===String(rec.id);})||null;}catch(e){return null;}})();
+  const base=snap?Number(snap.base||0):num('baseMinor'), all=snap?Number(snap.all||0):num('allowancesMinor'), gross=base+all;
   const LOGO=(function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.logo)return db.settings.logo;}catch(e){}try{return window.hsQuoteFallbackLogo?window.hsQuoteFallbackLogo():'';}catch(e){return '';}})();
 
   const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -9136,9 +9146,14 @@ window.hsPrintSalaryReceipt=function(record,inputs){
    +row('الراتب الأساسي','—','',money(base))
    +row('البدلات','—','',money(all))
    +row('إجمالي المستحق','—','',money(gross))
-   +row('خصومات','—','لا توجد خصومات مسجلة','0.00')
+   +(snap?(row('تأخير','دقائق '+String(snap.lateMin||0),'خصم التأخير',money(snap.lateAmt))
+     +row('إضافي','—','',money(snap.otAmt))
+     +row('خصم الغياب',String(snap.days||0)+' يوم','',money(snap.absence))
+     +row('قسط السلفة','—','',money(snap.loan))
+     +(Number(snap.carry||0)>0?row('مُرحّل للشهر القادم','—','',money(snap.carry)):''))
+    :row('خصومات','—','لا توجد خصومات مسجلة','0.00'))
    +'</table>'
-   +'<div class="net"><span>صافي المستحق للصرف</span><span>'+money(gross)+' ج.م</span></div>'
+   +'<div class="net"><span>صافي المستحق للصرف</span><span>'+money(snap?Number(snap.net||0):gross)+' ج.م</span></div>'
    +(words?('<div class="words">فقط وقدره: '+esc(words)+'</div>'):'')
    +'<h3>إقرار الاستلام</h3><div style="font-size:12px;line-height:1.9">أقر أنا الموقع أدناه باستلام كامل المبلغ المذكور أعلاه عن شهر '+esc(mLabel)+'، ولا يحق لي المطالبة بأي مستحقات أخرى عن هذا الشهر.</div>'
    +'<div class="sig"><div><div class="ln"></div>توقيع الموظف<br><b>'+esc(rec.name)+'</b></div>'
