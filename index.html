@@ -8350,7 +8350,7 @@ window.hsPayrollSheet=async function(host){
      '#hs-staff .hr-next-table{min-width:660px!important}'+
      '#hs-staff .hr-next-table th,#hs-staff .hr-next-table td{white-space:nowrap!important;font-size:12px!important;padding:6px!important}'+
      '#hs-staff .hr-next-report-out label{display:flex!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important;font-size:13px!important}'+
-     '#hs-staff .hr-next-report-out select{flex:1 1 100%!important;width:100%!important;max-width:100%!important}'+
+     '#hs-staff .hr-next-report-out select{flex:1 1 100%!important;width:100%!important;max-width:100%!important}'+'#hs-staff .hr-next-paypanel label{flex-direction:column!important;align-items:stretch!important;gap:6px!important}'+'#hs-staff .hr-next-paypanel > div > button{flex:1 1 100%!important;width:100%!important;min-width:0!important}'+
      '}';document.head.append(st0);}}catch(e){}
   const hsLoadNote=$('p','بنحسب الرواتب والبصمات… بنجهّز الاعتماد والصرف.','hr-meta');hsLoadNote.id='hs-pay-loading';host.append(hsLoadNote);
   try{let pn=host;for(let i2=0;i2<7&&pn;i2++){pn.style.maxWidth='none';pn.style.width='100%';pn=pn.parentElement;}}catch(e){}
@@ -8422,7 +8422,7 @@ window.hsPayrollSheet=async function(host){
    }catch(e){}
   };
   const hsPayPanel=function(){
-   const box=$('div','','hr-next-metrics');box.style.marginTop='14px';
+   const box=$('div','','hr-next-paypanel');box.style.marginTop='14px';
    const totNet=Math.round(rows.reduce(function(a,r){return a+hsSheetNet(r).net;},0)*100)/100;
    const totLoan=Math.round(rows.reduce(function(a,r){return a+Number(r.loan||0);},0)*100)/100;
    const expTotal=Math.round((totNet+totLoan)*100)/100;
