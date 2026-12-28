@@ -9144,6 +9144,12 @@ window.hsPrintSalaryReceipt=function(record,inputs){
   const num=k=>{const t=String(get(k)).replace(/[^0-9.]/g,'');return t?Number(t):0;};
   const snap=(function(){try{const raw=localStorage.getItem('hs_payroll_sheet_v1');if(!raw)return null;const o=JSON.parse(raw);const d=new Date();const mo=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(!o||o.month!==mo)return null;return (o.rows||[]).find(function(x){return String(x.id)===String(rec.id);})||null;}catch(e){return null;}})();
   const base=snap?Number(snap.base||0):num('baseMinor'), all=snap?Number(snap.all||0):num('allowancesMinor'), gross=base+all;
+  const snapLate=snap?Number(snap.lateAmt||0):0, snapOt=snap?Number(snap.otAmt||0):0;
+  const snapAbsDays=snap?Number(snap.days||0):0;
+  const snapAbsApplied=snap?(snap.deduct?Number(snap.absence||0):0):0;
+  const snapLoan=snap?Number(snap.loan||0):0, snapCarry=snap?Number(snap.carry||0):0;
+  const snapNet=snap?Number(snap.net||0):gross;
+  const sumLines=gross+snapOt-snapLate-snapAbsApplied-snapLoan;
   const LOGO=(function(){try{if(typeof db!=='undefined'&&db&&db.settings&&db.settings.logo)return db.settings.logo;}catch(e){}try{return window.hsQuoteFallbackLogo?window.hsQuoteFallbackLogo():'';}catch(e){return '';}})();
 
   const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -9179,14 +9185,16 @@ window.hsPrintSalaryReceipt=function(record,inputs){
    +row('الراتب الأساسي','—','',money(base))
    +row('البدلات','—','',money(all))
    +row('إجمالي المستحق','—','',money(gross))
-   +(snap?(row('تأخير','دقائق '+String(snap.lateMin||0),'خصم التأخير',money(snap.lateAmt))
-     +row('إضافي','—','',money(snap.otAmt))
-     +row('خصم الغياب',String(snap.days||0)+' يوم','',money(snap.absence))
-     +row('قسط السلفة','—','',money(snap.loan))
-     +(Number(snap.carry||0)>0?row('مُرحّل للشهر القادم','—','',money(snap.carry)):''))
+   +(snap?(row('إضافي','—','',money(snapOt))
+     +row('خصم التأخير','دقائق '+String(snap.lateMin||0),'مطبّق',money(snapLate))
+     +row('خصم الغياب',String(snapAbsDays)+' يوم',(snapAbsDays>0&&snapAbsApplied===0?'غير مطبّق':'مطبّق'),money(snapAbsApplied))
+     +row('قسط السلفة','—','',money(snapLoan))
+     +row('إجمالي الخصومات','—','',money(snapLate+snapAbsApplied+snapLoan))
+     +(snapCarry>0?row('مُرحّل للشهر القادم','—','',money(snapCarry)):'')
+     +row('تحقق: مجموع السطور',(Math.abs(sumLines-snapNet)<0.01?'مطابق':'فرق '+money(sumLines-snapNet)),'',money(sumLines)))
     :row('خصومات','—','لا توجد خصومات مسجلة','0.00'))
    +'</table>'
-   +'<div class="net"><span>صافي المستحق للصرف</span><span>'+money(snap?Number(snap.net||0):gross)+' ج.م</span></div>'
+   +'<div class="net"><span>صافي المستحق للصرف</span><span>'+money(snapNet)+' ج.م</span></div>'
    +(words?('<div class="words">فقط وقدره: '+esc(words)+'</div>'):'')
    +'<h3>إقرار الاستلام</h3><div style="font-size:12px;line-height:1.9">أقر أنا الموقع أدناه باستلام كامل المبلغ المذكور أعلاه عن شهر '+esc(mLabel)+'، ولا يحق لي المطالبة بأي مستحقات أخرى عن هذا الشهر.</div>'
    +'<div class="sig"><div><div class="ln"></div>توقيع الموظف<br><b>'+esc(rec.name)+'</b></div>'
