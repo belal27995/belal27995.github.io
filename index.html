@@ -8562,8 +8562,7 @@ window.hsFormExtraFields=function(list,record,inputs){
   const annual=inputs.annualDays=field(list,'رصيد الإجازة السنوية (يوم)','annualDays','',{max:3,mode:'numeric'});
   const pf=[['contractStart','بداية العقد'],['contractEnd','نهاية العقد'],['nationalId','الرقم القومي / الهوية'],['birthDate','تاريخ الميلاد'],['phone','التليفون'],['nationality','الجنسية'],['bankAccount','الحساب البنكي']];
   for(const [k,l] of pf){inputs[k]=field(list,l,k,'',{});}
-  window.__hsFormState.profileVersion=0;
-  window.__hsFormState={annualVersion:0,annualLoaded:false};
+  window.__hsFormState={annualVersion:0,annualLoaded:false,profileVersion:0};
   void (async()=>{
    try{
     const hc=async(a,b)=>{try{return await window.hsCloud.hrmV1Call(a,b);}catch(e){window.__hserr=(window.__hserr||'')+' '+a+':'+String(e&&e.message||e);return null;}};
