@@ -8362,9 +8362,21 @@ window.hsPayrollSheet=async function(host){
   const money=v=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const emp=data.employees.filter(e=>e.state!=='ended');
   const rows=[],calcFail=[];
-  for(const e of emp){
+  let hsDone=0;const hsTotal=emp.length;
+  const hsOne=async function(e){
    let row=null;try{row=await window.hsPayrollCalc(e,{pen:pen,monthStart:monthStart,monthEnd:monthEnd,fmt:fmt,curC:curC});}catch(err){row=null;}
-   if(row)rows.push(row);else calcFail.push(String(e.name||e.code||e.id||''));
+   hsDone++;
+   try{const ln=document.getElementById('hs-pay-loading');if(ln&&hsTotal>1)ln.textContent='بنحسب الرواتب والبصمات… ('+hsDone+' من '+hsTotal+')';}catch(e2){}
+   return {e:e,row:row};
+  };
+  const hsRes=[];
+  for(let hsI=0;hsI<hsTotal;hsI+=5){
+   const hsBatch=emp.slice(hsI,hsI+5);
+   const hsPart=await Promise.all(hsBatch.map(hsOne));
+   for(const hsX of hsPart)hsRes.push(hsX);
+  }
+  for(const hsX of hsRes){
+   if(hsX.row)rows.push(hsX.row);else calcFail.push(String(hsX.e.name||hsX.e.code||hsX.e.id||''));
   }
   const readBlock=calcFail.length>0||rows.some(function(r){return r.incomplete;});
   const readNames=rows.filter(function(r){return r.incomplete;}).map(function(r){return r.name;}).concat(calcFail);
