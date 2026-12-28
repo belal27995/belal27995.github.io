@@ -6490,6 +6490,7 @@ function printable(d){
  const st=db.settings,r=d.top||{},h=r.invoice||{},party=h.party||{name:st.name,cur:st.cur},cur=party.cur||st.cur,L=HSL;
  const NAV='#0b2a4a',BLU='#01ACE9',GREY='#eaf4fb',TINT='#dff1fc',B='border:1px solid #d7e6f3',NW='white-space:nowrap;';
  const STYLE='<style>.hsinv th{background:#dff1fc!important;color:#0b2a4a!important;font-size:inherit!important;border-color:#d7e6f3!important}.hsinv td{font-size:inherit!important}.hsinv table.hsit th,.hsinv table.hsit td{text-align:center!important}.hsinv{border:0!important;border-radius:0!important;box-shadow:none!important}</style>';
+ const LOGO=(db.settings&&db.settings.logo)||(window.hsQuoteFallbackLogo?window.hsQuoteFallbackLogo():'');
  const dir=document.documentElement.dir==='rtl'?'rtl':'ltr',F=11.5,FH=12.5,FS=11.5,pad='3px 7px';
  const iso=x=>String(x||'').slice(0,10);
  const pUnit=c=>{try{const p=db.products.find(x=>String(x.code)===String(c));return (p&&p.unit)||'';}catch(e){return '';}};
@@ -6532,7 +6533,7 @@ function printable(d){
   wh>0?tr(L('خصم تحت حساب الضريبة','Withholding tax'),'-'+m(wh)):'',
   tr(L('المبلغ المدفوع','Paid'),m(paid)),
   tr(L('المبلغ المتبقي','Remaining'),m(due))].join('');
- const html=`${STYLE}<article class="inv a4 hp-paper hp-pur hsinv" dir="${dir}" style="font-family:Cairo,Tahoma,sans-serif;color:#111;border:0;border-radius:0;padding:14px;background:#fff;margin:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;width:100%;max-width:190mm;overflow:hidden">
+ const html=`${STYLE}<article class="inv a4 hp-paper hp-pur hsinv" data-lg="1" dir="${dir}" style="font-family:Cairo,Tahoma,sans-serif;color:#111;border:0;border-radius:0;padding:14px;background:#fff;margin:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;width:100%;max-width:190mm;overflow:hidden">
 <div style="display:flex;align-items:flex-start;gap:6px">
  <div style="flex:1;min-width:0;text-align:right;line-height:1.5;font-size:${F}px">
   <b style="font-size:15px;color:${NAV}" translate="no">${esc(st.name||'')}</b>
@@ -6540,7 +6541,7 @@ function printable(d){
   ${st.addr?`<div>${esc(st.addr)}</div>`:''}
   ${st.phone?`<div>${esc(L('هاتف: ','Tel: ')+st.phone)}</div>`:''}
  </div>
- <div class="ihd-logo" style="flex:0 0 120px;display:flex;justify-content:flex-end;align-items:flex-start"></div>
+ <div class="ihd-logo" style="flex:0 0 120px;display:flex;justify-content:flex-end;align-items:flex-start"><img class="plogo" src="${LOGO}" alt="" style="height:auto;max-height:60px;width:100%;max-width:120px;min-width:0;object-fit:contain"></div>
 </div>
 <div style="text-align:center;margin:9px 0"><span style="display:inline-block;border:1.5px solid ${NAV};border-radius:7px;color:${NAV};font-weight:700;padding:1px 26px;font-size:${FH}px">${L('فاتورة مشتريات','Purchase invoice')}</span></div>
 <div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px dotted #9fc9e8">
@@ -6558,8 +6559,9 @@ function printable(d){
 </div>
 <div style="margin-top:8px;padding:5px 8px;border:1px dashed #9fc9e8;border-radius:8px;font-size:${FS}px;font-weight:700;text-align:center">${L('فقط ','Only ')}${esc(hsTafqeet(total,cur))} ${L('لا غير','only')}</div>
 <div style="text-align:center;margin-top:10px">${bcSVG("PUR"+String(d.id||'').replace(/-/g,'').slice(0,12).toUpperCase(),30)}<div style="font-size:${FS}px;margin-top:2px">${L('شكراً لتعاملكم معنا','Thank you for your business')}</div></div>
-</article>`;
- return window.hsDecorateInvoice?window.hsDecorateInvoice(html):html;
+</article>
+<div style="text-align:center;margin-top:14px;padding-top:6px;border-top:1px solid #ccc;font-size:10px;color:#667">${L('بواسطة HesabOne','Powered by HesabOne')}</div>`;
+ return html;
 }
 const hpArchiveCompact=matchMedia('(max-width:640px)');
 hpArchiveCompact.addEventListener('change',()=>{const cell=q('.hp-archive-detail>td');if(cell)cell.colSpan=hpArchiveCompact.matches?3:5});
