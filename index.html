@@ -8236,8 +8236,11 @@ window.hsPayrollSheet=async function(host){
     const items=[mkItem('2160',cash,totNet,'صرف رواتب '+label)];
     if(post(items,'الصرف'))btnP.disabled=true;
    };
+   const HOLD=true;
+   if(HOLD){btnA.disabled=true;btnP.disabled=true;btnA.style.opacity='.5';btnP.style.opacity='.5';btnA.style.cursor='not-allowed';btnP.style.cursor='not-allowed';}
    row.append(btnA,btnP);
    box.append(title,p1,p2,lab,row,st);
+   if(HOLD){const note=$('p','معاينة فقط — الاعتماد والصرف موقوفان لحد ما تتطابق الأرقام.','hr-meta');box.append(note);}
    return box;
   };
   try{host.append(hsPayPanel());}catch(e){}
