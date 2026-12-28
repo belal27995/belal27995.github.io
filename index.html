@@ -8725,18 +8725,21 @@ const repOpen=async(key)=>{
   if(!sheet||!sheet.rows.length){repOut.replaceChildren(repMsg('لسه مفيش مسير رواتب محفوظ. افتح «مسير الرواتب» من قسم التقارير، وبعد ما يتحسب ويتحفظ هتلاقي أرقامه هنا.'));return;}
   const pm=v=>Math.round((Number(v)||0)*100);
   const head=['الموظف','الأساسي','البدلات','خصم الغياب','خصم التأخير','إضافي','قسط سلفة','الصافي'];
-  let tNet=0;
+  const tot={base:0,all:0,abs:0,late:0,ot:0,loan:0,net:0};
   const rows=sheet.rows.map(function(r){
    const base=Number(r.base||0),all=Number(r.all||0),abs=r.deduct?Number(r.absence||0):0,late=Number(r.lateAmt||0),ot=Number(r.otAmt||0),loan=Number(r.loan||0);
    let net=Number(r.net);
    if(!isFinite(net)){let ded=abs+late+loan;const cap=Number(r.cap||0);if(cap>0&&ded>cap)ded=cap;net=base+all+ot-ded;}
-   tNet+=net;
+   tot.base+=base;tot.all+=all;tot.abs+=abs;tot.late+=late;tot.ot+=ot;tot.loan+=loan;tot.net+=net;
    return [r.name,repMoney(pm(base)),repMoney(pm(all)),repMoney(pm(abs)),repMoney(pm(late)),repMoney(pm(ot)),repMoney(pm(loan)),repMoney(pm(net))];
   });
-  const totalRow=['الإجمالي','','','','','','',repMoney(pm(tNet))];
-  const note='الشهر '+sheet.month+' · الأرقام من مسير الرواتب المحفوظ في البرنامج. التقرير للعرض بس، ومفيش صرف من هنا.';
-  repLast={kind:'payroll',title:'تقرير الرواتب',head:head,rows:rows.concat([totalRow]),note:note};
-  repOut.replaceChildren(repHeadPdf('تقرير الرواتب'),repTable(head,rows.concat([totalRow])),repMsg(note));return;
+  const totalRow=['الإجمالي',repMoney(pm(tot.base)),repMoney(pm(tot.all)),repMoney(pm(tot.abs)),repMoney(pm(tot.late)),repMoney(pm(tot.ot)),repMoney(pm(tot.loan)),repMoney(pm(tot.net))];
+  let when='';
+  try{if(sheet.savedAt){const d=new Date(sheet.savedAt);if(!isNaN(d))when=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short'}).format(d);}}catch(e){}
+  const headerLine='أرقام مسير الرواتب زي ما اتحفظت'+(when?' بتاريخ '+when:'')+' · الشهر '+sheet.month+'. مفيش إعادة حساب هنا، ولو عدّلت الدوام احفظ المسير تاني.';
+  const note='التقرير للعرض بس، ومفيش صرف من هنا.';
+  repLast={kind:'payroll',title:'تقرير الرواتب',head:head,rows:rows.concat([totalRow]),note:headerLine+' '+note};
+  repOut.replaceChildren(repHeadPdf('تقرير الرواتب'),repMsg(headerLine),repTable(head,rows.concat([totalRow])),repMsg(note));return;
  }
 };
 for(const [k,t,s] of [['attendance','ملخص الحضور','تسجيلات الحضور والانصراف لكل موظف'],['employees','تقرير الموظفين','بيانات الموظفين والفروع والمرتب'],['payroll','تقرير الرواتب','مسير الرواتب المحفوظ للشهر، بدون صرف'],['leave','تقرير الإجازات','الإجازات المسجلة لكل موظف']]){const b=btn('',()=>void repOpen(k),'hr-next-report hr-next-card');b.append($('b',t),$('span',s,'hr-next-report-sub'));repGrid.append(b);}
