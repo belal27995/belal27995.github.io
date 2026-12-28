@@ -8047,7 +8047,7 @@ prPage.body.append(prOut);
 try{repUI.card('مسير الرواتب','رواتب الشهر والخصومات والصافي',()=>{repUI.show(prPage);void window.hsPayrollSheet(prOut);});}catch(e){}
 window.hsPayrollSheet=async function(host){
  try{
-  host.replaceChildren($('p','بحسب الشهر الحالي. خصم الغياب = الراتب ÷ 30 لكل يوم. خصم التأخير بيتحسب من البصمات (قيد التنفيذ).','hr-meta'));
+  host.replaceChildren($('p','بحسب الشهر الحالي. التأخير محسوب من البصمات بعد المهلة، والإضافي بعد نهاية الشيفت، والحد القانوني مطبَّق على كل صف. تقدر تعدّل أي رقم في خانات التأخير والإضافي.','hr-meta'));
   let pen={graceMin:15,lateRate:0,overtimeRate:1.5};
   try{const raw=localStorage.getItem('hs_penalties_v1');if(raw)pen=Object.assign(pen,JSON.parse(raw));}catch(e){}
   try{const g=await api('settings-get',{kind:'penalties'});if(g&&g.ok&&g.body&&typeof g.body==='object')pen=Object.assign(pen,g.body);}catch(e){}
@@ -8077,22 +8077,28 @@ window.hsPayrollSheet=async function(host){
      untypedDays+=Math.round((e0-s0)/86400000)+1;
     }
    }catch(e){}
-   let lateMin=0,otMin=0;
+   let lateMin=0,otMin=0,otNightMin=0;
+   let sched=null;
+   try{const sc=await api('schedule',{employee:e.id});if(sc&&sc.ok&&Array.isArray(sc.rows)&&sc.rows.length)sched=sc.rows;}catch(e){}
+   const inNight=m=>{const nf=Number(pen.nightFrom==null?1140:pen.nightFrom),nt=Number(pen.nightTo==null?360:pen.nightTo);const mm=((m%1440)+1440)%1440;return nf>nt?(mm>=nf||mm<nt):(mm>=nf&&mm<nt);};
    try{const att=await api('attendance-report',{employee:e.id});const rec=(att&&att.ok&&att.receipts)||[];
     const TZ='Africa/Cairo';
     const dk=ts=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ts));}catch(err){return '';}};
     const mk=ts=>{try{const f=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ts));return Number(f.slice(0,2))*60+Number(f.slice(3,5));}catch(err){return -1;}};
     const lo=fmt(monthStart),hi=fmt(monthEnd),dayMap={};
     for(const r of rec){const d=dk(r.at_ms);if(!d||d<lo||d>hi)continue;const mm=mk(r.at_ms);if(mm<0)continue;const cell=dayMap[d]||(dayMap[d]={in:null,out:null});if(r.kind==='in'){if(cell.in===null||mm<cell.in)cell.in=mm;}else{if(cell.out===null||mm>cell.out)cell.out=mm;}}
-    for(const k in dayMap){const c=dayMap[k];if(c.in!==null&&c.in>shStart){const l=c.in-shStart-Number(pen.graceMin||0);if(l>0)lateMin+=l;}if(c.in!==null&&c.out!==null&&c.out>shEnd)otMin+=c.out-shEnd;}
+    const winFor=k=>{if(sched){const wd=new Date(k+'T12:00:00').getDay();const r=sched.filter(x=>Number(x.weekday)===wd)[0];if(r&&Number.isFinite(r.starts_min)&&Number.isFinite(r.ends_min))return {s:r.starts_min,e:r.ends_min};}return {s:shStart,e:shEnd};};
+    for(const k in dayMap){const c=dayMap[k];const w=winFor(k);if(c.in!==null&&c.in>w.s){const l=c.in-w.s-Number(pen.graceMin||0);if(l>0)lateMin+=l;}if(c.in!==null&&c.out!==null&&c.out>w.e){otMin+=c.out-w.e;for(let m=w.e;m<c.out;m++){if(inNight(m))otNightMin++;}}}
    }catch(e){}
    const daily=base/30;
    const absence=untypedDays*daily;
    const hourly=base>0?base/30/8:0;
     const lateAmt=Math.round(lateMin*Number(pen.lateRate||0)*100)/100;
-    const otAmt=Math.round((otMin/60)*hourly*Number(pen.overtimeRate||1.5)*100)/100;
+    const otDayMin=Math.max(0,otMin-otNightMin);
+    const dayRate=Number(pen.overtimeRate||1.5), nightRate=Number(pen.nightOvertimeRate==null?(curC==='SAR'?dayRate:1.7):pen.nightOvertimeRate);
+    const otAmt=Math.round(((otDayMin/60)*hourly*dayRate+(otNightMin/60)*hourly*nightRate)*100)/100;
     const capAmt=curC==='SAR'?Math.round((base/30*5)*100)/100:Math.round((base+all)*0.25*100)/100;
-    rows.push({id:e.id,name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,lateMin:lateMin,otMin:otMin,lateAmt:lateAmt,otAmt:otAmt,cap:capAmt,late:lateAmt,net:base+all});
+    rows.push({id:e.id,name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,lateMin:lateMin,otMin:otMin,otNightMin:otNightMin,lateAmt:lateAmt,otAmt:otAmt,cap:capAmt,late:lateAmt,net:base+all});
   }
   let loans=[];try{const raw=localStorage.getItem('hs_loans_v1');if(raw)loans=JSON.parse(raw)||[];}catch(e){}
   const monthKey=y+'-'+pad(m+1);
@@ -8156,7 +8162,7 @@ window.hsPayrollSheet=async function(host){
   recompute();
   wrap.append(t);
   const lawTxt=curC==='SAR'?'نظام العمل السعودي: غرامات التأخير والجزاءات مع بعض لا تزيد عن أجر 5 أيام في الشهر.':'قانون العمل المصري 14 لسنة 2025 (م 114): الجزاءات والتأخير والسلف مع بعض لا تزيد عن 25% من الأجر الشهري. الحد يُطبَّق على كل صف، والزيادة تترحّل للشهر القادم.';
-   const hint=$('p','أيام «بدون نوع» مش بتتخصم تلقائياً. علّم «خصم» على اللي عايز تخصمه (الراتب ÷ 30 لليوم). التأخير بيتحسب من البصمات بعد مهلة '+String(pen.graceMin||0)+' دقيقة، والإضافي بعد انتهاء الشيفت، وأي رقم في الخانتين تقدر تعدّله بإيدك ويحل محل المحسوب.','hr-meta');
+   const hint=$('p','أيام «بدون نوع» مش بتتخصم تلقائياً. علّم «خصم» على اللي عايز تخصمه (الراتب ÷ 30 لليوم). التأخير والإضافي محسوبين على مواعيد كل موظف من جدول الدوام، والتأخير بعد مهلة '+String(pen.graceMin||0)+' دقيقة. ساعات الإضافي الليلية (من '+String(Math.floor(Number(pen.nightFrom==null?1140:pen.nightFrom)/60))+':00 لـ '+String(Math.floor(Number(pen.nightTo==null?360:pen.nightTo)/60))+':00) بسعر الليل '+String(pen.nightOvertimeRate==null?(curC==='SAR'?Number(pen.overtimeRate||1.5):1.7):pen.nightOvertimeRate)+' والباقي بسعر النهار. أي رقم في خانات التأخير والإضافي تقدر تعدّله ويحل محل المحسوب.','hr-meta');
    const lawLine=$('p',lawTxt,'hr-meta');lawLine.style.fontWeight='700';try{wrap.appendChild(lawLine);}catch(e){}
   const printBtn=document.createElement('button');printBtn.type='button';printBtn.textContent='طباعة المسير';
   printBtn.style.cssText='margin-top:10px;padding:9px 18px;border:0;background:#1d3557;color:#fff;border-radius:8px;font:inherit;cursor:pointer';
@@ -8499,10 +8505,11 @@ penaltiesPage.body.append(penaltiesCard);
 window.hsPenalties=function(host){
  try{
   const KEY='hs_penalties_v1';
-  let cfg={graceMin:15,lateMode:'per_minute',lateRate:0,allowedAbsenceDays:1,unallowedAbsenceDays:1,overtimeRate:1.5,holidayOvertimeRate:2};
+  let cfg={graceMin:15,lateMode:'per_minute',lateRate:0,allowedAbsenceDays:1,unallowedAbsenceDays:1,overtimeRate:1.5,holidayOvertimeRate:2,nightFrom:1140,nightTo:360,nightOvertimeRate:1.7};
   let penVer=0;
   try{const raw=localStorage.getItem(KEY);if(raw)cfg=Object.assign(cfg,JSON.parse(raw));}catch(e){}
   const cur=(window.__hsCurrency||'EGP');
+  try{if(!localStorage.getItem(KEY)&&cur!=='SAR')cfg.overtimeRate=1.35;}catch(e){}
   const lawLine=cur==='SAR'
    ?'نظام العمل السعودي (م 70): غرامة المخالفة الواحدة لا تزيد عن أجر 5 أيام، وإجمالي الخصم للغرامات لا يزيد عن أجر 5 أيام في الشهر.'
    :'قانون العمل المصري 14 لسنة 2025 (م 114): إجمالي ما يُستقطع من الأجر لا يزيد عن 25% من الأجر الشهري.';
@@ -8516,8 +8523,11 @@ window.hsPenalties=function(host){
   mk('خصم الدقيقة تأخير (ج.م)','lateRate','number','يُحسب بعد المهلة فقط.');
   mk('أيام غياب مسموحة في الشهر','allowedAbsenceDays','number','لا تقل عن يوم.');
   mk('أيام غياب غير مسموحة في الشهر','unallowedAbsenceDays','number','لا تقل عن يوم.');
-  mk('سعر الساعة الإضافية (معامل)','overtimeRate','number','1.5 يعني ساعة ونصف.');
+  mk('سعر الساعة الإضافية (معامل)','overtimeRate','number',cur==='SAR'?'نظام العمل السعودي (م 107): أجر الساعة الإضافية = أجر الساعة + 50% (1.5).':'قانون العمل 14/2025 (م 121): لا تقل عن 35% نهاراً (1.35) و70% ليلاً (1.70)، ويوم الراحة بأجر يوم كامل.');
   mk('سعر الساعة في العطلة (معامل)','holidayOvertimeRate','number','2 يعني ضعف الساعة.');
+  mk('بداية الليل (دقائق من منتصف الليل)','nightFrom','number','الافتراضي 1140 = 7 مساءً. القانون يعرّف الليل بالغروب والشروق، والبرنامج يستخدم الفترة دي ويقدر تعدّلها.');
+  mk('نهاية الليل (دقائق من منتصف الليل)','nightTo','number','الافتراضي 360 = 6 صباحاً.');
+  mk('سعر ساعة الإضافي الليلي (معامل)','nightOvertimeRate','number',cur==='SAR'?'السعودية: نفس سعر النهار (م 107).':'مصر: لا تقل عن 70% زيادة (1.7) — قانون 14/2025 م 121.');
   const law=$('p',lawLine,'hr-meta');law.style.cssText='background:#eef4fb;border:1px solid #dbe7f5;border-radius:8px;padding:8px 10px;margin:8px 0';
   const warn=$('p','','hr-meta');warn.hidden=true;warn.style.color='#b91c1c';
   const save=document.createElement('button');save.type='button';save.textContent='حفظ اللائحة';
