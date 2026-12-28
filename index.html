@@ -8533,14 +8533,15 @@ window.hsFormExtraFields=function(list,record,inputs){
     const cur=(sched&&sched.ok&&sched.rows)||[];
     const hh=n=>n==null?'':String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
     const opts=[['','بدون شفت']].concat(rows.map(r=>[r.id,r.name]));
+    let pick='';
     if(cur.length){
      const s0=cur[0];
      const match=rows.find(r=>Number(r.starts_min)===Number(s0.starts_min)&&Number(r.ends_min)===Number(s0.ends_min));
-     if(match)opts[0]=[match.id,match.name];
+     if(match)pick=match.id;
      else if(s0.starts_min!=null)opts[0]=['','أوقات الموظف: '+hh(s0.starts_min)+'–'+hh(s0.ends_min)];
     }
     shift.replaceChildren(...opts.map(p=>{const o=document.createElement('option');o.value=p[0];o.textContent=p[1];return o;}));
-    if(opts.length>1)shift.value=opts[0][0];
+    shift.value=pick;
     if(record&&record.id){
      const a=await api('emp-annual-get',{employee:record.id});
      if(a&&a.ok){window.__hsFormState.annualVersion=a.version||0;if(a.annual_days!=null)annual.value=String(a.annual_days);}
