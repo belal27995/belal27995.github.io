@@ -8229,7 +8229,6 @@ window.hsPayrollSheet=async function(host){
    slipBtn.style.cssText='padding:6px 12px;border:1px solid #1d3557;background:#fff;color:#1d3557;border-radius:8px;font:inherit;cursor:pointer';
    slipBtn.onclick=function(){try{printSlip(r);}catch(e){}};
    const tdSlip=$('td','');tdSlip.appendChild(slipBtn);
-   tdSlip.appendChild(autoBtn);
    tr.append(cLateMin,cLate,cOt,tdCk,cAbs,cLoan,cCarry,cNet,tdSlip);
    ck.onchange=function(){r.deduct=ck.checked;r.manualDeduct=ck.checked;recompute();};
    lateIn.oninput=function(){const v=Number(lateIn.value||0);r.lateAmt=isFinite(v)?Math.max(0,v):0;r.manualLate=true;recompute();};
@@ -8237,6 +8236,7 @@ window.hsPayrollSheet=async function(host){
    const autoBtn=document.createElement('button');autoBtn.type='button';autoBtn.title='رجوع للمحسوب تلقائياً';autoBtn.textContent='↺';
    autoBtn.style.cssText='margin-right:6px;padding:6px 9px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:8px;font:inherit;cursor:pointer';
    autoBtn.onclick=function(){r.manualLate=false;r.manualOt=false;r.manualDeduct=false;r.lateAmt=Number(r.lateAuto||0);r.otAmt=Number(r.otAuto||0);r.deduct=false;lateIn.value=String(r.lateAmt);otIn.value=String(r.otAmt);ck.checked=false;recompute();};
+   tdSlip.appendChild(autoBtn);
    t.append(tr);
   }
   const tr=$('tr');tfAbs=$('td',money(0));tfLate=$('td',money(0));tfOt=$('td',money(0));tfCarry=$('td',money(0));tfNet=$('td',money(0));
@@ -8269,7 +8269,7 @@ window.hsPayrollSheet=async function(host){
    }catch(e){}
   };
   host.append(tiles,wrap,hint,printBtn,$('p','الخصومات دي مسودة. الترحيل القيدي والصرف محتاجين موافقة صاحب العمل، ولسه مش مفعّلين.','hr-meta'));
- }catch(e){host.replaceChildren($('p','تعذر تجهيز المسير.','hr-meta'));}
+ }catch(e){window.__hsPayrollErr=String(e&&e.message||e);host.replaceChildren($('p','تعذر تجهيز المسير.','hr-meta'));}
 };
 
 const repMoney=v=>new Intl.NumberFormat('ar-EG-u-nu-latn',{style:'currency',currency:cfg.currency||'EGP',currencyDisplay:'code'}).format((Number(v)||0)/100);
