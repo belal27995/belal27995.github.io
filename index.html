@@ -8048,8 +8048,12 @@ try{repUI.card('مسير الرواتب','رواتب الشهر والخصوما
 window.hsPayrollSheet=async function(host){
  try{
   host.replaceChildren($('p','بحسب الشهر الحالي. خصم الغياب = الراتب ÷ 30 لكل يوم. خصم التأخير بيتحسب من البصمات (قيد التنفيذ).','hr-meta'));
-  let pen={graceMin:15,lateRate:0};
+  let pen={graceMin:15,lateRate:0,overtimeRate:1.5};
   try{const raw=localStorage.getItem('hs_penalties_v1');if(raw)pen=Object.assign(pen,JSON.parse(raw));}catch(e){}
+  try{const g=await api('settings-get',{kind:'penalties'});if(g&&g.ok&&g.body&&typeof g.body==='object')pen=Object.assign(pen,g.body);}catch(e){}
+  let shStart=600,shEnd=1080;
+  try{const sl=await api('shift-list');const arr=(sl&&(sl.shifts||sl.rows))||[];if(arr.length){if(Number.isFinite(arr[0].starts_min))shStart=arr[0].starts_min;if(Number.isFinite(arr[0].ends_min))shEnd=arr[0].ends_min;}}catch(e){}
+  const curC=(window.__hsCurrency||'EGP');
   const now=new Date(), y=now.getFullYear(), m=now.getMonth();
   const monthStart=new Date(y,m,1), monthEnd=new Date(y,m+1,0);
   const pad=n=>String(n).padStart(2,'0');
@@ -8073,9 +8077,22 @@ window.hsPayrollSheet=async function(host){
      untypedDays+=Math.round((e0-s0)/86400000)+1;
     }
    }catch(e){}
+   let lateMin=0,otMin=0;
+   try{const att=await api('attendance-report',{employee:e.id});const rec=(att&&att.ok&&att.receipts)||[];
+    const TZ='Africa/Cairo';
+    const dk=ts=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ts));}catch(err){return '';}};
+    const mk=ts=>{try{const f=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ts));return Number(f.slice(0,2))*60+Number(f.slice(3,5));}catch(err){return -1;}};
+    const lo=fmt(monthStart),hi=fmt(monthEnd),dayMap={};
+    for(const r of rec){const d=dk(r.at_ms);if(!d||d<lo||d>hi)continue;const mm=mk(r.at_ms);if(mm<0)continue;const cell=dayMap[d]||(dayMap[d]={in:null,out:null});if(r.kind==='in'){if(cell.in===null||mm<cell.in)cell.in=mm;}else{if(cell.out===null||mm>cell.out)cell.out=mm;}}
+    for(const k in dayMap){const c=dayMap[k];if(c.in!==null&&c.in>shStart){const l=c.in-shStart-Number(pen.graceMin||0);if(l>0)lateMin+=l;}if(c.in!==null&&c.out!==null&&c.out>shEnd)otMin+=c.out-shEnd;}
+   }catch(e){}
    const daily=base/30;
    const absence=untypedDays*daily;
-   rows.push({id:e.id,name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,late:0,net:base+all});
+   const hourly=base>0?base/30/8:0;
+    const lateAmt=Math.round(lateMin*Number(pen.lateRate||0)*100)/100;
+    const otAmt=Math.round((otMin/60)*hourly*Number(pen.overtimeRate||1.5)*100)/100;
+    const capAmt=curC==='SAR'?Math.round((base/30*5)*100)/100:Math.round((base+all)*0.25*100)/100;
+    rows.push({id:e.id,name:e.name,code:e.code,dept:e.department||'',base:base,all:all,days:untypedDays,absence:absence,lateMin:lateMin,otMin:otMin,lateAmt:lateAmt,otAmt:otAmt,cap:capAmt,late:lateAmt,net:base+all});
   }
   let loans=[];try{const raw=localStorage.getItem('hs_loans_v1');if(raw)loans=JSON.parse(raw)||[];}catch(e){}
   const monthKey=y+'-'+pad(m+1);
@@ -8087,32 +8104,60 @@ window.hsPayrollSheet=async function(host){
   const tile=(l,v)=>{const t=$('div','','hr-next-stat');t.append($('span',l),$('b',v));return t;};
   tiles.append(tile('إجمالي الأساسي',money(tot.base)+' ج.م'),tile('البدلات',money(tot.all)+' ج.م'),tile('خصم الغياب',money(0)+' ج.م'),tile('أقساط السلف',money(tot.loan)+' ج.م'),tile('صافي المستحق',money(tot.base+tot.all-tot.loan)+' ج.م'));
   const wrap=$('div','','hr-next-table-wrap'), t=$('table','','hr-next-table');
-  const h=$('tr');['الموظف','القسم','الأساسي','البدلات','أيام بدون نوع','خصم','خصم الغياب','قسط السلف','الصافي'].forEach(c=>h.append($('th',c)));t.append(h);
+  const h=$('tr');['الموظف','القسم','الأساسي','البدلات','أيام بدون نوع','تأخير (دقيقة)','خصم التأخير','إضافي','خصم','خصم الغياب','قسط السلف','الصافي'].forEach(c=>h.append($('th',c)));t.append(h);
   const tAbs=tiles.children[2], tNet=tiles.children[4];
-  let tfAbs=null,tfNet=null;
+  let tfAbs=null,tfNet=null,tfLate=null,tfOt=null,tfCarry=null;
+  const recompute=function(){
+   let abs=0,late=0,ot=0,net=0,carry=0;
+   for(const r of rows){
+    const a=r.deduct?r.absence:0;
+    const L=Number(r.lateAmt||0), O=Number(r.otAmt||0);
+    let ded=a+L+r.loan;let cf=0;
+    if(r.cap>0&&ded>r.cap){cf=Math.round((ded-r.cap)*100)/100;ded=r.cap;}
+    r.carry=cf;
+    const n=r.base+r.all+O-ded;
+    if(r.cAbs)r.cAbs.textContent=money(a);
+    if(r.cCarry)r.cCarry.textContent=cf>0?money(cf):'—';
+    if(r.cNet)r.cNet.textContent=money(n);
+    abs+=a;late+=L;ot+=O;net+=n;carry+=cf;
+   }
+   tAbs.querySelector('b').textContent=money(abs)+' ج.م';
+   tNet.querySelector('b').textContent=money(net)+' ج.م';
+   if(tfAbs)tfAbs.textContent=money(abs);
+   if(tfLate)tfLate.textContent=money(late);
+   if(tfOt)tfOt.textContent=money(ot);
+   if(tfCarry)tfCarry.textContent=money(carry);
+   if(tfNet)tfNet.textContent=money(net);
+  };
   for(const r of rows){
    r.deduct=false;
    const tr=$('tr');
    const ck=document.createElement('input');ck.type='checkbox';ck.checked=false;
    const tdCk=$('td','');tdCk.appendChild(ck);
-   const cAbs=$('td',money(0)),cLoan=$('td',money(r.loan)),cNet=$('td',money(r.base+r.all-r.loan));
+   const cLateMin=$('td',String(r.lateMin||0));
+   const lateIn=document.createElement('input');lateIn.type='number';lateIn.min='0';lateIn.step='0.5';lateIn.value=String(r.lateAmt||0);
+   lateIn.style.cssText='width:88px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;font:inherit';
+   const cLate=$('td','');cLate.appendChild(lateIn);
+   const otIn=document.createElement('input');otIn.type='number';otIn.min='0';otIn.step='0.5';otIn.value=String(r.otAmt||0);
+   otIn.style.cssText='width:88px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;font:inherit';
+   const cOt=$('td','');cOt.appendChild(otIn);
+   const cAbs=$('td',money(0)),cLoan=$('td',money(r.loan)),cCarry=$('td','—'),cNet=$('td',money(r.base+r.all));
+   r.cAbs=cAbs;r.cCarry=cCarry;r.cNet=cNet;
    [r.name+(r.code?' · '+r.code:''),r.dept||'—',money(r.base),money(r.all),String(r.days)].forEach(c=>tr.append($('td',c)));
-   tr.append(tdCk,cAbs,cLoan,cNet);
-   ck.onchange=function(){
-    r.deduct=ck.checked;
-    const abs=r.deduct?r.absence:0;
-    cAbs.textContent=money(abs);cNet.textContent=money(r.base+r.all-abs-r.loan);
-    const T=rows.reduce((a,x)=>({abs:a.abs+(x.deduct?x.absence:0),net:a.net+(x.base+x.all-(x.deduct?x.absence:0)-x.loan)}),{abs:0,net:0});
-    tAbs.querySelector('b').textContent=money(T.abs)+' ج.م';tNet.querySelector('b').textContent=money(T.net)+' ج.م';
-    if(tfAbs)tfAbs.textContent=money(T.abs); if(tfNet)tfNet.textContent=money(T.net);
-   };
+   tr.append(cLateMin,cLate,cOt,tdCk,cAbs,cLoan,cCarry,cNet);
+   ck.onchange=function(){r.deduct=ck.checked;recompute();};
+   lateIn.oninput=function(){const v=Number(lateIn.value||0);r.lateAmt=isFinite(v)?Math.max(0,v):0;recompute();};
+   otIn.oninput=function(){const v=Number(otIn.value||0);r.otAmt=isFinite(v)?Math.max(0,v):0;recompute();};
    t.append(tr);
   }
-  const tr=$('tr');tfAbs=$('td',money(0));tfNet=$('td',money(tot.base+tot.all-tot.loan));
+  const tr=$('tr');tfAbs=$('td',money(0));tfLate=$('td',money(0));tfOt=$('td',money(0));tfCarry=$('td',money(0));tfNet=$('td',money(0));
   ['الإجمالي','',money(tot.base),money(tot.all),''].forEach(c=>tr.append($('td',c)));
-  tr.append($('td',''),tfAbs,$('td',money(tot.loan)),tfNet);t.append(tr);
+  tr.append($('td',''),tfLate,tfOt,$('td',''),tfAbs,$('td',money(tot.loan)),tfCarry,tfNet);t.append(tr);
+  recompute();
   wrap.append(t);
-  const hint=$('p','أيام «بدون نوع» مش بتتخصم تلقائياً. علّم «خصم» على اللي عايز تخصمه (الراتب ÷ 30 لليوم).','hr-meta');
+  const lawTxt=curC==='SAR'?'نظام العمل السعودي: غرامات التأخير والجزاءات مع بعض لا تزيد عن أجر 5 أيام في الشهر.':'قانون العمل المصري 14 لسنة 2025 (م 114): الجزاءات والتأخير والسلف مع بعض لا تزيد عن 25% من الأجر الشهري. الحد يُطبَّق على كل صف، والزيادة تترحّل للشهر القادم.';
+   const hint=$('p','أيام «بدون نوع» مش بتتخصم تلقائياً. علّم «خصم» على اللي عايز تخصمه (الراتب ÷ 30 لليوم). التأخير بيتحسب من البصمات بعد مهلة '+String(pen.graceMin||0)+' دقيقة، والإضافي بعد انتهاء الشيفت، وأي رقم في الخانتين تقدر تعدّله بإيدك ويحل محل المحسوب.','hr-meta');
+   const lawLine=$('p',lawTxt,'hr-meta');lawLine.style.fontWeight='700';try{wrap.appendChild(lawLine);}catch(e){}
   const printBtn=document.createElement('button');printBtn.type='button';printBtn.textContent='طباعة المسير';
   printBtn.style.cssText='margin-top:10px;padding:9px 18px;border:0;background:#1d3557;color:#fff;border-radius:8px;font:inherit;cursor:pointer';
   printBtn.onclick=function(){
@@ -8121,8 +8166,8 @@ window.hsPayrollSheet=async function(host){
     let html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مسير الرواتب — '+label+'</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Tahoma,Arial,sans-serif;color:#1f2937}h2{text-align:center;margin:8px 0}.m{color:#6b7280;font-size:11px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border-bottom:1px solid #e5e7eb;padding:7px;font-size:12px;text-align:right}th{background:#f3f6fa}tfoot td{font-weight:800;background:#eef4fb}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1d3557;padding-bottom:8px}</style></head><body>';
     html+='<div class="hd"><div class="m">'+label+' · '+rows.length+' موظف</div>'+(LOGO?'<img src="'+LOGO+'" style="max-height:46px;max-width:170px">':'<b>حساب وان</b>')+'</div>';
     html+='<h2>مسير الرواتب — '+label+'</h2>';
-    html+='<table><thead><tr><th>الموظف</th><th>القسم</th><th>الأساسي</th><th>البدلات</th><th>أيام بدون أجر</th><th>خصم الغياب</th><th>قسط السلف</th><th>الصافي</th></tr></thead><tbody>';
-    for(const r of rows)html+='<tr><td>'+r.name+'</td><td>'+(r.dept||'—')+'</td><td>'+money(r.base)+'</td><td>'+money(r.all)+'</td><td>'+r.days+'</td><td>'+money(r.deduct?r.absence:0)+'</td><td>'+money(r.loan)+'</td><td>'+money(r.base+r.all-(r.deduct?r.absence:0)-r.loan)+'</td></tr>';
+    html+='<table><thead><tr><th>الموظف</th><th>القسم</th><th>الأساسي</th><th>البدلات</th><th>أيام بدون أجر</th><th>تأخير (دقيقة)</th><th>خصم التأخير</th><th>إضافي</th><th>خصم الغياب</th><th>قسط السلف</th><th>مرحّل</th><th>الصافي</th></tr></thead><tbody>';
+    for(const r of rows)html+='<tr><td>'+r.name+'</td><td>'+(r.dept||'—')+'</td><td>'+money(r.base)+'</td><td>'+money(r.all)+'</td><td>'+r.days+'</td><td>'+(r.lateMin||0)+'</td><td>'+money(r.lateAmt||0)+'</td><td>'+money(r.otAmt||0)+'</td><td>'+money(r.deduct?r.absence:0)+'</td><td>'+money(r.loan)+'</td><td>'+money(r.carry||0)+'</td><td>'+money(r.base+r.all+Number(r.otAmt||0)-Math.min((r.deduct?r.absence:0)+Number(r.lateAmt||0)+r.loan,(r.cap>0?r.cap:1e12)))+'</td></tr>';
     html+='</tbody><tfoot><tr><td>الإجمالي</td><td></td><td>'+money(tot.base)+'</td><td>'+money(tot.all)+'</td><td></td><td>'+money(rows.reduce(function(a,x){return a+(x.deduct?x.absence:0);},0))+'</td><td>'+money(tot.loan)+'</td><td>'+money(rows.reduce(function(a,x){return a+x.base+x.all-(x.deduct?x.absence:0)-x.loan;},0))+'</td></tr></tfoot></table>';
     html+='<p class="m">مسير رواتب — مسودة للمراجعة، لم يُرحّل قيد ولا يُصرف منه شيء إلا بموافقة صاحب العمل.</p></body></html>';
     const f=document.createElement('iframe');f.style.position='fixed';f.style.right='-10000px';f.style.width='297mm';f.style.height='210mm';document.body.appendChild(f);
