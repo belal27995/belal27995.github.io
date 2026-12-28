@@ -8858,8 +8858,9 @@ window.hsFormExtraFields=function(list,record,inputs){
  try{
   const shift=inputs.shift=field(list,'الشفت','shift','',{choices:[['','بدون شفت']]});
   const annual=inputs.annualDays=field(list,'رصيد الإجازة السنوية (يوم)','annualDays','',{max:3,mode:'numeric'});
-  const pf=[['contractStart','بداية العقد'],['contractEnd','نهاية العقد'],['nationalId','الرقم القومي / الهوية'],['birthDate','تاريخ الميلاد'],['phone','التليفون'],['nationality','الجنسية'],['bankAccount','الحساب البنكي']];
-  for(const [k,l] of pf){inputs[k]=field(list,l,k,'',{});}
+  const pf=[['contractStart','بداية العقد',''],['contractEnd','نهاية العقد',''],['nationalId','الرقم القومي / الهوية',''],['birthDate','تاريخ الميلاد','date'],['phone','التليفون',''],['nationality','الجنسية',''],['bankAccount','الحساب البنكي',''],['address','العنوان',''],['maritalStatus','الحالة الاجتماعية','marital'],['contractType','نوع العقد','contract'],['probationEnd','نهاية فترة التجربة','date'],['noticePeriod','مدة الإشعار',''],['directManager','المدير المباشر',''],['paymentMethod','طريقة الصرف','pay']];
+  const OPTS={marital:[['','—'],['single','أعزب'],['married','متزوج'],['divorced','مطلق'],['widowed','أرمل']],contract:[['','—'],['permanent','دائم'],['fixed','محدد المدة'],['temporary','مؤقت'],['part','جزئي']],pay:[['','—'],['cash','نقدي'],['bank','تحويل بنكي'],['cheque','شيك'],['wallet','محفظة إلكترونية']]};
+  for(const [k,l,t] of pf){inputs[k]=OPTS[t]?field(list,l,k,'',{choices:OPTS[t]}):field(list,l,k,'',t==='date'?{type:'date'}:{});}
   window.__hsFormState={annualVersion:0,annualLoaded:false,profileVersion:0};
   void (async()=>{
    try{
@@ -8887,7 +8888,8 @@ window.hsFormExtraFields=function(list,record,inputs){
      try{
       const pr=await hc('emp-profile-get',{employee:record.id});
       if(pr&&pr.ok&&pr.profile){window.__hsFormState.profileVersion=pr.profile.version||0;
-       for(const [k] of pf){const v=pr.profile[k==='contractStart'?'contract_start':k==='contractEnd'?'contract_end':k==='nationalId'?'national_id':k==='birthDate'?'birth_date':k==='bankAccount'?'bank_account':k];
+       const snake=k=>k.replace(/[A-Z]/g,m=>'_'+m.toLowerCase());
+       for(const [k] of pf){const v=pr.profile[snake(k)];
         if(v!=null&&inputs[k])inputs[k].value=String(v);}
       }
      }catch{}
@@ -9027,6 +9029,10 @@ window.hsPrintEmployeeFile=function(record,inputs){
   let loanBal=0;
   try{const raw=localStorage.getItem('hs_loans_v1');const ls=raw?JSON.parse(raw):[];const md=(a,b)=>{const A=String(a||'').split('-').map(Number),B=String(b||'').split('-').map(Number);return (B[0]-A[0])*12+(B[1]-A[1]);};const mk=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');for(const L of (Array.isArray(ls)?ls:[])){if(String(L.emp)!==String(rec.id))continue;const n=Math.max(1,Number(L.installments)||1),amt=Number(L.amount||0),per=amt/n;const k=Math.max(0,Math.min(n,md(L.start,mk)));loanBal+=Math.max(0,amt-per*k);}}catch(e){}
   const stateTxt=rec.state==='active'?'على رأس العمل':rec.state==='leave'?'إجازة':rec.state==='ended'?'انتهت الخدمة':(rec.state||'');
+  const lbl=(m,x)=>{const k=String(x||'').trim();return (m[k]||k)||'';};
+  const MARR={single:'أعزب',married:'متزوج',divorced:'مطلق',widowed:'أرمل'};
+  const CTR={permanent:'دائم',fixed:'محدد المدة',temporary:'مؤقت',part:'جزئي'};
+  const PAY={cash:'نقدي',bank:'تحويل بنكي',cheque:'شيك',wallet:'محفظة إلكترونية'};
   const pair=(l,x)=>'<div class="p"><span class="l">'+esc(l)+'</span><span class="v">'+esc(x||'—')+'</span></div>';
   const wide=(l,x)=>'<div class="p wide"><span class="l">'+esc(l)+'</span><span class="v">'+esc(x||'—')+'</span></div>';
   const sec=(t,items,extra)=>{let h='<h3>'+esc(t)+'</h3><div class="grid">';for(const it of items)h+=pair(it[0],it[1]);h+=(extra||'')+'</div>';return h;};
@@ -9054,10 +9060,10 @@ window.hsPrintEmployeeFile=function(record,inputs){
    +'<h1>ملف الموظف</h1><div class="sub">بيانات الموظف الكاملة — نسخة للطباعة والتوقيع</div>'
    +'<div class="who"><div><b>'+esc(rec.name)+'</b><div class="s">'+esc(get('jobTitle')||'—')+(get('department')?' · '+esc(get('department')):'')+(BR?' · '+esc(BR):'')+'</div></div>'
    +'<div><span class="chip">'+esc(rec.code||'')+'</span>'+(stateTxt?'<span class="chip">'+esc(stateTxt)+'</span>':'')+'</div></div>'
-   +sec('البيانات الشخصية',[['الاسم الرباعي',rec.name],['الرقم القومي / الهوية',v('nationalId')],['تاريخ الميلاد',v('birthDate')],['الجنسية',v('nationality')],['الحالة الاجتماعية',''],['رقم الموبايل',get('phone')]],wide('العنوان',''))
-   +sec('بيانات الوظيفة',[['المسمى الوظيفي',get('jobTitle')],['القسم',get('department')],['الفرع',BR],['تاريخ التعيين',get('hiredOn')],['نوع العقد',''],['المدير المباشر','']])
-   +sec('العقد',[['بداية العقد',v('contractStart')],['نهاية العقد',v('contractEnd')],['فترة التجربة',''],['مدة الإشعار','']])
-   +sec('الراتب والصرف',[['الراتب الأساسي',money(cur)+' ج.م'],['البدلات',money(all)+' ج.م'],['إجمالي الراتب',money(cur+all)+' ج.م'],['طريقة الصرف',''],['البريد الإلكتروني',get('email')]],wide('الحساب البنكي',v('bankAccount')))
+   +sec('البيانات الشخصية',[['الاسم الرباعي',rec.name],['الرقم القومي / الهوية',v('nationalId')],['تاريخ الميلاد',v('birthDate')],['الجنسية',v('nationality')],['الحالة الاجتماعية',lbl(MARR,v('maritalStatus'))],['رقم الموبايل',get('phone')]],wide('العنوان',v('address')))
+   +sec('بيانات الوظيفة',[['المسمى الوظيفي',get('jobTitle')],['القسم',get('department')],['الفرع',BR],['تاريخ التعيين',get('hiredOn')],['نوع العقد',lbl(CTR,v('contractType'))],['المدير المباشر',v('directManager')]])
+   +sec('العقد',[['بداية العقد',v('contractStart')],['نهاية العقد',v('contractEnd')],['نهاية فترة التجربة',v('probationEnd')],['مدة الإشعار',v('noticePeriod')]])
+   +sec('الراتب والصرف',[['الراتب الأساسي',money(cur)+' ج.م'],['البدلات',money(all)+' ج.م'],['إجمالي الراتب',money(cur+all)+' ج.م'],['طريقة الصرف',lbl(PAY,v('paymentMethod'))],['البريد الإلكتروني',get('email')]],wide('الحساب البنكي',v('bankAccount')))
    +sec('الدوام والإجازات',[['الشفت',shiftTxt||'—'],['أيام العمل',''],['رصيد الإجازة السنوية',v('annualDays')?v('annualDays')+' يوم':'—'],['إجازات مستنزلة',''],['رصيد السلف',loanBal>0?money(loanBal)+' ج.م':'—'],['البصمة','']])
    +'<div class="sig"><div><div class="ln"></div>توقيع الموظف<br><b>'+esc(rec.name)+'</b></div>'
    +'<div><div class="ln"></div>مدير الموارد البشرية<br><b>&nbsp;</b></div></div>'
@@ -9089,7 +9095,7 @@ window.hsFormExtraSave=async function(recordId,record,inputs){
    }
   }
   try{
-   const pfv={contractStart:(inputs.contractStart&&inputs.contractStart.value||'').trim(),contractEnd:(inputs.contractEnd&&inputs.contractEnd.value||'').trim(),nationalId:(inputs.nationalId&&inputs.nationalId.value||'').trim(),birthDate:(inputs.birthDate&&inputs.birthDate.value||'').trim(),phone:(inputs.phone&&inputs.phone.value||'').trim(),nationality:(inputs.nationality&&inputs.nationality.value||'').trim(),bankAccount:(inputs.bankAccount&&inputs.bankAccount.value||'').trim()};
+   const pfv={contractStart:(inputs.contractStart&&inputs.contractStart.value||'').trim(),contractEnd:(inputs.contractEnd&&inputs.contractEnd.value||'').trim(),nationalId:(inputs.nationalId&&inputs.nationalId.value||'').trim(),birthDate:(inputs.birthDate&&inputs.birthDate.value||'').trim(),phone:(inputs.phone&&inputs.phone.value||'').trim(),nationality:(inputs.nationality&&inputs.nationality.value||'').trim(),bankAccount:(inputs.bankAccount&&inputs.bankAccount.value||'').trim(),address:(inputs.address&&inputs.address.value||'').trim(),maritalStatus:(inputs.maritalStatus&&inputs.maritalStatus.value||'').trim(),contractType:(inputs.contractType&&inputs.contractType.value||'').trim(),probationEnd:(inputs.probationEnd&&inputs.probationEnd.value||'').trim(),noticePeriod:(inputs.noticePeriod&&inputs.noticePeriod.value||'').trim(),directManager:(inputs.directManager&&inputs.directManager.value||'').trim(),paymentMethod:(inputs.paymentMethod&&inputs.paymentMethod.value||'').trim()};
    const pr=await api('emp-profile-save',{employee:recordId,expected:st.profileVersion||0,fields:pfv});
    if(pr&&pr.ok)st.profileVersion=pr.version||st.profileVersion;
   }catch{}
