@@ -8082,10 +8082,32 @@ window.hsPayrollSheet=async function(host){
   const tile=(l,v)=>{const t=$('div','','hr-next-stat');t.append($('span',l),$('b',v));return t;};
   tiles.append(tile('إجمالي الأساسي',money(tot.base)+' ج.م'),tile('البدلات',money(tot.all)+' ج.م'),tile('خصم الغياب',money(tot.absence)+' ج.م'),tile('صافي المستحق',money(tot.net)+' ج.م'));
   const wrap=$('div','','hr-next-table-wrap'), t=$('table','','hr-next-table');
-  const h=$('tr');['الموظف','القسم','الأساسي','البدلات','أيام بدون أجر','خصم الغياب','الصافي'].forEach(c=>h.append($('th',c)));t.append(h);
-  for(const r of rows){const tr=$('tr');[r.name+(r.code?' · '+r.code:''),r.dept||'—',money(r.base),money(r.all),String(r.days),money(r.absence),money(r.net)].forEach(c=>tr.append($('td',c)));t.append(tr);}
-  const tr=$('tr');['الإجمالي','',money(tot.base),money(tot.all),'',money(tot.absence),money(tot.net)].forEach(c=>tr.append($('td',c)));t.append(tr);
+  const h=$('tr');['الموظف','القسم','الأساسي','البدلات','أيام بدون نوع','خصم','خصم الغياب','الصافي'].forEach(c=>h.append($('th',c)));t.append(h);
+  const tAbs=tiles.children[2], tNet=tiles.children[3];
+  let tfAbs=null,tfNet=null;
+  for(const r of rows){
+   r.deduct=false;
+   const tr=$('tr');
+   const ck=document.createElement('input');ck.type='checkbox';ck.checked=false;
+   const tdCk=$('td','');tdCk.appendChild(ck);
+   const cAbs=$('td',money(0)),cNet=$('td',money(r.base+r.all));
+   [r.name+(r.code?' · '+r.code:''),r.dept||'—',money(r.base),money(r.all),String(r.days)].forEach(c=>tr.append($('td',c)));
+   tr.append(tdCk,cAbs,cNet);
+   ck.onchange=function(){
+    r.deduct=ck.checked;
+    const abs=r.deduct?r.absence:0;
+    cAbs.textContent=money(abs);cNet.textContent=money(r.base+r.all-abs);
+    const T=rows.reduce((a,x)=>({abs:a.abs+(x.deduct?x.absence:0),net:a.net+(x.base+x.all-(x.deduct?x.absence:0))}),{abs:0,net:0});
+    tAbs.querySelector('b').textContent=money(T.abs)+' ج.م';tNet.querySelector('b').textContent=money(T.net)+' ج.م';
+    if(tfAbs)tfAbs.textContent=money(T.abs); if(tfNet)tfNet.textContent=money(T.net);
+   };
+   t.append(tr);
+  }
+  const tr=$('tr');tfAbs=$('td',money(0));tfNet=$('td',money(tot.base+tot.all));
+  ['الإجمالي','',money(tot.base),money(tot.all),''].forEach(c=>tr.append($('td',c)));
+  tr.append($('td',''),tfAbs,tfNet);t.append(tr);
   wrap.append(t);
+  const hint=$('p','أيام «بدون نوع» مش بتتخصم تلقائياً. علّم «خصم» على اللي عايز تخصمه (الراتب ÷ 30 لليوم).','hr-meta');
   const printBtn=document.createElement('button');printBtn.type='button';printBtn.textContent='طباعة المسير';
   printBtn.style.cssText='margin-top:10px;padding:9px 18px;border:0;background:#1d3557;color:#fff;border-radius:8px;font:inherit;cursor:pointer';
   printBtn.onclick=function(){
@@ -8103,7 +8125,7 @@ window.hsPayrollSheet=async function(host){
     setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}setTimeout(function(){try{f.remove();}catch(e){}},60000);},400);
    }catch(e){}
   };
-  host.append(tiles,wrap,printBtn,$('p','الخصومات دي مسودة. الترحيل القيدي والصرف محتاجين موافقة صاحب العمل، ولسه مش مفعّلين.','hr-meta'));
+  host.append(tiles,wrap,hint,printBtn,$('p','الخصومات دي مسودة. الترحيل القيدي والصرف محتاجين موافقة صاحب العمل، ولسه مش مفعّلين.','hr-meta'));
  }catch(e){host.replaceChildren($('p','تعذر تجهيز المسير.','hr-meta'));}
 };
 
