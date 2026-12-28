@@ -8160,7 +8160,7 @@ const dashRenderAsync=async()=>{
  else{const ul=$('ul','','hr-next-branch-list');for(const p of punched){const li=$('li'),info=$('div','','hr-next-branch-info');info.append($('b',p.name),$('span','دخول '+p.in+(p.out?' · خروج '+p.out:''),'hr-next-branch-mode'));li.append(info);ul.append(li);}punchBox.append(ul);}
  const awayBox=dashCard('في إجازة اليوم');
  if(!away.length)awayBox.append($('p','مفيش إجازات معتمدة النهاردة.','hr-meta'));
- else{const ul=$('ul','','hr-next-branch-list');for(const a of away){const li=$('li'),info=$('div','','hr-next-branch-info');const bd=$('bdi',a.until?String(a.until):'—');bd.dir='ltr';info.append($('b',a.name),$('span','').append(document.createTextNode('لحد '),bd));li.append(info);ul.append(li);}awayBox.append(ul);}
+ else{const ul=$('ul','','hr-next-branch-list');for(const a of away){const li=$('li'),info=$('div','','hr-next-branch-info');const bd=$('bdi',a.until?String(a.until):'—');bd.dir='ltr';const sp=$('span','');sp.append(document.createTextNode('لحد '),bd);info.append($('b',a.name),sp);li.append(info);ul.append(li);}awayBox.append(ul);}
  dashLive.replaceChildren(tiles,dashBranches(),dashPay(),punchBox,awayBox,dashLinks());
 };
 void dashRenderAsync();
@@ -8605,7 +8605,7 @@ window.hsFormExtraSave=async function(recordId,record,inputs){
     const report=card('آخر التسجيلات');for(const r of x.receipts){const date=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short',timeZone:r.timezone}).format(r.at_ms);report.append($('p',(r.kind==='in'?'حضور':'انصراف')+' · '+date));}if(!x.receipts.length)report.append($('p','لسه مفيش تسجيلات.'));pane.querySelector('[data-report]')?.remove();report.dataset.report='';pane.append(report);}));row.append(invite,disable,receipt);row.classList.add('hr-actions-top');pane.prepend(row);
   }
   if(record&&record.state!=='ended'){
-   const work=card('الدوام والإجازات');pane.append(work);try{if(window.hsShiftPicker)window.hsShiftPicker(pane,record);}catch{}try{if(window.hsAnnualCard)window.hsAnnualCard(pane,record);}catch{}
+   const work=card('الدوام والإجازات');pane.append(work);
    const wb=btn('عرض الدوام والإجازات',()=>void settle(wb,async()=>{
     const [schedule,leave]=await Promise.all([api('schedule',{employee:record.id}),api('leave',{employee:record.id})]);if(!live()||!work.isConnected)return;
     if(!schedule?.ok||!leave?.ok){status(err(null));return;}
