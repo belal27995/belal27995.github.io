@@ -8077,7 +8077,7 @@ window.hsPayrollSheet=async function(host){
      untypedDays+=Math.round((e0-s0)/86400000)+1;
     }
    }catch(e){}
-   let lateMin=0,otMin=0,otNightMin=0;
+   let lateMin=0,otMin=0,otNightMin=0,lateMoney=0;
    let sched=null;
    try{const sc=await api('schedule',{employee:e.id});if(sc&&sc.ok&&Array.isArray(sc.rows)&&sc.rows.length)sched=sc.rows;}catch(e){}
    const inNight=m=>{const nf=Number(pen.nightFrom==null?1140:pen.nightFrom),nt=Number(pen.nightTo==null?360:pen.nightTo);const mm=((m%1440)+1440)%1440;return nf>nt?(mm>=nf||mm<nt):(mm>=nf&&mm<nt);};
@@ -8088,12 +8088,16 @@ window.hsPayrollSheet=async function(host){
     const lo=fmt(monthStart),hi=fmt(monthEnd),dayMap={};
     for(const r of rec){const d=dk(r.at_ms);if(!d||d<lo||d>hi)continue;const mm=mk(r.at_ms);if(mm<0)continue;const cell=dayMap[d]||(dayMap[d]={in:null,out:null});if(r.kind==='in'){if(cell.in===null||mm<cell.in)cell.in=mm;}else{if(cell.out===null||mm>cell.out)cell.out=mm;}}
     const winFor=k=>{if(sched){const wd=new Date(k+'T12:00:00').getDay();const r=sched.filter(x=>Number(x.weekday)===wd)[0];if(r&&Number.isFinite(r.starts_min)&&Number.isFinite(r.ends_min))return {s:r.starts_min,e:r.ends_min};}return {s:shStart,e:shEnd};};
-    for(const k in dayMap){const c=dayMap[k];const w=winFor(k);if(c.in!==null&&c.in>w.s){const l=c.in-w.s-Number(pen.graceMin||0);if(l>0)lateMin+=l;}if(c.in!==null&&c.out!==null&&c.out>w.e){otMin+=c.out-w.e;for(let m=w.e;m<c.out;m++){if(inNight(m))otNightMin++;}}}
+    const fixedRate=Number(pen.lateRate||0);
+    for(const k in dayMap){const c=dayMap[k];const w=winFor(k);const hrs=Math.max(1,(w.e-w.s)/60);const perMin=base/30/hrs/60;
+     if(c.in!==null&&c.in>w.s){const l=c.in-w.s-Number(pen.graceMin||0);if(l>0){lateMin+=l;lateMoney+=l*(fixedRate>0?fixedRate:perMin);}}
+     if(c.in!==null&&c.out!==null&&c.out>w.e){otMin+=c.out-w.e;for(let m=w.e;m<c.out;m++){if(inNight(m))otNightMin++;}}}
    }catch(e){}
    const daily=base/30;
    const absence=untypedDays*daily;
-   const hourly=base>0?base/30/8:0;
-    const lateAmt=Math.round(lateMin*Number(pen.lateRate||0)*100)/100;
+   let dh=8;try{const ws=(sched||[]).map(x=>(Number(x.ends_min)-Number(x.starts_min))/60).filter(h=>h>0);if(ws.length)dh=ws[0];}catch(e){}
+   const hourly=base>0?base/30/dh:0;
+    const lateAmt=Math.round(lateMoney*100)/100;
     const otDayMin=Math.max(0,otMin-otNightMin);
     const dayRate=Number(pen.overtimeRate||1.5), nightRate=Number(pen.nightOvertimeRate==null?(curC==='SAR'?dayRate:1.7):pen.nightOvertimeRate);
     const otAmt=Math.round(((otDayMin/60)*hourly*dayRate+(otNightMin/60)*hourly*nightRate)*100)/100;
@@ -8162,7 +8166,7 @@ window.hsPayrollSheet=async function(host){
   recompute();
   wrap.append(t);
   const lawTxt=curC==='SAR'?'نظام العمل السعودي: غرامات التأخير والجزاءات مع بعض لا تزيد عن أجر 5 أيام في الشهر.':'قانون العمل المصري 14 لسنة 2025 (م 114): الجزاءات والتأخير والسلف مع بعض لا تزيد عن 25% من الأجر الشهري. الحد يُطبَّق على كل صف، والزيادة تترحّل للشهر القادم.';
-   const hint=$('p','أيام «بدون نوع» مش بتتخصم تلقائياً. علّم «خصم» على اللي عايز تخصمه (الراتب ÷ 30 لليوم). التأخير والإضافي محسوبين على مواعيد كل موظف من جدول الدوام، والتأخير بعد مهلة '+String(pen.graceMin||0)+' دقيقة. ساعات الإضافي الليلية (من '+String(Math.floor(Number(pen.nightFrom==null?1140:pen.nightFrom)/60))+':00 لـ '+String(Math.floor(Number(pen.nightTo==null?360:pen.nightTo)/60))+':00) بسعر الليل '+String(pen.nightOvertimeRate==null?(curC==='SAR'?Number(pen.overtimeRate||1.5):1.7):pen.nightOvertimeRate)+' والباقي بسعر النهار. أي رقم في خانات التأخير والإضافي تقدر تعدّله ويحل محل المحسوب.','hr-meta');
+   const hint=$('p','أيام «بدون نوع» مش بتتخصم تلقائياً. علّم «خصم» على اللي عايز تخصمه (الراتب ÷ 30 لليوم). التأخير والإضافي محسوبين على مواعيد كل موظف من جدول الدوام، ودقيقة التأخير = الراتب ÷ 30 ÷ ساعات يومه ÷ 60 بعد المهلة '+String(pen.graceMin||0)+' دقيقة. ساعات الإضافي الليلية (من '+String(Math.floor(Number(pen.nightFrom==null?1140:pen.nightFrom)/60))+':00 لـ '+String(Math.floor(Number(pen.nightTo==null?360:pen.nightTo)/60))+':00) بسعر الليل '+String(pen.nightOvertimeRate==null?(curC==='SAR'?Number(pen.overtimeRate||1.5):1.7):pen.nightOvertimeRate)+' والباقي بسعر النهار. أي رقم في خانات التأخير والإضافي تقدر تعدّله ويحل محل المحسوب.','hr-meta');
    const lawLine=$('p',lawTxt,'hr-meta');lawLine.style.fontWeight='700';try{wrap.appendChild(lawLine);}catch(e){}
   const printBtn=document.createElement('button');printBtn.type='button';printBtn.textContent='طباعة المسير';
   printBtn.style.cssText='margin-top:10px;padding:9px 18px;border:0;background:#1d3557;color:#fff;border-radius:8px;font:inherit;cursor:pointer';
@@ -8520,7 +8524,7 @@ window.hsPenalties=function(host){
   const box=$('div','','hr-next-hours-body');
   const mk=(label,key,type,note)=>{const l=document.createElement('label');l.className='hr-field';const sp=document.createElement('span');sp.textContent=label;const inp=document.createElement('input');inp.type=type;inp.value=String(cfg[key]);inp.dataset.k=key;if(type==='number'){inp.min='0';inp.step='0.5';}l.append(sp,inp);if(note){const n=document.createElement('small');n.className='hr-meta';n.textContent=note;l.append(n);}box.append(l);return inp;};
   mk('مهلة التأخير (دقائق)','graceMin','number','التأخير قبل المهلة مش خصم.');
-  mk('خصم الدقيقة تأخير (ج.م)','lateRate','number','يُحسب بعد المهلة فقط.');
+  mk('سعر ثابت للدقيقة تأخير (اختياري)','lateRate','number','اتركه صفر ويُحسب من الراتب: الراتب ÷ 30 ÷ ساعات اليوم ÷ 60 بعد المهلة. لو حطيت رقم أكبر من صفر يبقى سعر ثابت للدقيقة.');
   mk('أيام غياب مسموحة في الشهر','allowedAbsenceDays','number','لا تقل عن يوم.');
   mk('أيام غياب غير مسموحة في الشهر','unallowedAbsenceDays','number','لا تقل عن يوم.');
   mk('سعر الساعة الإضافية (معامل)','overtimeRate','number',cur==='SAR'?'نظام العمل السعودي (م 107): أجر الساعة الإضافية = أجر الساعة + 50% (1.5).':'قانون العمل 14/2025 (م 121): لا تقل عن 35% نهاراً (1.35) و70% ليلاً (1.70)، ويوم الراحة بأجر يوم كامل.');
