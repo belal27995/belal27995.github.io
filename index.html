@@ -9974,6 +9974,8 @@ const dash=R.dash;R.dash=function(){dash.apply(this,arguments);reset();const hos
  function tick(){
   tries++;
   var m=document.getElementById('main');
+  var inApp=location.hash.indexOf('#app')===0;
+  if(!inApp||document.getElementById('hlP')){var h0=document.getElementById(id);if(h0)h0.remove();return;}
   if(!m){if(tries<40)return;}
   if(m&&m.children.length){var h=document.getElementById(id);if(h)h.remove();return;}
   if(!m)return;
