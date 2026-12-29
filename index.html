@@ -9454,9 +9454,14 @@ window.hsFormExtraFields=function(list,record,inputs){
    try{
     const hc=async(a,b)=>{try{return await window.hsCloud.hrmV1Call(a,b);}catch(e){window.__hserr=(window.__hserr||'')+' '+a+':'+String(e&&e.message||e);return null;}};
     const one=hc;
-    const shifts=await one('shift-list');
+    const __pre=(record&&record.id)?{sh:one('shift-list'),sc:one('schedule',{employee:record.id}),an:hc('emp-annual-get',{employee:record.id}),pr:hc('emp-profile-get',{employee:record.id}),lv:hc('leave',{employee:record.id})}:{sh:one('shift-list'),sc:one('schedule')};
+    try{Object.keys(__pre).forEach(function(k){try{__pre[k].then(function(){},function(){});}catch(e){}});}catch(e){}
+    const __st=document.createElement('p');__st.id='hs-empfile-loading';__st.style.cssText='color:#6b7a90;font:14px Cairo,Tahoma,sans-serif;margin:6px 0';__st.textContent=(document.documentElement.lang==='en'?'Loading the file…':'بنحمّل الملف…');
+    try{list.prepend(__st);}catch(e){}
+    try{(window.Promise&&Promise.allSettled)?Promise.allSettled(Object.keys(__pre).map(function(k){return __pre[k];})).then(function(){try{__st.remove()}catch(e){}}):setTimeout(function(){try{__st.remove()}catch(e){}},8000);}catch(e){}
+    const shifts=await __pre.sh;
     const rows=(shifts&&shifts.ok&&shifts.rows)||[];
-    const sched=await one('schedule',record&&record.id?{employee:record.id}:undefined);
+    const sched=await __pre.sc;
     const cur=(sched&&sched.ok&&sched.rows)||[];
     const hh=n=>n==null?'':String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
     const opts=[['','بدون شفت']].concat(rows.map(r=>[r.id,r.name]));
@@ -9471,10 +9476,10 @@ window.hsFormExtraFields=function(list,record,inputs){
     shift.value=pick;
     if(record&&record.id){
      let bal=null;
-     const a=await hc('emp-annual-get',{employee:record.id});
+     const a=await __pre.an;
      if(a&&a.ok){window.__hsFormState.annualVersion=a.version||0;if(a.annual_days!=null){annual.value=String(a.annual_days);bal=Number(a.annual_days);}}
      try{
-      const pr=await hc('emp-profile-get',{employee:record.id});
+      const pr=await __pre.pr;
       if(pr&&pr.ok&&pr.profile){window.__hsFormState.profileVersion=pr.profile.version||0;
        const snake=k=>k.replace(/[A-Z]/g,m=>'_'+m.toLowerCase());
        for(const [k] of pf){const v=pr.profile[snake(k)];
@@ -9482,7 +9487,7 @@ window.hsFormExtraFields=function(list,record,inputs){
       }
      }catch{}
      try{
-      const lv=await hc('leave',{employee:record.id});
+      const lv=await __pre.lv;
       const rows=(lv&&lv.ok&&lv.rows)||[];
       const yr=new Date().getFullYear();
       const d2=ms=>Math.floor(ms/86400000);
