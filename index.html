@@ -8823,7 +8823,8 @@ const dashRenderAsync=async()=>{
  const today=dashDay(Date.now());
  const punched=[],away=[];
  const list=dashActive.slice(0,20);
- const results=await Promise.all(list.map(async e=>{let att=null,lv=null;try{att=await api('attendance-report',{employee:e.id});}catch{}try{lv=await api('leave',{employee:e.id});}catch{}return {e,att,lv};}));
+ let __bundle=null;try{window.__rosterIds=list.map(function(x){return x.id}).filter(Boolean);__bundle=await window.hsRosterBundle();}catch(e){__bundle=null;}
+ const results=await Promise.all(list.map(async e=>{let att=null,lv=null;const __hit=!!(__bundle&&__bundle.ok&&__bundle.attendance&&__bundle.attendance[e.id]!=null);if(__hit){att={ok:true,receipts:__bundle.attendance[e.id]||[]};lv={ok:true,rows:(__bundle.leave&&__bundle.leave[e.id])||[]};}else{try{att=await api('attendance-report',{employee:e.id});}catch{}try{lv=await api('leave',{employee:e.id});}catch{}}return {e,att,lv};}));
  if(!live())return;
  for(const {e,att,lv} of results){
   const receipts=(att&&att.ok&&att.receipts)||[];
