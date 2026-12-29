@@ -5406,6 +5406,7 @@ function call(path,opt){opt=opt||{};
 }
 function __call0(path,opt){opt=opt||{};if(window.hsClientVersionBlocked?.()&&!/^(GET|HEAD)$/i.test(opt.method||"GET"))return Promise.resolve({ok:false,error:"update_required",http:426,message:A("لازم تحدّث حساب وان قبل الحفظ","Update HesabOne before saving")});var h={"content-type":"application/json","x-device":devId(),"x-hs-books":"7","x-hs-customer-rounding":"customer-rounding-2"};if(aaLocal()){h["x-hs-admin-assets"]="admin-asset-1";}var t=opt.tok||gh(K.tok);if(t&&!opt.anon)h.authorization="Bearer "+t;
  return fetch(API+path,{method:opt.method||"GET",headers:h,signal:opt.signal,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){return r.json().then(function(j){j.http=r.status;return j})}).catch(function(){return {ok:false,error:"net",message:A("مفيش اتصال بالإنترنت أو السيرفر مش بيرد","No internet connection or the server is not responding")}})}
+window.hsCall=call;
 function connected(){return !demo()&&!!gh(K.tok)&&gh(K.on)=="1"}
 /* cloud-only logout: save pending changes, drop the cloud session and return to the landing page. No local login screen. */
 window.logout=function(){var once=false,fin=function(){["tok","on","ver","hash","last"].forEach(function(n){LS.removeItem(K[n])});LS.removeItem("hs_cloud_relogin");LS.removeItem("hs_idle");try{sessionStorage.clear()}catch(e){}location.replace(location.pathname)};
@@ -8302,11 +8303,13 @@ const prOut=$('div','','hr-next-report-out');
 prPage.body.append(prOut);
 try{repUI.card('مسير الرواتب','رواتب الشهر والخصومات والصافي',()=>{repUI.show(prPage);void window.hsPayrollSheet(prOut);});}catch(e){}
 window.hsPayrollCalc=async function(e,ctx){
+  const __p={lv:api('leave',{employee:e.id}),sc:api('schedule',{employee:e.id}),att:api('attendance-report',{employee:e.id}),pf:api('emp-profile-get',{employee:e.id})};
+  try{Object.keys(__p).forEach(function(k){try{__p[k].then(function(){},function(){});}catch(e){}});}catch(e){}
   const pen=ctx.pen,monthStart=ctx.monthStart,monthEnd=ctx.monthEnd,fmt=ctx.fmt,curC=ctx.curC;
    const base=Number(e.base_minor||e.baseMinor||0)/100, all=Number(e.allowances_minor||e.allowancesMinor||0)/100;
    let untypedDays=0;
    try{
-    const lv=await api('leave',{employee:e.id});
+    const lv=await __p.lv;
     for(const r of ((lv&&lv.rows)||[])){
      if(r.state!=='approved')continue;
      if(r.kind&&String(r.kind).trim())continue;
@@ -8318,12 +8321,12 @@ window.hsPayrollCalc=async function(e,ctx){
    }catch(e){}
    let lateMin=0,otMin=0,otNightMin=0,lateMoney=0;
    let sched=null,readErr=[];
-   try{const sc=await api('schedule',{employee:e.id});
+   try{const sc=await __p.sc;
     if(sc&&sc.ok&&Array.isArray(sc.rows)){if(sc.rows.length)sched=sc.rows;else readErr.push('default-shift');}
     else readErr.push('schedule');
    }catch(err){readErr.push('schedule');}
    const inNight=m=>{const nf=Number(pen.nightFrom==null?1140:pen.nightFrom),nt=Number(pen.nightTo==null?360:pen.nightTo);const mm=((m%1440)+1440)%1440;return nf>nt?(mm>=nf||mm<nt):(mm>=nf&&mm<nt);};
-   try{const att=await api('attendance-report',{employee:e.id});if(!(att&&att.ok&&Array.isArray(att.receipts)))readErr.push('attendance');const rec=(att&&att.ok&&att.receipts)||[];
+   try{const att=await __p.att;if(!(att&&att.ok&&Array.isArray(att.receipts)))readErr.push('attendance');const rec=(att&&att.ok&&att.receipts)||[];
     const TZ='Africa/Cairo';
     const dk=ts=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ts));}catch(err){return '';}};
     const mk=ts=>{try{const f=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ts));return Number(f.slice(0,2))*60+Number(f.slice(3,5));}catch(err){return -1;}};
@@ -8339,7 +8342,7 @@ window.hsPayrollCalc=async function(e,ctx){
    const daily=base/30;
    const absence=untypedDays*daily;
    let nid='';
-   try{const pf=await api('emp-profile-get',{employee:e.id});if(pf&&pf.ok&&pf.body)nid=String(pf.body.national_id||pf.body.nationalId||'').trim();}catch(e){}
+   try{const pf=await __p.pf;if(pf&&pf.ok&&pf.body)nid=String(pf.body.national_id||pf.body.nationalId||'').trim();}catch(e){}
    let dh=8;try{const ws=(sched||[]).map(x=>(Number(x.ends_min)-Number(x.starts_min))/60).filter(h=>h>0);if(ws.length)dh=ws[0];}catch(e){}
    const hourly=base>0?base/30/dh:0;
     const lateAmt=Math.round(lateMoney*100)/100;
@@ -10025,7 +10028,7 @@ const dash=R.dash;R.dash=function(){dash.apply(this,arguments);reset();const hos
      var first=null;for(var i=0;i<list.length;i++){if(list[i]&&list[i].id){first=list[i];break;}}
      var jobs=[q(H.hrmV1Call('work-settings')),q(H.hrmV1Call('shift-list')),q(H.hrmV1Call('holiday-list'))];
      if(first){jobs.push(q(H.hrmV1Call('emp-profile-get',{employee:first.id})));jobs.push(q(H.hrmV1Call('emp-annual-get',{employee:first.id})));jobs.push(q(H.hrmV1Call('leave',{employee:first.id})));}
-     try{if(window.call){var atok=String(localStorage.getItem('hs_cloud_tok')||'').slice(-10);jobs.push(q(window.call('/api/activity?limit=200').then(function(r){try{if(r&&r.ok){var t2=JSON.stringify(r);if(t2.length<300000)sessionStorage.setItem('hs_act_cache:'+atok,t2);}}catch(e){}return r;})));}}catch(e){}
+     try{if(window.hsCall){var atok=String(localStorage.getItem('hs_cloud_tok')||'').slice(-10);jobs.push(q(window.hsCall('/api/activity?limit=200').then(function(r){try{if(r&&r.ok){var t2=JSON.stringify(r);if(t2.length<300000)sessionStorage.setItem('hs_act_cache:'+atok,t2);}}catch(e){}return r;})));}}catch(e){}
      return Promise.all(jobs);
     }).then(function(){
      try{var a=window.call&&null;}catch(e){}
