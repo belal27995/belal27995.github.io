@@ -1467,7 +1467,7 @@ function invoiceMarkup(s,paper){
  const rows=s.lines.map(l=>`<tr>
   ${cell(`<span dir="ltr">${esc(l.code==null?'':l.code)}</span>`,'text-align:center;'+NW)}
   ${cell(`<span translate="no" dir="auto">${esc(l.name)}</span>${l.ser&&!l.ns?`<br><small dir="ltr">S/N ${esc(l.ser)}${l.imei?' | IMEI '+esc(l.imei):''}</small>`:''}`)}
-  ${th?'':cell(esc(unitOf(l)),'text-align:center;'+NW)}
+  ${th?'':cell(esc(unitOf(l)),'text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:1.25;')}
   ${cell(m(l.price),'text-align:center;'+NW)}
   ${cell(th?(String(l.qty)+' '+esc(unitOf(l))).trim():String(l.qty),'text-align:center;'+NW)}
   ${cell(m((+l.qty||0)*(+l.price||0)-(th?(+l.disc||0):0)),'text-align:center;'+NW)}
@@ -1509,7 +1509,7 @@ function invoiceMarkup(s,paper){
 ${vm&&tx?`<div style="text-align:center;font-size:${F}px;color:${BLU};font-weight:700;margin-bottom:3px">${esc(hsVatLabel(vm))}</div>`:''}
 <div style="padding:${th?'3px 0':'7px 0'};border-bottom:1px dotted #9fc9e8">${info}</div>
 <table class="hsit" style="width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;margin-top:${th?'4':'8'}px;font-size:${FS}px">
- ${th?`<colgroup><col style="width:14%"><col style="width:28%"><col style="width:18%"><col style="width:12%"><col style="width:28%"></colgroup>`:`<colgroup><col style="width:11%"><col style="width:28%"><col style="width:8%"><col style="width:13%"><col style="width:8%"><col style="width:16%"><col style="width:16%"></colgroup>`}
+ ${th?`<colgroup><col style="width:14%"><col style="width:28%"><col style="width:18%"><col style="width:12%"><col style="width:28%"></colgroup>`:`<colgroup><col style="width:11%"><col style="width:23%"><col style="width:13%"><col style="width:13%"><col style="width:8%"><col style="width:16%"><col style="width:16%"></colgroup>`}
  <tr>${(th?[L('كود','Code'),L('صنف','Item'),L('سعر','Price'),L('كمية','Qty'),L('اجمالي','Total')]:[L('الكود','Code'),L('اسم الصنف','Item'),L('الوحدة','Unit'),L('السعر','Price'),L('الكمية','Qty'),L('الاجمالي','Total'),L('الخصم','Disc.')]).map(h=>`<th style="${B}padding:${pad};background:${TINT};color:${NAV};font-weight:700;font-size:${th?'7px':FS+'px'};${th?'white-space:nowrap;':'white-space:nowrap;'}">${h}</th>`).join('')}</tr>
  ${rows}
 </table>
