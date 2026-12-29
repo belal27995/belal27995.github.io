@@ -5926,7 +5926,7 @@ window.hsCloud.hrmV1May=()=>dirAccess()&&(hrAllowed===gh(K.tok)||hrOkCached());
 window.hsCloud.hrmV1Call=async(a,b)=>{
  if(!window.hsCloud.hrmV1May()||!['capability','company-setup','directory','employee-save','attendance-mode','attendance-report','schedule','schedule-save','leave','leave-save','invite','disable','payroll-list','payroll-draft','branch-delete','shift-list','shift-save','shift-delete','holiday-list','holiday-save','holiday-delete','work-settings','work-save','emp-annual-get','emp-annual-save','leave-kind-list','leave-kind-save','emp-profile-get','emp-profile-save','settings-get','settings-save'].includes(a))return null;
  window.__hrmInf=window.__hrmInf||{};
- const __rd=['capability','company-setup','directory','attendance-report','schedule','leave','payroll-list','shift-list','holiday-list','work-settings','emp-annual-get','leave-kind-list','emp-profile-get','settings-get'];
+ const __rd=['capability','company-setup','directory','roster-reads','attendance-report','schedule','leave','payroll-list','shift-list','holiday-list','work-settings','emp-annual-get','leave-kind-list','emp-profile-get','settings-get'];
  const __isRead=__rd.indexOf(a)>-1,__k='hrm|'+a+'|'+(b?JSON.stringify(b):'');
  const __sk=__isRead?('hs_hr_cache:'+String(gh(K.tok)||'').slice(-10)+':'+a+'|'+(b?JSON.stringify(b):'')):'';
  const __run=async()=>{const token=gh(K.tok),r=await call('/api/employees/v1/'+a,b?{method:'POST',body:b}:{});if(token!==gh(K.tok))return null;try{if(__isRead&&r){const t=JSON.stringify(r);if(t.length<200000)sessionStorage.setItem(__sk,t);}}catch(e){}return window.hsCloud.hrmV1May()?r:null;};
@@ -8302,8 +8302,19 @@ const prPage=repUI.page('مسير الرواتب');
 const prOut=$('div','','hr-next-report-out');
 prPage.body.append(prOut);
 try{repUI.card('مسير الرواتب','رواتب الشهر والخصومات والصافي',()=>{repUI.show(prPage);void window.hsPayrollSheet(prOut);});}catch(e){}
+window.__rosterP=null;
+window.hsRosterBundle=function(){
+  if(window.__rosterP)return window.__rosterP;
+  var ids=window.__rosterIds||[];
+  if(!ids.length)return Promise.resolve(null);
+  window.__rosterP=(async function(){try{var r=await window.hsCloud.hrmV1Call('roster-reads',{employees:ids});return (r&&r.ok)?r:null;}catch(e){return null;}})();
+  setTimeout(function(){window.__rosterP=null;},60000);
+  return window.__rosterP;
+};
 window.hsPayrollCalc=async function(e,ctx){
-  const __p={lv:api('leave',{employee:e.id}),sc:api('schedule',{employee:e.id}),att:api('attendance-report',{employee:e.id}),pf:api('emp-profile-get',{employee:e.id})};
+  const __b=await (function(){try{return window.hsRosterBundle?window.hsRosterBundle():Promise.resolve(null)}catch(e){return Promise.resolve(null)}})();
+  const __has=!!(__b&&__b.ok&&__b.leave&&__b.attendance&&__b.leave[e.id]!=null);
+  const __p={lv:__has?Promise.resolve({ok:true,rows:__b.leave[e.id]||[]}):api('leave',{employee:e.id}),sc:api('schedule',{employee:e.id}),att:__has?Promise.resolve({ok:true,receipts:__b.attendance[e.id]||[]}):api('attendance-report',{employee:e.id}),pf:api('emp-profile-get',{employee:e.id})};
   try{Object.keys(__p).forEach(function(k){try{__p[k].then(function(){},function(){});}catch(e){}});}catch(e){}
   const pen=ctx.pen,monthStart=ctx.monthStart,monthEnd=ctx.monthEnd,fmt=ctx.fmt,curC=ctx.curC;
    const base=Number(e.base_minor||e.baseMinor||0)/100, all=Number(e.allowances_minor||e.allowancesMinor||0)/100;
@@ -8402,6 +8413,8 @@ window.hsPayrollSheet=async function(host){
   try{const gs=await api('settings-get',{kind:'payroll-sheet'});if(gs&&gs.ok){hsSheetVer=gs.version||0;if(gs.body&&gs.body.month===hsSheetMonth)savedSheet=gs.body;}}catch(e){}
   const money=v=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const emp=data.employees.filter(e=>e.state!=='ended');
+  try{window.__rosterIds=emp.map(function(x){return x.id}).filter(Boolean);}catch(e){}
+  try{if(window.hsRosterBundle)void window.hsRosterBundle();}catch(e){}
   const rows=[],calcFail=[];
   let hsDone=0;const hsTotal=emp.length;
   const hsOne=async function(e){
