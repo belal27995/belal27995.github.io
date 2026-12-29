@@ -8,7 +8,7 @@
   function chk(){
    if(document.visibilityState&&document.visibilityState!=='visible')return;
    if(Date.now()-last<1800000)return;last=Date.now();
-   fetch(location.pathname+'?hsb='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+   fetch(location.pathname+'?hsb='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-1200'},signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(8000):undefined)}).then(function(r){return r.text();}).then(function(t){
     var m=t.match(/hs-build-tag:([A-Za-z0-9._-]+)/);
     if(!m||m[1]===BUILD)return;
     if(document.getElementById('hs-newver'))return;
@@ -5390,7 +5390,21 @@ function A(a,e){try{return window.HSL?HSL(a,e):a}catch(x){return a}}
 function demo(){return !!window.HS_DEMO}
 function gh(k){return Storage.prototype.getItem.call(LS,k)}
 function hh(s){s=s||"";var x=5381;for(var i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))|0;return s.length+":"+x}
-function call(path,opt){opt=opt||{};if(window.hsClientVersionBlocked?.()&&!/^(GET|HEAD)$/i.test(opt.method||"GET"))return Promise.resolve({ok:false,error:"update_required",http:426,message:A("لازم تحدّث حساب وان قبل الحفظ","Update HesabOne before saving")});var h={"content-type":"application/json","x-device":devId(),"x-hs-books":"7","x-hs-customer-rounding":"customer-rounding-2"};if(aaLocal()){h["x-hs-admin-assets"]="admin-asset-1";}var t=opt.tok||gh(K.tok);if(t&&!opt.anon)h.authorization="Bearer "+t;
+var __hsInflight={};
+function call(path,opt){opt=opt||{};
+ var __m=String(opt.method||"GET").toUpperCase();
+ if((__m==="GET"||__m==="HEAD")&&!opt.body){
+  var __k=path+"|"+(opt.tok?1:0)+(opt.anon?1:0);
+  if(__hsInflight[__k])return __hsInflight[__k];
+  var __p=__call0(path,opt);
+  __hsInflight[__k]=__p;
+  var __clr=function(){try{delete __hsInflight[__k]}catch(e){}};
+  __p.then(__clr,__clr);
+  return __p;
+ }
+ return __call0(path,opt);
+}
+function __call0(path,opt){opt=opt||{};if(window.hsClientVersionBlocked?.()&&!/^(GET|HEAD)$/i.test(opt.method||"GET"))return Promise.resolve({ok:false,error:"update_required",http:426,message:A("لازم تحدّث حساب وان قبل الحفظ","Update HesabOne before saving")});var h={"content-type":"application/json","x-device":devId(),"x-hs-books":"7","x-hs-customer-rounding":"customer-rounding-2"};if(aaLocal()){h["x-hs-admin-assets"]="admin-asset-1";}var t=opt.tok||gh(K.tok);if(t&&!opt.anon)h.authorization="Bearer "+t;
  return fetch(API+path,{method:opt.method||"GET",headers:h,signal:opt.signal,body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){return r.json().then(function(j){j.http=r.status;return j})}).catch(function(){return {ok:false,error:"net",message:A("مفيش اتصال بالإنترنت أو السيرفر مش بيرد","No internet connection or the server is not responding")}})}
 function connected(){return !demo()&&!!gh(K.tok)&&gh(K.on)=="1"}
 /* cloud-only logout: save pending changes, drop the cloud session and return to the landing page. No local login screen. */
@@ -9955,3 +9969,20 @@ const dash=R.dash;R.dash=function(){dash.apply(this,arguments);reset();const hos
 })();
 
 </script>
+<script id="hs-boot-hint">(function(){try{
+ var id='hs-boot-hint-el',tries=0;
+ function tick(){
+  tries++;
+  var m=document.getElementById('main');
+  if(!m){if(tries<40)return;}
+  if(m&&m.children.length){var h=document.getElementById(id);if(h)h.remove();return;}
+  if(!m)return;
+  if(!document.getElementById(id)){
+   var p=document.createElement('p');p.id=id;
+   p.style.cssText='margin:18px 14px;color:#6b7a90;font:15px Cairo,Tahoma,sans-serif';
+   p.textContent=(document.documentElement.lang==='en'?'Loading your data…':'بنحمّل بياناتك…');
+   m.appendChild(p);
+  }
+ }
+ setTimeout(tick,250);setInterval(tick,400);
+}catch(e){}})();</script>
