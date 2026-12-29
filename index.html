@@ -10004,3 +10004,36 @@ const dash=R.dash;R.dash=function(){dash.apply(this,arguments);reset();const hos
  }
  setTimeout(tick,250);setInterval(tick,400);
 }catch(e){}})();</script>
+<script id="hs-warm">(function(){try{
+ var started=false;
+ function may(){try{return !!(window.hsCloud&&window.hsCloud.hrmV1May&&window.hsCloud.hrmV1May());}catch(e){return false;}}
+ function warm(){
+  if(started)return;started=true;
+  try{
+   if(location.hash.indexOf('#app')!==0)return;
+   var tok=localStorage.getItem('hs_cloud_tok');if(!tok)return;
+   var k='hs_warm:'+String(tok).slice(-10);if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
+   var H=window.hsCloud;if(!H||!H.hrmV1Call)return;
+   var tries=0;
+   var go=function(){
+    tries++;
+    if(!may()){if(tries<8)setTimeout(go,600);return;}
+    var q=function(x){try{return Promise.resolve(x).catch(function(){return null;});}catch(e){return Promise.resolve(null);}};
+    var dir=q(H.hrmV1Call('directory'));
+    dir.then(function(d){
+     var list=(d&&(d.rows||d.employees||d.directory))||[];
+     var first=null;for(var i=0;i<list.length;i++){if(list[i]&&list[i].id){first=list[i];break;}}
+     var jobs=[q(H.hrmV1Call('work-settings')),q(H.hrmV1Call('shift-list')),q(H.hrmV1Call('holiday-list'))];
+     if(first){jobs.push(q(H.hrmV1Call('emp-profile-get',{employee:first.id})));jobs.push(q(H.hrmV1Call('emp-annual-get',{employee:first.id})));jobs.push(q(H.hrmV1Call('leave',{employee:first.id})));}
+     try{if(window.call){var atok=String(localStorage.getItem('hs_cloud_tok')||'').slice(-10);jobs.push(q(window.call('/api/activity?limit=200').then(function(r){try{if(r&&r.ok){var t2=JSON.stringify(r);if(t2.length<300000)sessionStorage.setItem('hs_act_cache:'+atok,t2);}}catch(e){}return r;})));}}catch(e){}
+     return Promise.all(jobs);
+    }).then(function(){
+     try{var a=window.call&&null;}catch(e){}
+    });
+   };
+   go();
+  }catch(e){}
+ }
+ var kick=function(){setTimeout(warm,1200);};
+ if(window.requestIdleCallback)requestIdleCallback(kick,{timeout:5000});else kick();
+}catch(e){}})();</script>
