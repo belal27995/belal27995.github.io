@@ -5921,8 +5921,14 @@ window.hsHrCacheClear=()=>{try{Object.keys(localStorage).filter(k=>k.indexOf('hs
 window.hsCloud.hrmV1May=()=>dirAccess()&&(hrAllowed===gh(K.tok)||hrOkCached());
 window.hsCloud.hrmV1Call=async(a,b)=>{
  if(!window.hsCloud.hrmV1May()||!['capability','company-setup','directory','employee-save','attendance-mode','attendance-report','schedule','schedule-save','leave','leave-save','invite','disable','payroll-list','payroll-draft','branch-delete','shift-list','shift-save','shift-delete','holiday-list','holiday-save','holiday-delete','work-settings','work-save','emp-annual-get','emp-annual-save','leave-kind-list','leave-kind-save','emp-profile-get','emp-profile-save','settings-get','settings-save'].includes(a))return null;
- const token=gh(K.tok),r=await call('/api/employees/v1/'+a,b?{method:'POST',body:b}:{});
- return token===gh(K.tok)&&window.hsCloud.hrmV1May()?r:null;
+ window.__hrmInf=window.__hrmInf||{};
+ const __rd=['capability','company-setup','directory','attendance-report','schedule','leave','payroll-list','shift-list','holiday-list','work-settings','emp-annual-get','leave-kind-list','emp-profile-get','settings-get'];
+ const __isRead=__rd.indexOf(a)>-1,__k='hrm|'+a+'|'+(b?JSON.stringify(b):'');
+ if(__isRead&&window.__hrmInf[__k])return window.__hrmInf[__k];
+ const __run=async()=>{const token=gh(K.tok),r=await call('/api/employees/v1/'+a,b?{method:'POST',body:b}:{});return token===gh(K.tok)&&window.hsCloud.hrmV1May()?r:null;};
+ const __p=__run();
+ if(__isRead){window.__hrmInf[__k]=__p;const __clr=()=>{try{delete window.__hrmInf[__k]}catch(e){}};__p.then(__clr,__clr);}
+ return __p;
 };
 window.hsCloud.hrmV1Warm=async()=>{
  if(!dirAccess()||window.hsCloud.hrmEmployeesCan())return;
