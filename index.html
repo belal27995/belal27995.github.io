@@ -8305,9 +8305,11 @@ try{repUI.card('مسير الرواتب','رواتب الشهر والخصوما
 window.__rosterP=null;
 window.hsRosterBundle=function(){
   if(window.__rosterP)return window.__rosterP;
-  var ids=window.__rosterIds||[];
-  if(!ids.length)return Promise.resolve(null);
-  window.__rosterP=(async function(){try{var r=await window.hsCloud.hrmV1Call('roster-reads',{employees:ids});return (r&&r.ok)?r:null;}catch(e){return null;}})();
+  window.__rosterP=(async function(){try{
+    var ids=window.__rosterIds||[];
+    if(!ids.length){var d=await window.hsCloud.hrmV1Call('directory');ids=((d&&(d.employees||d.rows))||[]).map(function(x){return x.id}).filter(Boolean);}
+    if(!ids.length)return null;
+    var r=await window.hsCloud.hrmV1Call('roster-reads',{employees:ids});return (r&&r.ok)?r:null;}catch(e){return null;}})();
   setTimeout(function(){window.__rosterP=null;},60000);
   return window.__rosterP;
 };
