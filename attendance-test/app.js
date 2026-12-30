@@ -187,14 +187,6 @@ function renderGate(){
     c.append(el('div', 'verdict ' + (S.verdict.kind || ''), S.verdict.text));
     if (S.verdict.who) c.append(el('div', 'muted', S.verdict.who));
     if (S.verdict.prev) c.append(el('div', 'muted', 'البصمة السابقة: ' + S.verdict.prev));
-    if (S.verdict.photoData){
-      const im = el('img', 'photo'); im.src = S.verdict.photoData;
-      im.style.cssText = 'object-fit:cover;padding:0';
-      c.append(im);
-      c.append(el('div', 'muted', 'لقطة الكاميرا · ' + clock(Date.now())));
-    } else if (S.verdict.photo){
-      c.append(el('div', 'photo', 'لقطة من كاميرا البوابة · ' + clock(Date.now())));
-    }
   }
   v.append(c);
 
@@ -244,20 +236,20 @@ function renderGate(){
 }
 
 /* one punch = one log/queue row; direction alternates from the employee's last punch */
-function record(emp, method, photoData, face){
+function record(emp, method){
   const prev = lastPunch(emp.id);
   const kind = prev ? (prev.kind === 'in' ? 'out' : 'in') : 'in';
   const entry = {
     punch_id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
     emp: emp.id, name: emp.name, kind, method,
-    time: clock(Date.now()), at: Date.now(), has_photo: !!photoData
+    time: clock(Date.now()), at: Date.now()
   };
   S.log.push(entry); S.queue.push(entry); persist();
   S.verdict = {
     kind,
     text: (kind === 'in' ? 'دخول ' : 'خروج ') + entry.time,
     who: emp.name + ' · ' + emp.code,
-    photo: true, photoData: photoData || null, face: !!face,
+
     prev: prev ? (prev.kind === 'in' ? 'دخول ' : 'خروج ') + prev.time : 'مفيش'
   };
   beep(true);
@@ -302,8 +294,7 @@ function doPin(){
 
 /* scan or card or PIN -> punch, immediately */
 async function beginPunch(emp, method){
-  const scanFrame = S.lastFrame && Date.now() - S.lastFrame.at < 6000 ? S.lastFrame.data : null;
-  return record(emp, method, scanFrame, false);
+  return record(emp, method);
 }
 
 function setHint(t){ const h = document.querySelector('#camWrap .hint'); if (h) h.textContent = t; }
@@ -314,16 +305,6 @@ let stream = null, frontStream = null, scanTimer = null, scanCanvas = null, last
 function stopStream(){
   if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
   if (frontStream){ frontStream.getTracks().forEach(t => t.stop()); frontStream = null; }
-}
-function grabFrame(){
-  const vid = document.getElementById('cam');
-  if (!vid || !vid.videoWidth) return null;
-  const side = Math.min(vid.videoWidth, vid.videoHeight);
-  const out = 320;
-  const cv = document.createElement('canvas'); cv.width = out; cv.height = out;
-  const ctx = cv.getContext('2d');
-  ctx.drawImage(vid, (vid.videoWidth - side)/2, (vid.videoHeight - side)/2, side, side, 0, 0, out, out);
-  try { return cv.toDataURL('image/jpeg', 0.72); } catch { return null; }
 }
 
 async function startCam(facing){
@@ -403,7 +384,6 @@ function scanLoop(){
           } else if (text && text !== lastScan){
             lastScan = text;
             setTimeout(() => { lastScan = ''; }, 3000);
-            try { S.lastFrame = {data: scanCanvas.toDataURL('image/jpeg', 0.72), at: Date.now()}; } catch {}
             S.scan = String(text).trim();
             const box = document.getElementById('scanIn'); if (box) box.value = S.scan;
             await doScan();
@@ -454,4 +434,4 @@ if ('serviceWorker' in navigator){
   });
 }
 
-window.__t = {S, doScan, doPin, totp, startCam, stopCam, render, ROSTER, record, grabFrame};
+window.__t = {S, doScan, doPin, totp, startCam, stopCam, render, ROSTER, record};
