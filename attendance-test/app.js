@@ -1,4 +1,4 @@
-/* بوابة الحضور — نسخة تجريبية (بيانات وهمية، بدون سيرفر) */
+/* بوابة الحضور — نسخة تجريبية v2 (بيانات وهمية، بدون سيرفر) */
 const ROSTER = [
   {id:'e-01111', name:'أحمد محمود سيد', code:'01111', pin:'2481', job:'فني صيانة', initial:'أ', secret:'JBSWY3DPEHPK3PXPJBSWY3DP', card:'CARD-8F3A2'},
   {id:'e-02222', name:'منى صابر حسن', code:'02222', pin:'7315', job:'محاسبة', initial:'م', secret:'KRSXG5CTMVRXEZLUKRSXG5CT', card:'CARD-1B7C4'}
@@ -27,11 +27,14 @@ async function totp(secret, step, offsetSec){
   return String(n % 1000000).padStart(6, '0');
 }
 const stepLeft = () => STEP - (Math.floor(Date.now()/1000) % STEP);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const clock = t => new Date(t).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
 
 /* ---------- state ---------- */
 const LS = {
-  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  ok: true,
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { this.ok = false; return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch { this.ok = false; } }
 };
 const S = {
   tab: location.hash === '#gate' ? 'gate' : 'phone',
@@ -46,7 +49,10 @@ const S = {
   scan: '',
   code: '',
   pin: '',
-  camOn: false
+  camOn: false,
+  faceMode: LS.get('t_face', true),
+  faceStep: null,
+  camDark: false
 };
 const persist = () => { LS.set('t_queue', S.queue); LS.set('t_used', S.used); LS.set('t_log', S.log); };
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.textContent = h; return e; };
@@ -55,7 +61,7 @@ const view = () => document.getElementById('view');
 function toast(msg){
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('on');
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2600);
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2800);
 }
 function beep(ok){
   try {
@@ -130,7 +136,6 @@ async function renderPhone(){
   b.innerHTML = '<span class="dot"></span> الكود شغال على الجهاز — مش محتاج نت';
   v.append(b);
 
-  // switch dummy employee (test convenience)
   const sw = el('button', 'ghost wide', 'بدّل الموظف التجريبي');
   sw.style.margin = '0 12px';
   sw.onclick = () => { S.emp = (S.emp + 1) % ROSTER.length; renderPhone(); };
@@ -138,6 +143,11 @@ async function renderPhone(){
 }
 
 /* ---------- gate view ---------- */
+function lastPunch(id){
+  for (let i = S.log.length - 1; i >= 0; i--) if (S.log[i].emp === id) return S.log[i];
+  return null;
+}
+
 function renderGate(){
   document.getElementById('ttl').textContent = 'بوابة فرع الجيزة';
   const v = view(); v.replaceChildren();
@@ -147,17 +157,35 @@ function renderGate(){
 
   const row = el('div', 'row'); row.style.marginTop = '10px';
   const camBtn = el('button', '', S.camOn ? 'اقفل الكاميرا' : 'افتح الكاميرا');
-  camBtn.onclick = () => { S.camOn ? stopCam() : startCam(); };
+  camBtn.onclick = () => { S.camOn ? stopCam() : startCam('environment'); };
   const pinBtn = el('button', 'ghost', 'رقم + PIN');
   pinBtn.onclick = () => { S.mode = S.mode === 'pin' ? 'scan' : 'pin'; renderGate(); };
   row.append(camBtn, pinBtn); c.append(row);
 
+  const face = el('button', 'ghost wide', (S.faceMode ? '✓ ' : '') + 'صورة الوش بعد الكود (كاميرا قدام)');
+  face.style.marginTop = '8px';
+  face.onclick = () => { S.faceMode = !S.faceMode; LS.set('t_face', S.faceMode); renderGate(); };
+  c.append(face);
+
   const wrap = el('div'); wrap.id = 'camWrap'; wrap.style.display = S.camOn ? 'block' : 'none';
-  const vid = el('video'); vid.id = 'cam'; vid.setAttribute('playsinline', ''); vid.setAttribute('muted', ''); vid.muted = true; vid.autoplay = true;
+  const vid = el('video'); vid.id = 'cam'; vid.setAttribute('playsinline', ''); vid.setAttribute('muted', ''); vid.setAttribute('autoplay',''); vid.muted = true; vid.autoplay = true;
   const cv = el('canvas'); cv.id = 'camView'; cv.width = 360; cv.height = 360;
   const frame = el('div', 'frame');
-  const hint = el('div', 'hint', 'وجّه الكاميرا على كود الموبايل أو الكارد');
+  const hint = el('div', 'hint', S.faceStep ? 'بص في الكاميرا' : 'وجّه الكاميرا على كود الموبايل أو الكارد');
   wrap.append(vid, cv, frame, hint); c.append(wrap);
+
+  if (S.faceStep){
+    const f = el('div', 'bar');
+    f.style.background = '#e8f1ff'; f.style.color = '#0b4f8a';
+    f.innerHTML = `<span class="dot" style="background:#0b6bcb"></span> ${S.faceStep === 'count' ? 'بص في الكاميرا… ' + (S.faceLeft || 3) : 'بجهّز الكاميرا القدام…'}`;
+    c.append(f);
+  }
+  if (S.camDark && S.camOn && !S.faceStep){
+    const d = el('div', 'bar');
+    d.style.background = '#fdeceb'; d.style.color = '#b3261e';
+    d.innerHTML = '<span class="dot" style="background:#b3261e"></span> الكاميرا مفتوحة بس مش بتبعت صورة';
+    c.append(d);
+  }
 
   const inp = el('input'); inp.id = 'scanIn'; inp.placeholder = 'كود الموبايل 6 أرقام، أو رقم الكارد';
   inp.value = S.scan || ''; inp.inputMode = 'numeric';
@@ -171,13 +199,14 @@ function renderGate(){
   if (S.verdict){
     c.append(el('div', 'verdict ' + (S.verdict.kind || ''), S.verdict.text));
     if (S.verdict.who) c.append(el('div', 'muted', S.verdict.who));
+    if (S.verdict.prev) c.append(el('div', 'muted', 'البصمة السابقة: ' + S.verdict.prev));
     if (S.verdict.photoData){
       const im = el('img', 'photo'); im.src = S.verdict.photoData;
       im.style.cssText = 'object-fit:cover;padding:0';
       c.append(im);
-      c.append(el('div', 'muted', 'لقطة من كاميرا البوابة · ' + new Date().toLocaleTimeString('ar-EG')));
+      c.append(el('div', 'muted', (S.verdict.face ? 'صورة الوش' : 'لقطة الكاميرا') + ' · ' + clock(Date.now())));
     } else if (S.verdict.photo){
-      c.append(el('div', 'photo', 'لقطة من كاميرا البوابة · ' + new Date().toLocaleTimeString('ar-EG')));
+      c.append(el('div', 'photo', 'لقطة من كاميرا البوابة · ' + clock(Date.now())));
     }
   }
   v.append(c);
@@ -198,6 +227,13 @@ function renderGate(){
   bar.innerHTML = `<span class="dot"></span> ${S.queue.length ? S.queue.length + ' بصمة في الانتظار — هتترفع لوحدها لما النت يرجع' : 'مفيش بصمات في الانتظار'}`;
   v.append(bar);
 
+  if (!LS.ok){
+    const w = el('div', 'bar');
+    w.style.background = '#fdeceb'; w.style.color = '#b3261e';
+    w.innerHTML = '<span class="dot" style="background:#b3261e"></span> الجهاز ده مش بيحفظ البيانات — البصمات هتضيع لو الصفحة اتقفلت';
+    v.append(w);
+  }
+
   const sync = el('button', 'ghost wide', 'مزامنة البصمات (' + S.queue.length + ')');
   sync.style.margin = '0 12px 4px';
   sync.onclick = () => {
@@ -210,7 +246,7 @@ function renderGate(){
   if (S.log.length){
     const l = el('div', 'card');
     l.append(el('div', 'muted', 'آخر البصمات'));
-    S.log.slice(-6).reverse().forEach(x => {
+    S.log.slice(-8).reverse().forEach(x => {
       const r = el('div', 'logrow');
       r.innerHTML = `<span style="font-weight:700">${x.name}</span><span class="muted">${x.kind === 'in' ? 'دخول' : 'خروج'} · ${x.time} · ${x.method}</span>`;
       l.append(r);
@@ -218,31 +254,33 @@ function renderGate(){
     v.append(l);
   }
   if (S.camOn) attachCam();
-  if (S.verdict){
-    const vd = document.querySelector('.verdict');
-    if (vd && vd.scrollIntoView) vd.scrollIntoView({block: 'center'});
-  }
 }
 
-function record(emp, method){
-  const fromCam = S.lastFrame && Date.now() - S.lastFrame.at < 6000 ? S.lastFrame.data : null;
+/* one punch = one log/queue row; direction alternates from the employee's last punch */
+function record(emp, method, photoData, face){
+  const prev = lastPunch(emp.id);
+  const kind = prev ? (prev.kind === 'in' ? 'out' : 'in') : 'in';
   const entry = {
     punch_id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-    emp: emp.id, name: emp.name, kind: lastKind(emp.id), method,
-    time: new Date().toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}), at: Date.now()
+    emp: emp.id, name: emp.name, kind, method,
+    time: clock(Date.now()), at: Date.now(), has_photo: !!photoData
   };
   S.log.push(entry); S.queue.push(entry); persist();
-  S.verdict = {kind: entry.kind, text: (entry.kind === 'in' ? 'دخول ' : 'خروج ') + entry.time, who: emp.name + ' · ' + emp.code, photo: true, photoData: fromCam};
+  S.verdict = {
+    kind,
+    text: (kind === 'in' ? 'دخول ' : 'خروج ') + entry.time,
+    who: emp.name + ' · ' + emp.code,
+    photo: true, photoData: photoData || null, face: !!face,
+    prev: prev ? (prev.kind === 'in' ? 'دخول ' : 'خروج ') + prev.time : 'مفيش'
+  };
   beep(true);
+  S.cool = Date.now() + 2500;
   renderGate();
   return entry;
 }
-function lastKind(id){
-  for (let i = S.log.length - 1; i >= 0; i--) if (S.log[i].emp === id) return S.log[i].kind === 'in' ? 'out' : 'in';
-  return 'in';
-}
 
 async function doScan(){
+  if (S.faceStep) return;
   const val = (S.scan || '').trim();
   S.verdict = null;
   if (!val){ S.verdict = {kind:'no', text:'اكتب كود أو امسح كارد'}; return renderGate(); }
@@ -252,7 +290,7 @@ async function doScan(){
       S.verdict = {kind:'no', text:'الكارد ده اتقرأ حالاً', who: card.name}; beep(false); return renderGate();
     }
     S.lastCard = {id: card.id, at: Date.now()};
-    return record(card, 'كارد');
+    return beginPunch(card, 'كارد');
   }
   if (/^\d{6}$/.test(val)){
     for (const e of ROSTER){
@@ -262,7 +300,7 @@ async function doScan(){
           const key = e.id + ':' + win;
           if (S.used.includes(key)){ S.verdict = {kind:'no', text:'الكود ده اتستخدم قبل كده', who: e.name}; beep(false); return renderGate(); }
           S.used.push(key); if (S.used.length > 400) S.used = S.used.slice(-200);
-          return record(e, 'كود الموبايل');
+          return beginPunch(e, 'كود الموبايل');
         }
       }
     }
@@ -273,25 +311,72 @@ async function doScan(){
 function doPin(){
   const emp = ROSTER.find(e => e.code === (S.code || '').trim());
   if (!emp || emp.pin !== (S.pin || '').trim()){ S.verdict = {kind:'no', text:'رقم أو PIN غلط'}; beep(false); return renderGate(); }
-  S.pin = ''; return record(emp, 'رقم + PIN');
+  S.pin = ''; return beginPunch(emp, 'رقم + PIN');
 }
+
+/* scan -> optional face photo -> punch */
+async function beginPunch(emp, method){
+  const scanFrame = S.lastFrame && Date.now() - S.lastFrame.at < 6000 ? S.lastFrame.data : null;
+  if (!S.faceMode || !navigator.mediaDevices) return record(emp, method, scanFrame, false);
+  const faceFrame = await captureFace();
+  return record(emp, method, faceFrame || scanFrame, !!faceFrame);
+}
+
+async function captureFace(){
+  S.faceStep = 'open';
+  setHint('بجهّز الكاميرا القدام…');
+  try {
+    stopStream();
+    const s = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal:'user'}}, audio: false});
+    stream = s;                       // the front camera is the active stream for the preview
+    const vid = document.getElementById('cam');
+    if (vid){ vid.srcObject = s; await vid.play().catch(() => {}); }
+    scanLoop();                       // keep the preview alive while we wait for frames
+    await wait(700);
+    S.faceStep = 'count';
+    for (let i = 3; i > 0; i--){ setHint('بص في الكاميرا — ' + i); await wait(750); }
+    const data = grabFrame();
+    S.faceStep = null;
+    stopStream();
+    await startCam('environment');
+    return data;
+  } catch (err){
+    S.faceStep = null;
+    S.faceErr = (err && err.name) || 'error';
+    toast('كاميرا الوش مش متاحة — هنسجل بلقطة المسح');
+    stopStream();
+    await startCam('environment');
+    return null;
+  }
+}
+
+function setHint(t){ const h = document.querySelector('#camWrap .hint'); if (h) h.textContent = t; }
 
 /* ---------- camera ---------- */
-function attachCam(){
-  const vid = document.getElementById('cam');
-  if (!vid || !stream) return;
-  if (vid.srcObject !== stream){ vid.srcObject = stream; vid.play().catch(() => {}); }
-  if (!scanTimer) scanLoop();
-}
-let stream = null, scanTimer = null, scanCanvas = null, lastScan = '';
+let stream = null, frontStream = null, scanTimer = null, scanCanvas = null, lastScan = '';
 
-async function startCam(){
+function stopStream(){
+  if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
+  if (frontStream){ frontStream.getTracks().forEach(t => t.stop()); frontStream = null; }
+}
+function grabFrame(){
+  const vid = document.getElementById('cam');
+  if (!vid || !vid.videoWidth) return null;
+  const side = Math.min(vid.videoWidth, vid.videoHeight);
+  const out = 320;
+  const cv = document.createElement('canvas'); cv.width = out; cv.height = out;
+  const ctx = cv.getContext('2d');
+  ctx.drawImage(vid, (vid.videoWidth - side)/2, (vid.videoHeight - side)/2, side, side, 0, 0, out, out);
+  try { return cv.toDataURL('image/jpeg', 0.72); } catch { return null; }
+}
+
+async function startCam(facing){
   if (stream) return;
   const vid = document.getElementById('cam');
   if (!vid) return;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: {facingMode: {ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}}, audio: false
+      video: {facingMode: {ideal: facing || 'environment'}, width:{ideal:1280}, height:{ideal:720}}, audio: false
     });
     vid.srcObject = stream;
     await vid.play().catch(() => {});
@@ -307,16 +392,24 @@ async function startCam(){
 function stopCam(){
   if (scanTimer) clearTimeout(scanTimer);
   scanTimer = null;
-  if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
+  stopStream();
   S.camOn = false;
   const w = document.getElementById('camWrap'); if (w) w.style.display = 'none';
-  const v = document.querySelector('#view button'); if (v) v.textContent = 'افتح الكاميرا';
+  renderGate();
 }
+function attachCam(){
+  const vid = document.getElementById('cam');
+  if (!vid || !stream) return;
+  if (vid.srcObject !== stream){ vid.srcObject = stream; vid.play().catch(() => {}); }
+  if (!scanTimer) scanLoop();
+}
+
 function scanLoop(){
   if (scanTimer) clearTimeout(scanTimer);
   scanTimer = setTimeout(async () => {
+    scanTimer = null;
     const vid = document.getElementById('cam');
-    if (!vid || !stream){ return; }
+    if (!vid || !stream){ scanTimer = null; return; }
     try {
       if (vid.readyState >= 2 && vid.videoWidth){
         const side = Math.min(vid.videoWidth, vid.videoHeight);
@@ -325,34 +418,46 @@ function scanLoop(){
         const ctx = scanCanvas.getContext('2d', {willReadFrequently: true});
         ctx.drawImage(vid, (vid.videoWidth - side)/2, (vid.videoHeight - side)/2, side, side, 0, 0, out, out);
         const pv = document.getElementById('camView');
-        if (pv && pv.getContext){ const pctx = pv.getContext('2d'); pctx.drawImage(scanCanvas, 0, 0, pv.width, pv.height); }
-        let text = null;
-        if ('BarcodeDetector' in window){
-          try {
-            const det = new window.BarcodeDetector({formats:['qr_code']});
-            const found = await det.detect(scanCanvas);
-            if (found && found.length) text = found[0].rawValue;
-          } catch {}
+        if (pv && pv.getContext){ pv.getContext('2d').drawImage(scanCanvas, 0, 0, pv.width, pv.height); }
+        // is the camera actually sending pixels?
+        if (!S.camDark){
+          const px = ctx.getImageData(0, 0, 40, 40).data;
+          let sum = 0; for (let i = 0; i < px.length; i += 4) sum += px[i] + px[i+1] + px[i+2];
+          const dark = sum / (40*40*3) < 6;
+          if (dark && !S.faceStep && !S.camDark){ S.camDark = true; renderGate(); }
         }
-        if (!text && typeof jsQR === 'function'){
-          const img = ctx.getImageData(0, 0, out, out);
-          const hit = jsQR(img.data, out, out, {inversionAttempts: 'dontInvert'});
-          if (hit && hit.data) text = hit.data;
-        }
-        if (text && S.lastOk && text === S.lastOk.value && Date.now() - S.lastOk.at < 10000){
-          /* same code still in front of the camera: don't re-judge it */
-        } else if (text && text !== lastScan){
-          lastScan = text;
-          setTimeout(() => { lastScan = ''; }, 3000);
-          try { S.lastFrame = {data: scanCanvas.toDataURL('image/jpeg', 0.72), at: Date.now()}; } catch {}
-          S.scan = String(text).trim();
-          const box = document.getElementById('scanIn'); if (box) box.value = S.scan;
-          await doScan();
-          if (S.verdict && (S.verdict.kind === 'in' || S.verdict.kind === 'out')) S.lastOk = {value: text, at: Date.now()};
+        if (!S.faceStep){
+          let text = null;
+          if ('BarcodeDetector' in window){
+            try {
+              const det = new window.BarcodeDetector({formats:['qr_code']});
+              const found = await det.detect(scanCanvas);
+              if (found && found.length) text = found[0].rawValue;
+            } catch {}
+          }
+          if (!text && typeof jsQR === 'function'){
+            const img = ctx.getImageData(0, 0, out, out);
+            const hit = jsQR(img.data, out, out, {inversionAttempts: 'dontInvert'});
+            if (hit && hit.data) text = hit.data;
+          }
+          if (S.cool && Date.now() < S.cool){
+            /* just recorded a punch: keep the verdict on screen */
+          } else if (text && S.lastOk && text === S.lastOk.value && Date.now() - S.lastOk.at < 10000){
+            /* same code still in front of the camera */
+          } else if (text && text !== lastScan){
+            lastScan = text;
+            setTimeout(() => { lastScan = ''; }, 3000);
+            try { S.lastFrame = {data: scanCanvas.toDataURL('image/jpeg', 0.72), at: Date.now()}; } catch {}
+            S.scan = String(text).trim();
+            const box = document.getElementById('scanIn'); if (box) box.value = S.scan;
+            await doScan();
+            if (S.verdict && (S.verdict.kind === 'in' || S.verdict.kind === 'out')) S.lastOk = {value: text, at: Date.now()};
+          }
         }
       }
     } catch (err){ /* keep the loop alive */ }
-    scanLoop();
+    scanTimer = null;
+    if (stream) scanLoop();
   }, 140);
 }
 
@@ -376,7 +481,6 @@ window.addEventListener('online', () => { netChip(); toast('النت رجع'); }
 window.addEventListener('offline', () => { netChip(); toast('النت قطع — البوابة بتخزن البصمات'); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 
-/* live countdown on the phone view */
 setInterval(() => {
   if (S.tab !== 'phone' || !S.enrolled) return;
   if (!document.getElementById('qrBox')) return;
@@ -388,11 +492,10 @@ setInterval(() => {
 
 route();
 
-/* service worker: makes the page open with no connection */
 if ('serviceWorker' in navigator){
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   });
 }
 
-window.__t = {S, doScan, doPin, totp, startCam, stopCam, render, ROSTER};
+window.__t = {S, doScan, doPin, totp, startCam, stopCam, render, ROSTER, record, captureFace, grabFrame};

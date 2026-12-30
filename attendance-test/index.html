@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بوابة الحضور — نسخة تجريبية</title>
 <meta name="theme-color" content="#0b2a4a">
+<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,9 +12,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  :root{--nav:#0b2a4a;--blue:#0b6bcb;--ok:#12a150;--warn:#c47a00;--bad:#b3261e;--line:#dbe6f0}
+  :root{color-scheme:light;--nav:#0b2a4a;--blue:#0b6bcb;--ok:#12a150;--warn:#c47a00;--bad:#b3261e;--line:#dbe6f0}
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Noto Sans Arabic",Tahoma,sans-serif;background:#eef3f8;color:#12263a;-webkit-text-size-adjust:100%}
+  html{color-scheme:light}
+  body{margin:0;font-family:"Noto Sans Arabic",Tahoma,sans-serif;background:#eef3f8;color:#12263a;-webkit-text-size-adjust:100%;color-scheme:light}
   .wrap{max-width:430px;margin:0 auto;min-height:100vh;background:#f4f7fa;padding-bottom:20px}
   header{background:var(--nav);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
   header .r{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -29,7 +31,7 @@
   button.ghost{background:#e8eef6;color:#0b2a4a}
   button.wide{width:100%}
   button:disabled{opacity:.5}
-  input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:12px;width:100%;background:#fff}
+  input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:12px;width:100%;background:#fff;color:#12263a;-webkit-appearance:none;appearance:none}
   .qr{width:100%;max-width:290px;display:block;margin:12px auto;image-rendering:pixelated}
   .qr svg{width:100%;height:auto;display:block}
   .code{font-family:ui-monospace,Menlo,monospace;font-size:26px;letter-spacing:5px;text-align:center;font-weight:700;direction:ltr}
@@ -45,7 +47,7 @@
   nav a.on{background:var(--nav);color:#fff}
   .photo{width:100%;height:150px;border-radius:12px;background:repeating-linear-gradient(45deg,#dbe6f0,#dbe6f0 10px,#e8eef6 10px,#e8eef6 20px);display:flex;align-items:center;justify-content:center;color:#5b7391;font-size:13px;text-align:center;padding:10px}
   #camWrap{position:relative;border-radius:14px;overflow:hidden;background:#0b1a2a;margin-top:10px;display:none}
-  #cam{display:none}
+  #cam{position:absolute;width:2px;height:2px;left:0;top:0;opacity:.01;pointer-events:none;z-index:0}
   #camView{width:100%;display:block;background:#0b1a2a;aspect-ratio:1/1;object-fit:cover}
   #camWrap .frame{position:absolute;inset:14% 18%;border:2px solid #ffffffcc;border-radius:14px;pointer-events:none}
   #camWrap .hint{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 3px #000}

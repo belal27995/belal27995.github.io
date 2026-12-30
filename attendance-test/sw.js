@@ -1,5 +1,5 @@
 /* cache the whole shell so the page opens with no connection */
-const CACHE = 'att-t2-v5';
+const CACHE = 'att-t3-v1';
 const FILES = ['./', './index.html', './app.js', './qrlib.js', './jsqr.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
