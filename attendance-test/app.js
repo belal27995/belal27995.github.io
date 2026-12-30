@@ -50,8 +50,6 @@ const S = {
   code: '',
   pin: '',
   camOn: false,
-  faceMode: LS.get('t_face', true),
-  faceStep: null,
   camDark: false
 };
 const persist = () => { LS.set('t_queue', S.queue); LS.set('t_used', S.used); LS.set('t_log', S.log); };
@@ -162,25 +160,14 @@ function renderGate(){
   pinBtn.onclick = () => { S.mode = S.mode === 'pin' ? 'scan' : 'pin'; renderGate(); };
   row.append(camBtn, pinBtn); c.append(row);
 
-  const face = el('button', 'ghost wide', (S.faceMode ? '✓ ' : '') + 'صورة الوش بعد الكود (كاميرا قدام)');
-  face.style.marginTop = '8px';
-  face.onclick = () => { S.faceMode = !S.faceMode; LS.set('t_face', S.faceMode); renderGate(); };
-  c.append(face);
-
   const wrap = el('div'); wrap.id = 'camWrap'; wrap.style.display = S.camOn ? 'block' : 'none';
   const vid = el('video'); vid.id = 'cam'; vid.setAttribute('playsinline', ''); vid.setAttribute('muted', ''); vid.setAttribute('autoplay',''); vid.muted = true; vid.autoplay = true;
   const cv = el('canvas'); cv.id = 'camView'; cv.width = 360; cv.height = 360;
   const frame = el('div', 'frame');
-  const hint = el('div', 'hint', S.faceStep ? 'بص في الكاميرا' : 'وجّه الكاميرا على كود الموبايل أو الكارد');
+  const hint = el('div', 'hint', 'وجّه الكاميرا على كود الموبايل أو الكارد');
   wrap.append(vid, cv, frame, hint); c.append(wrap);
 
-  if (S.faceStep){
-    const f = el('div', 'bar');
-    f.style.background = '#e8f1ff'; f.style.color = '#0b4f8a';
-    f.innerHTML = `<span class="dot" style="background:#0b6bcb"></span> ${S.faceStep === 'count' ? 'بص في الكاميرا… ' + (S.faceLeft || 3) : 'بجهّز الكاميرا القدام…'}`;
-    c.append(f);
-  }
-  if (S.camDark && S.camOn && !S.faceStep){
+  if (S.camDark && S.camOn){
     const d = el('div', 'bar');
     d.style.background = '#fdeceb'; d.style.color = '#b3261e';
     d.innerHTML = '<span class="dot" style="background:#b3261e"></span> الكاميرا مفتوحة بس مش بتبعت صورة';
@@ -204,7 +191,7 @@ function renderGate(){
       const im = el('img', 'photo'); im.src = S.verdict.photoData;
       im.style.cssText = 'object-fit:cover;padding:0';
       c.append(im);
-      c.append(el('div', 'muted', (S.verdict.face ? 'صورة الوش' : 'لقطة الكاميرا') + ' · ' + clock(Date.now())));
+      c.append(el('div', 'muted', 'لقطة الكاميرا · ' + clock(Date.now())));
     } else if (S.verdict.photo){
       c.append(el('div', 'photo', 'لقطة من كاميرا البوابة · ' + clock(Date.now())));
     }
@@ -280,7 +267,6 @@ function record(emp, method, photoData, face){
 }
 
 async function doScan(){
-  if (S.faceStep) return;
   const val = (S.scan || '').trim();
   S.verdict = null;
   if (!val){ S.verdict = {kind:'no', text:'اكتب كود أو امسح كارد'}; return renderGate(); }
@@ -314,40 +300,10 @@ function doPin(){
   S.pin = ''; return beginPunch(emp, 'رقم + PIN');
 }
 
-/* scan -> optional face photo -> punch */
+/* scan or card or PIN -> punch, immediately */
 async function beginPunch(emp, method){
   const scanFrame = S.lastFrame && Date.now() - S.lastFrame.at < 6000 ? S.lastFrame.data : null;
-  if (!S.faceMode || !navigator.mediaDevices) return record(emp, method, scanFrame, false);
-  const faceFrame = await captureFace();
-  return record(emp, method, faceFrame || scanFrame, !!faceFrame);
-}
-
-async function captureFace(){
-  S.faceStep = 'open';
-  setHint('بجهّز الكاميرا القدام…');
-  try {
-    stopStream();
-    const s = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal:'user'}}, audio: false});
-    stream = s;                       // the front camera is the active stream for the preview
-    const vid = document.getElementById('cam');
-    if (vid){ vid.srcObject = s; await vid.play().catch(() => {}); }
-    scanLoop();                       // keep the preview alive while we wait for frames
-    await wait(700);
-    S.faceStep = 'count';
-    for (let i = 3; i > 0; i--){ setHint('بص في الكاميرا — ' + i); await wait(750); }
-    const data = grabFrame();
-    S.faceStep = null;
-    stopStream();
-    await startCam('environment');
-    return data;
-  } catch (err){
-    S.faceStep = null;
-    S.faceErr = (err && err.name) || 'error';
-    toast('كاميرا الوش مش متاحة — هنسجل بلقطة المسح');
-    stopStream();
-    await startCam('environment');
-    return null;
-  }
+  return record(emp, method, scanFrame, false);
 }
 
 function setHint(t){ const h = document.querySelector('#camWrap .hint'); if (h) h.textContent = t; }
@@ -424,9 +380,9 @@ function scanLoop(){
           const px = ctx.getImageData(0, 0, 40, 40).data;
           let sum = 0; for (let i = 0; i < px.length; i += 4) sum += px[i] + px[i+1] + px[i+2];
           const dark = sum / (40*40*3) < 6;
-          if (dark && !S.faceStep && !S.camDark){ S.camDark = true; renderGate(); }
+          if (dark && !S.camDark){ S.camDark = true; renderGate(); }
         }
-        if (!S.faceStep){
+        {
           let text = null;
           if ('BarcodeDetector' in window){
             try {
@@ -498,4 +454,4 @@ if ('serviceWorker' in navigator){
   });
 }
 
-window.__t = {S, doScan, doPin, totp, startCam, stopCam, render, ROSTER, record, captureFace, grabFrame};
+window.__t = {S, doScan, doPin, totp, startCam, stopCam, render, ROSTER, record, grabFrame};
