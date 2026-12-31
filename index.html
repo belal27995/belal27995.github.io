@@ -1897,7 +1897,7 @@ const sm=(a,f)=>a.reduce((x,y)=>x+f(y),0);
 const D=x=>dk(x),iso=d=>d.toLocaleDateString("en-CA"),mm=n=>m(Math.abs(n)<0.005?0:n);
 let COA=[],AN={},AT={},CASHA=[];window.BASCOA=()=>{initCOA();return COA.map(a=>[a[0],a[1]])};
 const BASE=[["1110","الصندوق (نقدية)","A",1],["1120","البنك الرئيسي (افتراضي)","A",1],["1130","المحافظ الإلكترونية","A",1],["1210","العملاء","A"],["1170","خصم تحت حساب الضريبة - مستحق لنا","A"],["1150","شيكات تحت التحصيل","A"],["1310","المخزون","A"],["1510","أصول ثابتة","A"],["1590","مجمع الإهلاك","A"],["1410","ضريبة القيمة المضافة - مدخلات","A"],["2110","الموردون","L"],["2170","خصم تحت حساب الضريبة - مستحق علينا","L"],["2150","شيكات تحت الدفع","L"],["2210","ضريبة القيمة المضافة - مخرجات","L"],["3100","رأس المال والأرصدة الافتتاحية","Q"],["3200","جاري المالك (مسحوبات)","Q"],["3300","تسويات مخزون (فروق تكلفة)","Q"],["4100","إيرادات المبيعات","I"],["4190","خصم مسموح به","C"],["4200","مردودات المبيعات","C"],["4900","إيرادات أخرى (زيادة جرد)","I"],["4910","أرباح تصحيح تكلفة المخزون","I"],["5100","تكلفة البضاعة المباعة","X"],["5210","إيجار","X"],["5220","رواتب وأجور","X"],["5230","كهرباء ومياه وإنترنت","X"],["5240","دعاية وتسويق","X"],["5250","مصروفات نقل وشحن","X"],["5260","رسوم بنكية وعمولات","X"],["5270","مصروفات متنوعة","X"],["5280","عجز وزيادة الصندوق","X"],["5290","عجز وتالف مخزون","X"],["5300","مصروف الإهلاك","X"],["5291","خسائر تصحيح تكلفة المخزون","X"],["5292","خسائر تخفيض قيمة المخزون","X"],["5995","فروق تقريب","X"]];
-function initCOA(){COA=BASE.slice();if(db.trial_opening?.lines?.some(x=>x.account==="3400"))COA.push(["3400",HSL("أرباح / خسائر مرحلة","Retained earnings / losses"),"Q"]);db.banks.forEach(b=>COA.splice(3,0,[b.code,b.name,"A",1]));db.coax.forEach(a=>COA.push([a.code,a.name,a.type,0]));db.wallets.forEach((b,i)=>COA.splice(COA.findIndex(a=>a[0]=="1130")+1+i,0,[b.code,b.name,"A",1]));AN={};AT={};CASHA=[];COA.forEach(a=>{AN[a[0]]=a[1];AT[a[0]]=a[2];if(a[3])CASHA.push(a[0])});if(db.acct&&db.acct.n1120)AN["1120"]=db.acct.n1120;if(db.acct&&db.acct.n1130)AN["1130"]=db.acct.n1130;if(db.acct&&db.acct.nm)for(const k in db.acct.nm)if(AN[k]&&!db.coax.some(x=>x.code==k))AN[k]=db.acct.nm[k];COA.forEach(a=>{a[1]=AN[a[0]]});if(typeof EXC!="undefined"&&EXC){EXC.splice(7);db.coax.filter(a=>a.type=="X").forEach(a=>EXC.push([a.code,a.name]))}try{PMN.wallet=AN["1130"]==="المحافظ الإلكترونية"?"محفظة":AN["1130"];db.wallets.forEach(w=>PMN["b:"+w.code]=w.name)}catch(e){}}
+function initCOA(){COA=BASE.slice();if(!COA.some(a=>String(a[0])==="3400"))COA.push(["3400",HSL("أرباح / خسائر مرحلة","Retained earnings / losses"),"Q"]);db.banks.forEach(b=>COA.splice(3,0,[b.code,b.name,"A",1]));db.coax.forEach(a=>COA.push([a.code,a.name,a.type,0]));db.wallets.forEach((b,i)=>COA.splice(COA.findIndex(a=>a[0]=="1130")+1+i,0,[b.code,b.name,"A",1]));AN={};AT={};CASHA=[];COA.forEach(a=>{AN[a[0]]=a[1];AT[a[0]]=a[2];if(a[3])CASHA.push(a[0])});if(db.acct&&db.acct.n1120)AN["1120"]=db.acct.n1120;if(db.acct&&db.acct.n1130)AN["1130"]=db.acct.n1130;if(db.acct&&db.acct.nm)for(const k in db.acct.nm)if(AN[k]&&!db.coax.some(x=>x.code==k))AN[k]=db.acct.nm[k];COA.forEach(a=>{a[1]=AN[a[0]]});if(typeof EXC!="undefined"&&EXC){EXC.splice(7);db.coax.filter(a=>a.type=="X").forEach(a=>EXC.push([a.code,a.name]))}try{PMN.wallet=AN["1130"]==="المحافظ الإلكترونية"?"محفظة":AN["1130"];db.wallets.forEach(w=>PMN["b:"+w.code]=w.name)}catch(e){}}
 function isW(x){return x=="1130"||db.wallets.some(w=>w.code==x)}
 function walOpts(cur){return db.wallets.map(w=>`<option translate="no" value="b:${w.code}" ${cur=="b:"+w.code?"selected":""}>${esc(w.name)}</option>`).join("")}
 initCOA();
@@ -2006,8 +2006,57 @@ if(!noOpen&&db.trial_opening){function projectTrial(p){
 
 const p=db.trial_opening,residual=projectTrial(p).lines;if(residual.length)add(p.asOf,'رصيد ميزان المراجعة','trial_opening','ترحيل افتتاحي',residual.map(r=>[r.account,r.debit/100,r.credit/100]),'tb:'+p.key)}
 if(!noOpen&&db.liveOpeningAdjustment){const entry=db.liveOpeningAdjustment;add(entry.asOf,'قيد افتتاحي على دفاتر شغالة','live_opening_adjustment','فرق أرصدة مراجع',entry.lines.map(r=>[r.account,r.debit/100,r.credit/100]),'live-opening:'+entry.key)}
+for(const q of (db.yclose||[])){if(!q||!Array.isArray(q.lines))continue;add(q.date,"إقفال سنة "+q.year,"close",HSL("قيد إقفال السنة المالية","Year-end closing entry")+" "+q.year,q.lines.map(l=>[String(l.a),+l.dr||0,+l.cr||0]),"yc:"+q.year)}
 J.sort((x,y)=>new Date(x.d)-new Date(y.d)||x.id-y.id);return{J,bad}}
 const LG=()=>build(false);
+
+const hsYcList=()=>{if(!Array.isArray(db.yclose))db.yclose=[];return db.yclose};
+const hsYcClosed=year=>hsYcList().find(q=>q&&+q.year===+year)||null;
+function hsYcNet(year){
+ const end=year+'-12-31';
+ const bal=new Map();
+ for(const e of LG().J){
+  if(e.type==='close')continue;
+  const day=String(e.d).slice(0,10);
+  if(day>end)continue;
+  for(const l of e.lines){const k=String(l.a);if(!AT[k]||!['I','C','X'].includes(AT[k]))continue;bal.set(k,(bal.get(k)||0)+(l.dr-l.cr))}
+ }
+ const lines=[];let net=0;
+ for(const [k,v] of bal){const amt=r2(v);if(Math.abs(amt)<0.005)continue;lines.push({a:k,dr:amt<0?r2(-amt):0,cr:amt>0?amt:0});net=r2(net-amt)}
+ if(Math.abs(net)>0.004)lines.push({a:'3400',dr:net<0?r2(-net):0,cr:net>0?r2(net):0});
+ return {lines,net,end};
+}
+function hsYcClose(year){
+ if(hsYcClosed(year))return {ok:false,why:'closed'};
+ const p=hsYcNet(year);
+ if(!p.lines.length)return {ok:false,why:'empty'};
+ const prev=db.settings.lockTo||'';
+ const lockSet=!prev||prev<p.end;
+ hsYcList().push({year:+year,date:p.end,lines:p.lines,net:p.net,prevLock:prev,lockSet:lockSet,at:new Date().toISOString(),by:(()=>{try{return me().name||''}catch(e){return ''}})()});
+ if(lockSet)db.settings.lockTo=p.end;
+ (db.settings.lockLog=db.settings.lockLog||[]).push({at:new Date().toISOString(),to:db.settings.lockTo,from:prev,by:(()=>{try{return me().name||''}catch(e){return ''}})(),why:'year-close '+year});
+ save();
+ return {ok:true,net:p.net,lockTo:db.settings.lockTo,lockSet:lockSet};
+}
+function hsYcUnclose(year){
+ const i=hsYcList().findIndex(q=>q&&+q.year===+year);
+ if(i<0)return {ok:false,why:'not-closed'};
+ const rec=hsYcList()[i];
+ hsYcList().splice(i,1);
+ if(rec.lockSet&&db.settings.lockTo===rec.date){
+  db.settings.lockTo=rec.prevLock||'';
+  (db.settings.lockLog=db.settings.lockLog||[]).push({at:new Date().toISOString(),to:db.settings.lockTo,from:rec.date,by:(()=>{try{return me().name||''}catch(e){return ''}})(),why:'year-unclose '+year});
+ }
+ save();
+ return {ok:true,lockTo:db.settings.lockTo||''};
+}
+function hsYcYears(){
+ const out=new Set();
+ for(const e of LG().J){if(e.type==='close')continue;const day=String(e.d).slice(0,10);if(day.length>=4)out.add(day.slice(0,4))}
+ return [...out].sort();
+}
+window.hsYcEngine={preview:hsYcNet,close:hsYcClose,unclose:hsYcUnclose,closed:hsYcClosed,list:hsYcList,years:hsYcYears};
+
 window.hsPostedCustomerLedger=function(){
  const rows=new Map(),balances=new Map();
  const L=LG();
@@ -2067,7 +2116,7 @@ function reportStockIncome(L,a,b){
  }
  return {count:r2(count),cost:r2(cost)};
 }
-function PL(L,a,b){const o=bals(L,b,a),g=k=>-net(o,k);const rev=g("4100"),netS=rev+g("4190")+g("4200"),cogs=net(o,"5100"),gp=netS-cogs;const ex=COA.filter(x=>x[2]=="X"&&x[0]!="5100").map(x=>[x[0],x[1],net(o,x[0])]).filter(x=>Math.abs(x[2])>0.004);const oth=g("4900")+sm(COA.filter(x=>x[2]=="I"&&x[0]!="4100"&&x[0]!="4900"),x=>g(x[0])),te=sm(ex,x=>x[2]);const si=reportStockIncome(L,a,b),invCountGain=si.count,invCostGain=si.cost,invGain=r2(invCountGain+invCostGain),otherUnallocated=r2(g("4900")+g("4910")-invGain),invLoss=net(o,"5290")+net(o,"5291"),npOp=gp+(oth-invGain-otherUnallocated)-(te-invLoss);return{rev,disc:-g("4190"),ret:-g("4200"),netS,cogs,gp,ex,oth,te,invCountGain,invCostGain,invGain,invLoss,invNet:invGain-invLoss,otherUnallocated,npOp,np:gp+oth-te}}
+function PL(L,a,b){L={J:L.J.filter(e=>e.type!=='close')};const o=bals(L,b,a),g=k=>-net(o,k);const rev=g("4100"),netS=rev+g("4190")+g("4200"),cogs=net(o,"5100"),gp=netS-cogs;const ex=COA.filter(x=>x[2]=="X"&&x[0]!="5100").map(x=>[x[0],x[1],net(o,x[0])]).filter(x=>Math.abs(x[2])>0.004);const oth=g("4900")+sm(COA.filter(x=>x[2]=="I"&&x[0]!="4100"&&x[0]!="4900"),x=>g(x[0])),te=sm(ex,x=>x[2]);const si=reportStockIncome(L,a,b),invCountGain=si.count,invCostGain=si.cost,invGain=r2(invCountGain+invCostGain),otherUnallocated=r2(g("4900")+g("4910")-invGain),invLoss=net(o,"5290")+net(o,"5291"),npOp=gp+(oth-invGain-otherUnallocated)-(te-invLoss);return{rev,disc:-g("4190"),ret:-g("4200"),netS,cogs,gp,ex,oth,te,invCountGain,invCostGain,invGain,invLoss,invNet:invGain-invLoss,otherUnallocated,npOp,np:gp+oth-te}}
 function BS(L,b){const o=bals(L,b),A=sec(o,["A"]),Li=sec(o,["L"]).map(x=>[x[0],x[1],-x[2]]);const earn=-sm(COA.filter(x=>["I","C","X"].includes(x[2])),x=>net(o,x[0]));const cap=-net(o,"3100"),dr=net(o,"3200");const ta=sm(COA.filter(x=>x[2]=="A"),x=>net(o,x[0])),tl=sm(COA.filter(x=>x[2]=="L"),x=>-net(o,x[0]));return{A,Li,earn,cap,dr,ta,tl,adjq:-net(o,"3300"),te:cap-dr+earn+sm(COA.filter(x=>x[2]=="Q"&&x[0]!="3100"&&x[0]!="3200"),x=>-net(o,x[0])),o}}
 const inventoryV=()=>sm(db.products,p=>p.stock*p.cost);
 function supplierOpen(){const g={};for(const p of db.purchases){const s=supK(p);if(s&&p.pay=="credit")g[s]=(g[s]||0)+pC(p)+pV(p)}for(const y of db.spay){const s=y.sup.trim();g[s]=(g[s]||0)-y.amount}for(const o of (db.obal||[]))if(o.kind=="s"){const s=o.sup.trim();g[s]=(g[s]||0)+o.amount}return g}
@@ -4935,6 +4984,50 @@ const riV=R.inv;R.inv=function(){riV();const v=db.vsales||[];if(!v.length)return
 /* ---- period lock ---- */
 window.lockSave=function(){if(!me().admin)return;const v=($("#lkd").value||"").trim(),td=new Date().toLocaleDateString("en-CA");if(!window.HSAggregate.canLock(db.liveOpeningAdjustment,db.legacyAssetItemization,v))return alert(HSL18('مش ممكن تقفل بعد تاريخ الأرصدة القديمة قبل مطابقة الأصول والإهلاك.','After the legacy opening date, reconcile assets and depreciation before closing.')); if(v&&v>=td)return alert(HSL("تاريخ القفل لازم يكون قبل النهارده","The lock date must be before today"));const old=db.settings.lockTo||"";if(v==old)return;if(!confirm(v?HSL("قفل كل الفترة لحد "+v+"؟ مش هتقدر تضيف أو تعدل أو تلغي حاجة بتاريخ فيها.","Lock everything up to "+v+"? Nothing dated in it can be added, changed or cancelled."):HSL("فتح الفترة المقفولة؟","Unlock the period?")))return;db.settings.lockTo=v;(db.settings.lockLog=db.settings.lockLog||[]).push({at:new Date().toISOString(),to:v,from:old,by:me().name||""});save();R.periodlock()};
 window.hsRenderPeriodLock=function(mn){if(!mn||!window.__hsAccPerm("periodlock"))return;const canEdit=me().admin;const d=document.createElement("div");d.className="card";d.style.marginTop="14px";d.innerHTML=`<h3>${HSL("قفل الفترة المحاسبية","Accounting period lock")}</h3><small>${HSL("بعد القفل مينفعش إضافة أو تعديل أو إلغاء أي حاجة بتاريخ داخل الفترة. الأرقام في التقارير بتفضل زي ما هي.","After locking, nothing dated inside the period can be added, changed or cancelled. Report figures stay as they are.")}</small><div class="row"><label>${HSL("قفل لحد تاريخ (شامل)","Lock up to (inclusive)")}<input id="lkd" type="date" value="${E(db.settings.lockTo||"")}"${canEdit?"":" disabled"}></label>${canEdit?`<button class="btn" onclick="lockSave()">${HSL("حفظ","Save")}</button>`:`<small>${HSL("تغيير تاريخ القفل متاح لمدير الحساب فقط.","Only the account admin can change the lock date.")}</small>`}</div>`;mn.appendChild(d)};
+
+const hsOldRenderPeriodLock=window.hsRenderPeriodLock;
+window.hsRenderPeriodLock=function(mn){
+ if(hsOldRenderPeriodLock)hsOldRenderPeriodLock(mn);
+ try{
+  if(!mn||!window.hsYcEngine)return;
+  const E0=window.hsYcEngine;
+  const closed=E0.list().slice().sort((a,b)=>+a.year-+b.year);
+  const open=E0.years().filter(y=>!E0.closed(y)).reverse();
+  let rows='';
+  for(const y of open){
+   const p=E0.preview(y);if(!p.lines.length)continue;
+   rows+='<tr><td>'+y+'</td><td class="n">'+m(p.net)+'</td><td><button class="btn" onclick="hsYearClose('+y+')">'+HSL('إقفال سنة '+y,'Close '+y)+'</button></td></tr>';
+  }
+  for(const q of closed){
+   rows+='<tr><td>'+q.year+'</td><td class="n">'+m(q.net)+'</td><td><small>'+HSL('مقفلة','Closed')+'</small> <button class="btn" onclick="hsYearUnclose('+q.year+')">'+HSL('إلغاء الإقفال','Reopen')+'</button></td></tr>';
+  }
+  const d=document.createElement('div');d.className='card';d.id='hs-yc-card';d.style.marginTop='14px';
+  d.innerHTML='<h3>'+HSL('إقفال السنة المالية','Year-end close')+'</h3>'
+   +'<small>'+HSL('الإقفال بينقل أرصدة الإيرادات والمصروفات لحساب الأرباح المرحلة ويدّي السنة الجديدة رصيد افتتاحي واضح. القفل بيمنع أي حركة بتاريخ داخل السنة المقفولة، والإلغاء بيرجع كل حاجة زي ما كانت.','The close transfers revenue and expense balances to retained earnings and gives the new year a clear opening balance. The lock blocks postings dated inside the closed year, and reopening puts everything back.')+'</small>'
+   +(rows?'<table class="rt"><tr><th>'+HSL('السنة','Year')+'</th><th>'+HSL('صافي النتيجة','Net result')+'</th><th></th></tr>'+rows+'</table>':'<p>'+HSL('مفيش سنوات جاهزة للإقفال.','No year is ready to close.')+'</p>');
+  mn.appendChild(d);
+ }catch(e){}
+};
+function hsYcRefresh(){
+ const o=document.getElementById('hs-yc-card');
+ if(!o)return;
+ const host=o.parentNode;
+ const tmp=document.createElement('div');
+ window.hsRenderPeriodLock(tmp);
+ const fresh=tmp.querySelector('#hs-yc-card');
+ if(fresh)o.replaceWith(fresh);
+}
+window.hsYearClose=function(year){
+ const r=window.hsYcEngine&&window.hsYcEngine.close(year);
+ if(!r)return;
+ if(!r.ok)return alert(r.why==='closed'?HSL('السنة دي مقفولة بالفعل.','This year is already closed.'):HSL('مفيش إيرادات أو مصروفات في السنة دي تقفلها.','There is nothing to close for this year.'));
+ try{hsYcRefresh()}catch(e){}
+};
+window.hsYearUnclose=function(year){
+ if(!confirm(HSL('إلغاء إقفال سنة '+year+'؟ القيد هيتشال والقفل اللي اتحدد معاه هيتفك.','Reopen '+year+'? The closing entry is removed and the lock it set is released.')))return;
+ const r=window.hsYcEngine&&window.hsYcEngine.unclose(year);
+ try{hsYcRefresh()}catch(e){}
+};
 /* ---- quotations ---- */
 db.quotes=db.quotes||[];
 const hsNewQuote=()=>({lines:[],cid:"",name:"",valid:7,notes:"",terms:new Set()});
