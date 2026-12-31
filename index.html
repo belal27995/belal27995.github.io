@@ -4845,7 +4845,11 @@ if(low.length)A.push({c:"#e53935",t:`${low.length} صنف وصل للحد الأ
 const ov=db.customers.filter(c=>+c.limit>0&&bal(c.id)>+c.limit);if(ov.length)A.push({c:"#fb8c00",t:`${ov.length} عميل تجاوز حد الائتمان`,go:"cust",ids:ov.map(c=>["credit",c.id])});
 const dbt=db.customers.filter(c=>bal(c.id)>0.004);if(dbt.length)A.push({c:"#1e88e5",t:`${dbt.length} عميل عليه رصيد آجل مستحق`,go:"cust",ids:dbt.map(c=>["balance",c.id])});
 try{const ck=ACC.checks().res.filter(r=>!r.ok);for(const r of ck)A.push({c:r.n.includes("سالبة")?"#fb8c00":"#e53935",t:"فحص محاسبي: "+r.n,go:"acc",ids:[["accounting",r.n]]})}catch(e){}
+if(hsNyDue())A.unshift({c:"#1e88e5",t:(window.HS_NY_TEXT||HS_NY.text),go:"dash",ids:[["greet","ny2027"]]});
 return A}
+/* new-year greeting: one bell item for every tenant at one absolute instant, dismissed by opening the bell */
+var HS_NY={at:"2026-12-31T11:40:00Z",until:"2027-01-08T00:00:00Z",text:"🎉 كل عام وأنتم بخير! أسرة حساب وان تتمنى لكم سنة جديدة سعيدة، مليانة خير ورزق ونجاح."};
+function hsNyDue(){try{var n=Date.now();var a=window.HS_NY_AT?Date.parse(window.HS_NY_AT):Date.parse(HS_NY.at);var u=window.HS_NY_UNTIL?Date.parse(window.HS_NY_UNTIL):Date.parse(HS_NY.until);return n>=a&&n<u}catch(e){return false}}
 const NAVG=[["المبيعات",["pos","inv","quotes"]],["المخزون",["prod","stockv","lab"]],["المشتريات",["hpnew","hpinv"]],["المرتجعات",["ret","pret"]],["العملاء",["cust","wac"]],["الموردون",["supp"]],["الحسابات",["acc","rpt"]],["النظام",["set","users","act"]]];
 window.__hsMod=function(){try{var m=(window.__hsCust||{}).modules;return (m==="acc"||m==="emp")?m:"both"}catch(e){return "both"}};window.__hsModOk=function(k){var m=window.__hsMod();if(m==="both")return true;if(m==="acc")return k!=="emp";return ["emp","users","act","set"].indexOf(k)>-1};window.navg=function(i){try{const st=JSON.parse(localStorage.getItem("hs_navg")||"{}");st.open=st.open===i?-1:i;localStorage.setItem("hs_navg",JSON.stringify(st))}catch(e){}window.__acc=1;nav();window.__acc=0};
 window.nav=function(){const un=db.settings.name||"HesabOne";try{if(!window.__hsModOk(cur))cur=window.__hsMod()==="emp"?"emp":"dash"}catch(e){}
